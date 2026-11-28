@@ -27,7 +27,7 @@ class HolidayTagCatalogTest {
         }
         // Event reward ids plus the staff-awarded seasonal builder recognition.
         assertEquals(Set.of("pumpkin_hunter", "no_pumpkin_left_behind", "present_seeker",
-            "home_for_the_holidays", "advent_keeper", "secret_santa", "seen_the_watcher", "pumpkin_king", "peppermint_royalty", "pumpkin_patcher", "remembered"), ids);
+            "home_for_the_holidays", "advent_keeper", "secret_santa", "seen_the_watcher", "pumpkin_king", "peppermint_royalty", "peppermint_champion", "pumpkin_patcher", "remembered"), ids);
     }
 
     @Test
@@ -155,5 +155,13 @@ class HolidayTagCatalogTest {
         YamlConfiguration rewards = YamlConfiguration.loadConfiguration(new java.io.InputStreamReader(
             getClass().getClassLoader().getResourceAsStream("rewards.yml"), java.nio.charset.StandardCharsets.UTF_8));
         assertTrue(rewards.getStringList("categories.christmas.tags").contains("peppermint_royalty"));
+    }
+
+    @Test
+    void peppermintChampionIsTheFirstFinisherGoldTag() {
+        HolidayTagCatalog.HolidayTag champion = HolidayTagCatalog.tags().stream()
+            .filter(tag -> tag.id().equals("peppermint_champion")).findFirst().orElseThrow();
+        assertEquals("<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>", champion.displayName());
+        assertEquals("GOLD_BLOCK", champion.icon());
     }
 }

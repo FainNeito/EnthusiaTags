@@ -38,7 +38,10 @@ final class HolidayTagCatalog {
             "&7The first to find every pumpkin in a Halloween hunt"),
         // \uA0A3 is the crowned peppermint (resourcepack/holiday-tags): the Christmas hunt's first finishers.
         tag("peppermint_royalty", "\uA0A3<bold><gradient:#e8283a:#fff6ee>Peppermint Royalty</gradient></bold>\uA0A3", "GOLDEN_HELMET",
-            "&7The first to find every peppermint in a Christmas hunt")
+            "&7The first to find every peppermint in a Christmas hunt"),
+        // Gold for the first finisher, on top of Peppermint Royalty: awarded alongside the first-finisher payout.
+        tag("peppermint_champion", "<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>", "GOLD_BLOCK",
+            "&7Won the gold for being first to find every peppermint in a Christmas hunt")
     );
 
     /**
