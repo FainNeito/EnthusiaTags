@@ -118,10 +118,9 @@ class HolidayTagCatalogTest {
         // The ids stay on their tiers (12 finds, all 25), so tags earned in earlier years keep meaning the same.
         assertEquals("<gradient:#c0392b:#27ae60>Home for the Holidays</gradient>", config.getString("tags.present_seeker.tag-text"));
         assertEquals("CAMPFIRE", config.getString("tags.present_seeker.icon"));
-        // U+A0A2 is the peppermint glyph (EnthusiaHolidays christmas/find), outside <bold> like the Pumpkin King's.
-        assertEquals("\uA0A2<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>\uA0A2",
+        assertEquals("<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>",
             config.getString("tags.home_for_the_holidays.tag-text"));
-        assertEquals("SUGAR", config.getString("tags.home_for_the_holidays.icon"));
+        assertEquals("PAPER", config.getString("tags.home_for_the_holidays.icon"));
         assertFalse(HolidayTagCatalog.ensureInstalled(plugin), "the upgrade runs once");
     }
 
@@ -129,8 +128,9 @@ class HolidayTagCatalogTest {
     void theFirstToFindEveryPeppermintBecomesPeppermintRoyalty() {
         HolidayTagCatalog.HolidayTag royalty = HolidayTagCatalog.tags().stream()
             .filter(tag -> tag.id().equals("peppermint_royalty")).findFirst().orElseThrow();
-        // U+A0A3 is the crowned peppermint (resourcepack/holiday-tags), on both sides like the Pumpkin King's pumpkin.
-        assertEquals("\uA0A3<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>R</shadow><shadow:#FF0C0C:1>o</shadow><shadow:#FF1717:1>y</shadow><shadow:#FF2222:1>a</shadow><shadow:#FF2E2E:1>l</shadow><shadow:#FF3A3A:1>t</shadow><shadow:#FF4545:1>y</shadow></gradient></b>\uA0A3", royalty.displayName());
+        // U+A0A2 is the peppermint glyph, the same one Mint Condition used before it lost its icons.
+        assertEquals("\uA0A2<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>R</shadow><shadow:#FF0C0C:1>o</shadow><shadow:#FF1717:1>y</shadow><shadow:#FF2222:1>a</shadow><shadow:#FF2E2E:1>l</shadow><shadow:#FF3A3A:1>t</shadow><shadow:#FF4545:1>y</shadow></gradient></b>\uA0A2", royalty.displayName());
+        assertEquals("SUGAR", royalty.icon());
         assertEquals(List.of("&7The first to find every peppermint in a Christmas hunt"), List.of(royalty.description()));
     }
 
