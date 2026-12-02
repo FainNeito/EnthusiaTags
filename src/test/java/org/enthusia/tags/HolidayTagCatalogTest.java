@@ -118,10 +118,8 @@ class HolidayTagCatalogTest {
         // The ids stay on their tiers (12 finds, all 25), so tags earned in earlier years keep meaning the same.
         assertEquals("<gradient:#c0392b:#27ae60>Home for the Holidays</gradient>", config.getString("tags.present_seeker.tag-text"));
         assertEquals("CAMPFIRE", config.getString("tags.present_seeker.icon"));
-        // U+A0A2 is the peppermint glyph (EnthusiaHolidays christmas/find), outside <bold> like the Pumpkin King's.
-        assertEquals("\uA0A2<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>\uA0A2",
-            config.getString("tags.home_for_the_holidays.tag-text"));
-        assertEquals("SUGAR", config.getString("tags.home_for_the_holidays.icon"));
+        assertEquals("<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>", config.getString("tags.home_for_the_holidays.tag-text"));
+        assertEquals("PAPER", config.getString("tags.home_for_the_holidays.icon"));
         assertFalse(HolidayTagCatalog.ensureInstalled(plugin), "the upgrade runs once");
     }
 

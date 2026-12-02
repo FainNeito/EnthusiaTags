@@ -23,8 +23,9 @@ final class HolidayTagCatalog {
         // Condition, with the peppermint glyph \uA0A2 (EnthusiaHolidays christmas/find) outside <bold>.
         tag("present_seeker", "<gradient:#c0392b:#27ae60>Home for the Holidays</gradient>", "CAMPFIRE",
             "&7Found 12 peppermints in a Christmas hunt"),
-        tag("home_for_the_holidays", "\uA0A2<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>\uA0A2",
-            "SUGAR", "&7Found every peppermint in a Christmas hunt"),
+        // No glyphs and no icon: the menu shows the plain PAPER default.
+        tag("home_for_the_holidays", "<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>",
+            "PAPER", "&7Found every peppermint in a Christmas hunt"),
         tag("advent_keeper", "<#f4d03f>Advent Keeper", "CLOCK",
             "&7Opened the last door of the Advent calendar"),
         tag("secret_santa", "<#e74c3c>Secret <#27ae60>Santa", "CHEST",
