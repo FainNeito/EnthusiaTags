@@ -40,7 +40,8 @@ final class HolidayTagCatalog {
         tag("peppermint_royalty", "\uA0A3<bold><gradient:#e8283a:#fff6ee>Peppermint Royalty</gradient></bold>\uA0A3", "GOLDEN_HELMET",
             "&7The first to find every peppermint in a Christmas hunt"),
         // Gold for the first finisher, on top of Peppermint Royalty: awarded alongside the first-finisher payout.
-        tag("peppermint_champion", "<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>", "GOLD_BLOCK",
+        // Same peppermint glyphs and icon as Mint Condition; the gold name stays.
+        tag("peppermint_champion", "\uA0A2<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>\uA0A2", "SUGAR",
             "&7Won the gold for being first to find every peppermint in a Christmas hunt")
     );
 
