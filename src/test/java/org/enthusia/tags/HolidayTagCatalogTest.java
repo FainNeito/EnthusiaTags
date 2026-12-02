@@ -161,7 +161,7 @@ class HolidayTagCatalogTest {
     void peppermintChampionIsTheFirstFinisherGoldTag() {
         HolidayTagCatalog.HolidayTag champion = HolidayTagCatalog.tags().stream()
             .filter(tag -> tag.id().equals("peppermint_champion")).findFirst().orElseThrow();
-        assertEquals("<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>", champion.displayName());
-        assertEquals("GOLD_BLOCK", champion.icon());
+        assertEquals("\uA0A2<bold><gradient:#ffd36a:#fff6ee>Peppermint Champion</gradient></bold>\uA0A2", champion.displayName());
+        assertEquals("SUGAR", champion.icon());
     }
 }
