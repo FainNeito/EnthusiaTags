@@ -20,11 +20,11 @@ final class HolidayTagCatalog {
             "CARVED_PUMPKIN", "&7Found every pumpkin in a Halloween hunt"),
         // Ids stay on their tiers so tags earned in earlier years keep their meaning: present_seeker is 12 finds,
         // home_for_the_holidays is every find. The 2026 names swapped (owner, 2026-11-18): the full clear is Mint
-        // Condition, with the peppermint glyph \uA0A2 (EnthusiaHolidays christmas/find) outside <bold>.
+        // Condition, shown with no glyphs and the default paper icon.
         tag("present_seeker", "<gradient:#c0392b:#27ae60>Home for the Holidays</gradient>", "CAMPFIRE",
             "&7Found 12 peppermints in a Christmas hunt"),
-        tag("home_for_the_holidays", "\uA0A2<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>\uA0A2",
-            "SUGAR", "&7Found every peppermint in a Christmas hunt"),
+        tag("home_for_the_holidays", "<bold><gradient:#c0392b:#27ae60>Mint Condition</gradient></bold>",
+            "PAPER", "&7Found every peppermint in a Christmas hunt"),
         tag("advent_keeper", "<#f4d03f>Advent Keeper", "CLOCK",
             "&7Opened the last door of the Advent calendar"),
         tag("secret_santa", "<#e74c3c>Secret <#27ae60>Santa", "CHEST",
@@ -36,8 +36,8 @@ final class HolidayTagCatalog {
         // \uA0A0 is the pumpkin_king_icon glyph (resourcepack/holiday-tags), outside <bold> so it isn't drawn twice.
         tag("pumpkin_king", "\uA0A0<bold><gradient:#FF3A00:#FF5A00>Pumpkin King</gradient></bold>\uA0A0", "JACK_O_LANTERN",
             "&7The first to find every pumpkin in a Halloween hunt"),
-        // \uA0A3 is the crowned peppermint (resourcepack/holiday-tags): the Christmas hunt's first finishers.
-        tag("peppermint_royalty", "\uA0A3<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>R</shadow><shadow:#FF0C0C:1>o</shadow><shadow:#FF1717:1>y</shadow><shadow:#FF2222:1>a</shadow><shadow:#FF2E2E:1>l</shadow><shadow:#FF3A3A:1>t</shadow><shadow:#FF4545:1>y</shadow></gradient></b>\uA0A3", "GOLDEN_HELMET",
+        // \uA0A2 is the peppermint glyph and SUGAR the icon, both as Mint Condition had them; the Christmas hunt's first finishers.
+        tag("peppermint_royalty", "\uA0A2<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>R</shadow><shadow:#FF0C0C:1>o</shadow><shadow:#FF1717:1>y</shadow><shadow:#FF2222:1>a</shadow><shadow:#FF2E2E:1>l</shadow><shadow:#FF3A3A:1>t</shadow><shadow:#FF4545:1>y</shadow></gradient></b>\uA0A2", "SUGAR",
             "&7The first to find every peppermint in a Christmas hunt")
     );
 
