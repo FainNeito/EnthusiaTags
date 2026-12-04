@@ -37,12 +37,8 @@ final class HolidayTagCatalog {
         tag("pumpkin_king", "\uA0A0<bold><gradient:#FF3A00:#FF5A00>Pumpkin King</gradient></bold>\uA0A0", "JACK_O_LANTERN",
             "&7The first to find every pumpkin in a Halloween hunt"),
         // \uA0A3 is the crowned peppermint (resourcepack/holiday-tags): the Christmas hunt's first finishers.
-        tag("peppermint_royalty", "\uA0A3<bold><gradient:#e8283a:#fff6ee>Peppermint Royalty</gradient></bold>\uA0A3", "GOLDEN_HELMET",
-            "&7The first to find every peppermint in a Christmas hunt"),
-        // Gold for the first finisher, on top of Peppermint Royalty: awarded alongside the first-finisher payout.
-        // Name styled per letter: red Peppermint, white Champion with red shadows, flanked by the peppermint glyphs.
-        tag("peppermint_champion", "\uA0A2<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>C</shadow><shadow:#FF0A0A:1>h</shadow><shadow:#FF1414:1>a</shadow><shadow:#FF1E1E:1>m</shadow><shadow:#FF2727:1>p</shadow><shadow:#FF3131:1>i</shadow><shadow:#FF3B3B:1>o</shadow><shadow:#FF4545:1>n</shadow></gradient></b>\uA0A2", "SUGAR",
-            "&7Won the gold for being first to find every peppermint in a Christmas hunt")
+        tag("peppermint_royalty", "\uA0A3<b><gradient:#FF0000:#FF4343><shadow:#FFFFFF:1>P</shadow><shadow:#FBFBFB:1>e</shadow><shadow:#F7F7F7:1>p</shadow><shadow:#F3F3F3:1>p</shadow><shadow:#EFEFEF:1>e</shadow><shadow:#EBEBEB:1>r</shadow><shadow:#E7E7E7:1>m</shadow><shadow:#E3E3E3:1>i</shadow><shadow:#DFDFDF:1>n</shadow><shadow:#DBDBDB:1>t</shadow></gradient></b> <b><gradient:#FFFFFF:#E9E9E9><shadow:#FF0000:1>R</shadow><shadow:#FF0C0C:1>o</shadow><shadow:#FF1717:1>y</shadow><shadow:#FF2222:1>a</shadow><shadow:#FF2E2E:1>l</shadow><shadow:#FF3A3A:1>t</shadow><shadow:#FF4545:1>y</shadow></gradient></b>\uA0A3", "GOLDEN_HELMET",
+            "&7The first to find every peppermint in a Christmas hunt")
     );
 
     /**
