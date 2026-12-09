@@ -145,6 +145,10 @@ daily:
     pitch: 1.25
 
 tags:
+  namemc_trailmark:
+    display-name: "<shadow:#462309:1><#FFB14D>✦</#FFB14D> <gradient:#FF8E38:#FFE6A2>Trailmark</gradient></shadow>"
+    tag-text: "<shadow:#462309:1><#FFB14D>✦</#FFB14D> <gradient:#FF8E38:#FFE6A2>Trailmark</gradient></shadow>"
+    icon: "COMPASS"
   vote_1:
     display-name: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"
     tag-text: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"

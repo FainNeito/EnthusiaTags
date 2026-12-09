@@ -162,3 +162,7 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 
 - REQ-ANIM-001: WHEN a display requests the animated equipped-tag placeholder for a visible selected tag with an animation template THE SYSTEM SHALL render the current gradient frame, and SHALL use static tag text when no animation is configured.
 - REQ-ANIM-002: WHEN chat requests a static tag placeholder or visibility rules suppress the selected tag THE SYSTEM SHALL preserve the existing static output or return empty respectively.
+
+## NameMC supporter reward
+
+- REQ-NAMEMC-001: WHEN EnthusiaVotes reports a verified NameMC like for the player THE SYSTEM SHALL make the Trailmark tag claimable through its own advancement without granting gold or requiring any lifetime vote milestone.
