@@ -13,19 +13,28 @@ public final class TagDefinition {
     private final Material icon;
     private final List<String> description;
     private final String hiddenUntilReward;
+    private final EquippedTagAnimation animation;
 
     public TagDefinition(String id, String displayName, String tagText, Material icon, List<String> description) {
         this(id, displayName, tagText, icon, description, null);
     }
 
     public TagDefinition(String id, String displayName, String tagText, Material icon, List<String> description, String hiddenUntilReward) {
+        this(id, displayName, tagText, icon, description, hiddenUntilReward, null);
+    }
+
+    TagDefinition(String id, String displayName, String tagText, Material icon, List<String> description,
+                  String hiddenUntilReward, EquippedTagAnimation animation) {
         this.id = Objects.requireNonNull(id, "id");
+        this.animation = animation;
         this.displayName = Objects.requireNonNull(displayName, "displayName");
         this.tagText = Objects.requireNonNull(tagText, "tagText");
         this.icon = icon == null ? Material.NAME_TAG : icon;
         this.description = description == null ? List.of() : List.copyOf(description);
         this.hiddenUntilReward = hiddenUntilReward == null || hiddenUntilReward.isBlank() ? null : hiddenUntilReward.toLowerCase(java.util.Locale.ROOT);
     }
+
+    EquippedTagAnimation animation() { return animation; }
 
     public String getHiddenUntilReward() { return hiddenUntilReward; }
 

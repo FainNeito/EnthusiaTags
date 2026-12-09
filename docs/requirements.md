@@ -157,3 +157,8 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1152: THE SYSTEM SHALL keep guild prestige rewards cosmetic: their actions SHALL be tags only (no MONEY, ITEM or COMMAND actions), and every referenced tag SHALL be defined in the bundled tag catalogue.
 - REQ-1153: THE SYSTEM SHALL bundle native advancement frames for the prestige achievements: TASK for tiers I and II, GOAL for tiers III to V, and CHALLENGE for tier VI.
 - REQ-1154: WHEN a reward with `announce-completion: false` is completed THE SYSTEM SHALL ask the advancement renderer for a toast-only celebration, so the player sees their toast and no chat line or Discord post is sent; rewards without the flag, or with any value other than boolean `false`, SHALL keep the full celebration. WHERE the installed renderer has no toast-only celebration THE SYSTEM SHALL fall back to the full celebration and log that once. The bundled guild prestige tier achievements SHALL set `announce-completion: false`.
+
+## Equipped tag animations
+
+- REQ-ANIM-001: WHEN a display requests the animated equipped-tag placeholder for a visible selected tag with an animation template THE SYSTEM SHALL render the current gradient frame, and SHALL use static tag text when no animation is configured.
+- REQ-ANIM-002: WHEN chat requests a static tag placeholder or visibility rules suppress the selected tag THE SYSTEM SHALL preserve the existing static output or return empty respectively.

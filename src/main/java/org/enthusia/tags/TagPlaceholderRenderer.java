@@ -19,11 +19,18 @@ public final class TagPlaceholderRenderer {
                                               TagDefinition tag,
                                               String playerName,
                                               UnaryOperator<String> externalPlaceholders) {
+        return render(lineFormat, tag, playerName, externalPlaceholders, null);
+    }
+
+    static TagPlaceholderOutput render(String lineFormat, TagDefinition tag, String playerName,
+                                       UnaryOperator<String> externalPlaceholders, Long elapsedMillis) {
         if (tag == null) {
             return TagPlaceholderOutput.EMPTY;
         }
         Component playerComponent = Component.text(playerName == null ? "" : playerName);
-        Component tagComponent = deserializeTag(tag.getTagText(), playerComponent, playerName);
+        String tagText = elapsedMillis != null && tag.animation() != null
+            ? tag.animation().frame(elapsedMillis) : tag.getTagText();
+        Component tagComponent = deserializeTag(tagText, playerComponent, playerName);
         String template = TagTextFormat.canonicalMiniMessage(lineFormat)
             .replace("{tag}", '<' + TAG_TOKEN + '>')
             .replace("{player}", '<' + PLAYER_TOKEN + '>');
@@ -36,7 +43,7 @@ public final class TagPlaceholderRenderer {
             rendered = MINI_MESSAGE.serialize(line);
         } catch (RuntimeException ex) {
             rendered = template
-                .replace('<' + TAG_TOKEN + '>', TagTextFormat.canonicalMiniMessage(tag.getTagText()))
+                .replace('<' + TAG_TOKEN + '>', TagTextFormat.canonicalMiniMessage(tagText))
                 .replace('<' + PLAYER_TOKEN + '>', TagTextFormat.safeDynamicValue(playerName));
         }
 
