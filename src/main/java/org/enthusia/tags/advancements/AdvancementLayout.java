@@ -155,6 +155,10 @@ final class AdvancementLayout {
             put(map, "prestige_first_" + tier, "prestige_" + tier, tier, 30);
         }
 
+        root(map, "vote_1", 1, 33);
+        chain(map, "vote_1", 2, 33,
+            "vote_25", "vote_50", "vote_100", "vote_250", "vote_500", "vote_1000");
+
         return Map.copyOf(map);
     }
     private static void root(

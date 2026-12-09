@@ -37,12 +37,26 @@ class AdvancementLayoutTest {
 
         assertEquals(29, AdvancementLayout.warzoneBaseY(7));
         assertEquals(33, AdvancementLayout.warzoneBaseY(8));
+        assertEquals(37, AdvancementLayout.warzoneBaseY(9));
         assertEquals(29, AdvancementLayout.reputationBaseY(7, false));
         assertEquals(35, AdvancementLayout.reputationBaseY(7, true));
         assertEquals(29, AdvancementLayout.expressBaseY(7, false, false));
         assertEquals(35, AdvancementLayout.expressBaseY(7, true, false));
         assertEquals(42, AdvancementLayout.expressBaseY(7, true, true));
         assertEquals(49, AdvancementLayout.diaryBaseY(7, true, true, true));
+    }
+
+    @Test void votingMilestonesFollowLifetimeVoteOrder() {
+        int[] milestones = {1, 25, 50, 100, 250, 500, 1000};
+        String parent = null;
+        for (int i = 0; i < milestones.length; i++) {
+            String id = "vote_" + milestones[i];
+            var placement = AdvancementLayout.placement(id, null, 99, 99);
+            assertEquals(parent, placement.parentId(), id);
+            assertEquals(i + 1, placement.x(), id);
+            assertEquals(33, placement.y(), id);
+            parent = id;
+        }
     }
 
     @Test void unknownFutureRewardKeepsLinearFallback() {
