@@ -1,5 +1,12 @@
 # SPEAR tasks
 
+## T-1160 [TDD] Organize the Enthusia advancement tab
+
+References: REQ-1160, REQ-1161, REQ-1120, REQ-1125.
+Plan: Reorder the existing visual tracks, give each holiday its own entry point, and handle omitted visual parents before projection. Keep provider milestones and reward state on their existing paths.
+Evidence: The fixed layout places voting at row 33 and connects the Christmas music disc to a Halloween milestone. A reduced catalog can omit a fixed parent and fail parent-first registration. Extend the existing JUnit layout and projection fixtures.
+Verification: The three new tests failed on the original layout at `d73b94e`. Maven `clean verify` passed all 359 tests on Java 25 after the changes. The catalog tests check unique positions, stable node metadata, and parent-first registration with all providers. The EARS check and Git whitespace check passed. SMP Test loaded the build and registered 149 challenges. Java 26.3 showed all seven voting milestones in one row, NameMC on its own row, and separate seasonal branches. A fresh Test join downloaded the repaired server pack and rendered the tab logo and scoped icons. Production deployment is pending.
+
 ## INFRA-1129 [INFRA] Canonical release complexity refinement
 
 References: REQ-1125; implementation.md Layer Dependency Rules.

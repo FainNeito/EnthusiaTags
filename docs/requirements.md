@@ -1,5 +1,8 @@
 # EnthusiaTags advancement pilot
 
+- REQ-1160: WHEN the Enthusia advancement tab renders THE SYSTEM SHALL place the lifetime voting track and the independent NameMC milestone near the top, with distinct Halloween and Christmas branches.
+- REQ-1161: IF an advancement's visual parent is absent from the configured catalog THEN THE SYSTEM SHALL keep the advancement visible without changing its reward identity, completion criteria, or claims.
+
 - REQ-1140: WHEN tag ownership is read before storage has supplied a successful snapshot THE SYSTEM SHALL permit the persisted load without treating a presentation placeholder as verified empty ownership.
 - REQ-1141: IF a tag ownership read fails THEN THE SYSTEM SHALL permit a subsequent ownership read or preload to retry without granting tags or replaying rewards.
 - REQ-1142: WHEN a tag load completes after its player session or load attempt has been superseded THE SYSTEM SHALL discard the stale result without replacing the current snapshot or removing its pending load.

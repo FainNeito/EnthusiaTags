@@ -86,68 +86,62 @@ final class AdvancementLayout {
             "marathon_session", "sleeps_in_minecraft");
         put(map, "deep_dweller", "regular_player", 5, 2);
 
+        root(map, "vote_1", 1, 5);
+        chain(map, "vote_1", 2, 5,
+            "vote_25", "vote_50", "vote_100", "vote_250", "vote_500", "vote_1000");
+        root(map, "namemc_trailmark", 1, 6);
+
         // Mining: core progression with separate overworld ore and Nether branches.
-        root(map, "starter_pack", 1, 5);
-        chain(map, "starter_pack", 2, 5,
+        root(map, "starter_pack", 1, 9);
+        chain(map, "starter_pack", 2, 9,
             "tree_puncher", "dirt_collector", "stone_age", "deepslate_dedication");
-        put(map, "industrial_lumberjack", "tree_puncher", 3, 6);
-        chain(map, "stone_age", 5, 4,
+        put(map, "industrial_lumberjack", "tree_puncher", 3, 10);
+        chain(map, "stone_age", 5, 8,
             "coal_miner", "deep_coal_miner", "iron_deficiency", "lapis_hoarder",
             "redstone_engineer", "deep_redstone_engineer", "gold_rush",
             "deep_gold_rush", "diamond_hands", "emerald_hunter");
-        put(map, "yearn_for_mines", "stone_age", 5, 6);
-        chain(map, "yearn_for_mines", 6, 6,
+        put(map, "yearn_for_mines", "stone_age", 5, 10);
+        chain(map, "yearn_for_mines", 6, 10,
             "ancient_debris_hunter", "nether_enjoyer", "nether_quarry", "obsidian_breaker");
 
         // Combat: main PvP mastery, specialist kills, and conditional/ranged feats.
-        root(map, "first_blood", 1, 9);
-        chain(map, "first_blood", 2, 9,
+        root(map, "first_blood", 1, 13);
+        chain(map, "first_blood", 2, 13,
             "km_gg_reward", "kill_sparks_reward", "no_mercy", "hunter", "blooded",
             "seasoned", "battle_hardened", "warpath", "unstoppable", "elite_hunter");
-        chain(map, "hunter", 6, 8,
+        chain(map, "hunter", 6, 12,
             "silent_killer", "already_dead", "rampage", "untouchable",
             "death_sentence", "executioner", "checkmate");
-        chain(map, "hunter", 6, 10,
+        chain(map, "hunter", 6, 14,
             "armor_breaker", "not_even_close", "clutch_master",
             "proj_spark_reward", "arrow_storm", "deadeye");
 
         // Deaths: general respawn milestones, PvP deaths, and environmental mishaps.
-        root(map, "first_respawn", 1, 13);
-        chain(map, "first_respawn", 2, 13,
+        root(map, "first_respawn", 1, 17);
+        chain(map, "first_respawn", 2, 17,
             "fear_me", "fallen", "very_experienced", "respawn_enjoyer",
             "unkillable_spirit", "refuses_to_quit", "professional_respawner");
-        chain(map, "first_respawn", 3, 12,
+        chain(map, "first_respawn", 3, 16,
             "target_practice", "personal_problem", "rent_free", "nemesis");
-        chain(map, "first_respawn", 3, 14,
+        chain(map, "first_respawn", 3, 18,
             "gravity_victim", "skill_issue", "physics_hard", "terminal_velocity");
-        chain(map, "terminal_velocity", 7, 14,
+        chain(map, "terminal_velocity", 7, 18,
             "lava_learner", "lava_allergy", "i_swear_it_worked",
             "boom_magnet", "chicken_incident");
 
         // Economy: wealth progression with a competitive baltop offshoot.
-        root(map, "first_thousand", 1, 17);
-        chain(map, "first_thousand", 2, 17,
+        root(map, "first_thousand", 1, 21);
+        chain(map, "first_thousand", 2, 21,
             "comfortable", "wealthy", "high_roller", "quarter_million", "millionaire");
-        put(map, "baltop_top3", "wealthy", 4, 16);
+        put(map, "baltop_top3", "wealthy", 4, 20);
 
         // Exploration: a clean escalating travel chain.
-        root(map, "getting_around", 1, 21);
-        chain(map, "getting_around", 2, 21,
+        root(map, "getting_around", 1, 25);
+        chain(map, "getting_around", 2, 25,
             "trail_starter", "long_walk", "world_walker",
             "million_steps", "ten_million_steps");
 
-        // Misc: short prestige line.
-        root(map, "lag_was_crazy", 1, 25);
-        chain(map, "lag_was_crazy", 2, 25,
-            "all_rounder", "server_legend", "ultimate_survivor");
-        put(map, "watcher_melody", "ultimate_survivor", 5, 25);
-        put(map, "last_watch_remembered_2026", "watcher_melody", 6, 25);
-        // The hidden reward above never enters the public graph, so Silent Snow hangs off the melody.
-        put(map, "silent_snow_disc", "watcher_melody", 7, 25);
-
-        // Guild prestige (T-1150): tiers I-VI in one row. The eighth category moves
-        // provider rows to y = 33, so y = 29 is free. Server firsts are hidden until
-        // earned and never projected; they only need unique cells.
+        // Guild prestige: tiers I–VI in one row, with hidden server firsts underneath.
         root(map, "prestige_1", 1, 29);
         chain(map, "prestige_1", 2, 29,
             "prestige_2", "prestige_3", "prestige_4", "prestige_5", "prestige_6");
@@ -155,10 +149,13 @@ final class AdvancementLayout {
             put(map, "prestige_first_" + tier, "prestige_" + tier, tier, 30);
         }
 
-        root(map, "namemc_trailmark", 9, 33);
-        root(map, "vote_1", 1, 33);
-        chain(map, "vote_1", 2, 33,
-            "vote_25", "vote_50", "vote_100", "vote_250", "vote_500", "vote_1000");
+        root(map, "lag_was_crazy", 1, 33);
+        chain(map, "lag_was_crazy", 2, 33,
+            "all_rounder", "server_legend", "ultimate_survivor");
+
+        root(map, "watcher_melody", 1, 37);
+        put(map, "last_watch_remembered_2026", "watcher_melody", 2, 37);
+        root(map, "silent_snow_disc", 1, 39);
 
         return Map.copyOf(map);
     }
