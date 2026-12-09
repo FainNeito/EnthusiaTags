@@ -146,33 +146,39 @@ daily:
 
 tags:
   vote_1:
-    display-name: "<shadow:#2C1209:1><#FF9838>·</#FF9838> <gradient:#FFD36A:#FF9838><bold>First Spark</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#FF9838>·</#FF9838> <gradient:#FFD36A:#FF9838><bold>First Spark</bold></gradient></shadow>"
+    display-name: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"
+    tag-text: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"
+    animation-text: "<shadow:#40220A:1><transition:#FFBA51:#FFF0A8:#FFBA51:{phase}><obf>i</obf></transition> <font:enthusia:vote/pixelifysans>First Spark</font></shadow>"
     icon: "FLINT"
   vote_25:
-    display-name: "<shadow:#2C1209:1><#D4774E>◆</#D4774E> <gradient:#F5C295:#D4774E><bold>Copper Voice</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#D4774E>◆</#D4774E> <gradient:#F5C295:#D4774E><bold>Copper Voice</bold></gradient></shadow>"
+    display-name: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <gradient:#EDAD84:#AFDDD1:#71C2AE>Copper Voice</gradient></shadow>"
+    tag-text: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <gradient:#EDAD84:#AFDDD1:#71C2AE>Copper Voice</gradient></shadow>"
+    animation-text: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <transition:#EDAD84:#AFDDD1:#71C2AE:#EDAD84:{phase}><font:enthusia:vote/alegreyasc>Copper Voice</font></transition></shadow>"
     icon: "COPPER_INGOT"
   vote_50:
-    display-name: "<shadow:#2C1209:1><#EF7629>✦</#EF7629> <gradient:#FFD36A:#EF7629><bold>Ember Herald</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#EF7629>✦</#EF7629> <gradient:#FFD36A:#EF7629><bold>Ember Herald</bold></gradient></shadow>"
+    display-name: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054>Ember Herald</gradient></shadow>"
+    tag-text: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054>Ember Herald</gradient></shadow>"
+    animation-text: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054:#F66C44:{phase}><font:enthusia:vote/rye>Ember Herald</font></gradient></shadow>"
     icon: "BLAZE_POWDER"
   vote_100:
-    display-name: "<shadow:#2C1209:1><#FFC243>⚑</#FFC243> <gradient:#FFF0B0:#FFC243><bold>Gilded Standard</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#FFC243>⚑</#FFC243> <gradient:#FFF0B0:#FFC243><bold>Gilded Standard</bold></gradient></shadow>"
+    display-name: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447>Gilded Standard</gradient></shadow>"
+    tag-text: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447>Gilded Standard</gradient></shadow>"
+    animation-text: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447:#D49A35:{phase}><font:enthusia:vote/cinzel>Gilded Standard</font></gradient></shadow>"
     icon: "GOLD_INGOT"
   vote_250:
-    display-name: "<shadow:#2C1209:1><#E74B32>✧</#E74B32> <gradient:#FFE7A0:#E74B32><bold>Sunforged</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#E74B32>✧</#E74B32> <gradient:#FFE7A0:#E74B32><bold>Sunforged</bold></gradient></shadow>"
+    display-name: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <gradient:#FF7729:#FFEA85:#D45C40>Sunforged</gradient></shadow>"
+    tag-text: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <gradient:#FF7729:#FFEA85:#D45C40>Sunforged</gradient></shadow>"
+    animation-text: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <transition:#FF7729:#FFEA85:#D45C40:#FF7729:{phase}><font:enthusia:vote/blackopsone>Sunforged</font></transition></shadow>"
     icon: "BLAZE_ROD"
   vote_500:
-    display-name: "<shadow:#2C1209:1><#FF8229>✦</#FF8229> <gradient:#FFF4CE:#FF8229><bold>Dawnkeeper</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#FF8229>✦</#FF8229> <gradient:#FFF4CE:#FF8229><bold>Dawnkeeper</bold></gradient></shadow>"
+    display-name: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95>Dawnkeeper</gradient></shadow>"
+    tag-text: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95>Dawnkeeper</gradient></shadow>"
+    animation-text: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95:#CFA8FF:{phase}><font:enthusia:vote/uncialantiqua>Dawnkeeper</font></gradient></shadow>"
     icon: "NETHER_STAR"
   vote_1000:
-    animation-text: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#f6a641:#fff6cb:#e65b45:{phase}><bold>Eternal Beacon</bold></gradient></shadow>"
-    display-name: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
-    tag-text: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
+    display-name: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#EFFFFF:#A58CFF>Eternal Beacon</gradient></shadow>"
+    tag-text: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#EFFFFF:#A58CFF>Eternal Beacon</gradient></shadow>"
+    animation-text: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#70F3E0:#EFFFFF:#A58CFF:#A58CFF:{phase}><font:enthusia:vote/orbitron>Eternal Beacon</font></gradient> <#EFFFFF>✷</#EFFFFF></shadow>"
     icon: "BEACON"
   pumpkin_patcher:
     display-name: "ꂡ<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>ꂡ"
