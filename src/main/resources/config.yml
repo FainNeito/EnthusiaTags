@@ -170,6 +170,7 @@ tags:
     tag-text: "<shadow:#2C1209:1><#FF8229>✦</#FF8229> <gradient:#FFF4CE:#FF8229><bold>Dawnkeeper</bold></gradient></shadow>"
     icon: "NETHER_STAR"
   vote_1000:
+    animation-text: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#f6a641:#fff6cb:#e65b45:{phase}><bold>Eternal Beacon</bold></gradient></shadow>"
     display-name: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
     tag-text: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
     icon: "BEACON"

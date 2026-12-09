@@ -10,6 +10,7 @@ import java.util.List;
 final class EnthusiaTagsPlaceholderExpansion extends PlaceholderExpansion implements AutoCloseable {
     private static final List<String> PLACEHOLDERS = List.of(
         "%enthusiatags_selected_mm%",
+        "%enthusiatags_selected_animated_mm%",
         "%enthusiatags_selected_plain%",
         "%enthusiatags_selected_id%",
         "%enthusiatags_selected_legacy%"
@@ -59,6 +60,10 @@ final class EnthusiaTagsPlaceholderExpansion extends PlaceholderExpansion implem
         }
         evaluating.set(true);
         try {
+            if ("selected_animated_mm".equalsIgnoreCase(params)) {
+                return tagService.getPlaceholderOutput(player.getUniqueId(), player.getPlayer(), player.getName(),
+                    java.util.concurrent.TimeUnit.NANOSECONDS.toMillis(System.nanoTime())).miniMessage();
+            }
             return tagService.getPlaceholderOutput(
                 player.getUniqueId(), player.getPlayer(), player.getName()).value(params);
         } finally {

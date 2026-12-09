@@ -177,7 +177,8 @@ public final class TagService implements TagVisibilityService {
             TagTextFormat.canonicalMiniMessage(tag.getTagText()),
             tag.getIcon(),
             tag.getDescription(),
-            tag.getHiddenUntilReward()
+            tag.getHiddenUntilReward(),
+            tag.animation()
         );
         registry.register(canonical);
         refreshSelectedForTag(canonical.getId());
@@ -213,7 +214,7 @@ public final class TagService implements TagVisibilityService {
         plugin.getConfig().set("tags." + key + ".tag-text", canonicalText);
         plugin.saveConfig();
         registerTag(new TagDefinition(key, existing.getDisplayName(), canonicalText,
-            existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward()));
+            existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward(), existing.animation()));
         return true;
     }
 
@@ -373,13 +374,17 @@ public final class TagService implements TagVisibilityService {
     }
 
     TagPlaceholderOutput getPlaceholderOutput(UUID playerId, Player player, String playerName) {
+        return getPlaceholderOutput(playerId, player, playerName, null);
+    }
+
+    TagPlaceholderOutput getPlaceholderOutput(UUID playerId, Player player, String playerName, Long elapsedMillis) {
         PlayerTagData data = cache.get(playerId);
         return CachedTagPlaceholderResolver.resolve(data, registry, isSuppressed(playerId),
             lineFormat, playerName, line -> {
                 String internal = player == null ? line : placeholderRegistry.apply(player, line);
                 return player == null ? internal : placeholderApiHook.apply(player, internal);
             }, tag -> tag.getHiddenUntilReward() == null ||
-                (plugin.getRewardService() != null && plugin.getRewardService().canRevealTag(playerId, tag)));
+                (plugin.getRewardService() != null && plugin.getRewardService().canRevealTag(playerId, tag)), elapsedMillis);
     }
 
     public void requestNametagRefresh(Player player) {
@@ -506,7 +511,8 @@ public final class TagService implements TagVisibilityService {
             Material icon = Material.matchMaterial(iconName);
             List<String> description = section.getStringList(id + ".description");
             registerTag(new TagDefinition(id, displayName, tagText,
-                icon == null ? Material.NAME_TAG : icon, description, privateRewardReference(section, id)));
+                icon == null ? Material.NAME_TAG : icon, description, privateRewardReference(section, id),
+                EquippedTagAnimation.from(section.getString(id + ".animation-text"))));
         }
     }
 
