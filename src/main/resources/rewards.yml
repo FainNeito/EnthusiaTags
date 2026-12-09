@@ -1924,6 +1924,26 @@ rewards:
         type: TAG
         id: first_crowned
 
+  # One-time NameMC recognition, separate from the lifetime vote track.
+  namemc_trailmark:
+    name: '&6Leave a Trailmark'
+    description:
+      - '&7Like Enthusia on NameMC, then run /namemc claim to verify your like.'
+    icon: COMPASS
+    category: voting
+    announce-completion: false
+    criteria:
+      verified:
+        type: CUSTOM_COUNTER
+        source: PLACEHOLDER
+        key: "%enthusiavotes_namemc_verified%"
+        label: "Verified NameMC like"
+        amount: 1
+    rewards:
+      tag:
+        type: TAG
+        id: namemc_trailmark
+
   # Verified lifetime votes from the EnthusiaVotes PlaceholderAPI expansion.
   vote_1:
     name: '&6First Spark'
