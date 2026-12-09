@@ -14,6 +14,16 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class NativeTabPresentationTest {
+    @Test void omittedFixedParentKeepsItsChildVisible() {
+        var reward = reward("vote_50", "voting", "votes");
+        var child = node(NativeAdvancementController.key(reward.getId()),
+            NativeAdvancementController.key("vote_25"), 3, 33);
+        var result = NativeTabPresentation.organize(List.of(child), List.of(reward));
+        assertEquals(child.key(), result.getFirst().key());
+        assertNull(result.getFirst().parentKey());
+        assertDoesNotThrow(() -> AdvancementNodeOrder.parentFirst(result));
+    }
+
     @Test void logoUsesScopedModelInsteadOfSharedPaperSelector() {
         ItemMeta meta = mock(ItemMeta.class);
         NativeTabPresentation.applyLogo(meta, 815001, "enthusia:advancement/logo");

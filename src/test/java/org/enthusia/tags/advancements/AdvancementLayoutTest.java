@@ -6,6 +6,25 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AdvancementLayoutTest {
+    @Test void votingAndNameMcAreEarlyButIndependent() {
+        var voting = AdvancementLayout.placement("vote_1", null, 99, 99);
+        var nameMc = AdvancementLayout.placement("namemc_trailmark", null, 99, 99);
+        var mining = AdvancementLayout.placement("starter_pack", null, 99, 99);
+        assertTrue(voting.y() < mining.y());
+        assertEquals(voting.y() + 1, nameMc.y());
+        assertEquals(voting.x(), nameMc.x());
+        assertNull(nameMc.parentId());
+    }
+
+    @Test void halloweenAndChristmasHaveIndependentRoots() {
+        var halloween = AdvancementLayout.placement("watcher_melody", null, 99, 99);
+        var christmas = AdvancementLayout.placement("silent_snow_disc", null, 99, 99);
+        assertNull(halloween.parentId());
+        assertNull(christmas.parentId());
+        assertEquals(halloween.x(), christmas.x());
+        assertTrue(christmas.y() > halloween.y());
+    }
+
     @Test void everyBundledRewardHasAnIntentionalPlacement() throws Exception {
         var rewards = BundledRewardFixture.rewards();
         for (String id : rewards.getKeys(false)) {
@@ -28,12 +47,12 @@ class AdvancementLayoutTest {
         var combat = AdvancementLayout.placement("deadeye", null, 99, 99);
         assertEquals("arrow_storm", combat.parentId());
         assertEquals(11, combat.x());
-        assertEquals(10, combat.y());
+        assertEquals(14, combat.y());
 
         var economy = AdvancementLayout.placement("baltop_top3", null, 99, 99);
         assertEquals("wealthy", economy.parentId());
         assertEquals(4, economy.x());
-        assertEquals(16, economy.y());
+        assertEquals(20, economy.y());
 
         assertEquals(29, AdvancementLayout.warzoneBaseY(7));
         assertEquals(33, AdvancementLayout.warzoneBaseY(8));
@@ -54,7 +73,7 @@ class AdvancementLayoutTest {
             var placement = AdvancementLayout.placement(id, null, 99, 99);
             assertEquals(parent, placement.parentId(), id);
             assertEquals(i + 1, placement.x(), id);
-            assertEquals(33, placement.y(), id);
+            assertEquals(5, placement.y(), id);
             parent = id;
         }
     }

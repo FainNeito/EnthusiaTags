@@ -34,18 +34,22 @@ final class NativeTabPresentation {
         Set<String> dynamic = new HashSet<>();
         rewards.stream().filter(r -> !AdvancementLayout.hasFixed(r.getId()))
             .forEach(r -> dynamic.add(NativeAdvancementController.key(r.getId())));
-        reserveFixed(nodes, dynamic, result);
+        reserveFixed(nodes, source.keySet(), dynamic, result);
         placeProviders(nodes, result);
         Map<String, List<RewardDefinition>> remaining = placeRewardCards(source, result, dynamic, rewards);
         placeRemaining(source, result, remaining);
         return nodes.stream().map(node -> result.get(node.key())).toList();
     }
 
-    private static void reserveFixed(List<Node> nodes, Set<String> dynamic, Map<String, Node> result) {
+    private static void reserveFixed(List<Node> nodes, Set<String> available, Set<String> dynamic, Map<String, Node> result) {
         // Reserve fixed branches. Provider cards use separate rows so native connectors
         // never imply that claiming a reward is a prerequisite for the next achievement.
         for (Node node : nodes) {
-            if (!dynamic.contains(node.key()) && !provider(node.key())) result.put(node.key(), node);
+            if (dynamic.contains(node.key()) || provider(node.key())) continue;
+            String parent = node.parentKey();
+            Node placed = parent != null && !available.contains(parent)
+                ? move(node, null, node.x(), node.y()) : node;
+            result.put(node.key(), placed);
         }
     }
 
