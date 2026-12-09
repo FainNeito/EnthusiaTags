@@ -35,6 +35,13 @@ advancements:
     prestige_4: GOAL
     prestige_5: GOAL
     prestige_6: CHALLENGE
+    vote_1: TASK
+    vote_25: TASK
+    vote_50: GOAL
+    vote_100: GOAL
+    vote_250: GOAL
+    vote_500: CHALLENGE
+    vote_1000: CHALLENGE
 
 # MiniMessage format exposed to nametag consumers. `{tag}` is replaced with configured tag text.
 line-format: "<gray>[{tag}<gray>]"
@@ -138,6 +145,34 @@ daily:
     pitch: 1.25
 
 tags:
+  vote_1:
+    display-name: "<shadow:#2C1209:1><#FF9838>·</#FF9838> <gradient:#FFD36A:#FF9838><bold>First Spark</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#FF9838>·</#FF9838> <gradient:#FFD36A:#FF9838><bold>First Spark</bold></gradient></shadow>"
+    icon: "FLINT"
+  vote_25:
+    display-name: "<shadow:#2C1209:1><#D4774E>◆</#D4774E> <gradient:#F5C295:#D4774E><bold>Copper Voice</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#D4774E>◆</#D4774E> <gradient:#F5C295:#D4774E><bold>Copper Voice</bold></gradient></shadow>"
+    icon: "COPPER_INGOT"
+  vote_50:
+    display-name: "<shadow:#2C1209:1><#EF7629>✦</#EF7629> <gradient:#FFD36A:#EF7629><bold>Ember Herald</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#EF7629>✦</#EF7629> <gradient:#FFD36A:#EF7629><bold>Ember Herald</bold></gradient></shadow>"
+    icon: "BLAZE_POWDER"
+  vote_100:
+    display-name: "<shadow:#2C1209:1><#FFC243>⚑</#FFC243> <gradient:#FFF0B0:#FFC243><bold>Gilded Standard</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#FFC243>⚑</#FFC243> <gradient:#FFF0B0:#FFC243><bold>Gilded Standard</bold></gradient></shadow>"
+    icon: "GOLD_INGOT"
+  vote_250:
+    display-name: "<shadow:#2C1209:1><#E74B32>✧</#E74B32> <gradient:#FFE7A0:#E74B32><bold>Sunforged</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#E74B32>✧</#E74B32> <gradient:#FFE7A0:#E74B32><bold>Sunforged</bold></gradient></shadow>"
+    icon: "BLAZE_ROD"
+  vote_500:
+    display-name: "<shadow:#2C1209:1><#FF8229>✦</#FF8229> <gradient:#FFF4CE:#FF8229><bold>Dawnkeeper</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#FF8229>✦</#FF8229> <gradient:#FFF4CE:#FF8229><bold>Dawnkeeper</bold></gradient></shadow>"
+    icon: "NETHER_STAR"
+  vote_1000:
+    display-name: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
+    tag-text: "<shadow:#2C1209:1><#E65B45>✷</#E65B45> <gradient:#FFF3C2:#E65B45><bold>Eternal Beacon</bold></gradient></shadow>"
+    icon: "BEACON"
   pumpkin_patcher:
     display-name: "ꂡ<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>ꂡ"
     tag-text: "ꂡ<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>ꂡ"
