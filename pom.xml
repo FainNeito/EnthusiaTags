@@ -33,6 +33,12 @@
 
     <dependencies>
         <dependency>
+            <groupId>net.luckperms</groupId>
+            <artifactId>api</artifactId>
+            <version>5.4</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>io.github.badgersmc</groupId>
             <artifactId>EnthusiaAdvancements-pilot</artifactId>
             <version>1.0.0-pilot.6-watcher-brackets-test.6</version>

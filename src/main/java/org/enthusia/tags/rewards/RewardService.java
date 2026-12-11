@@ -598,19 +598,10 @@ public final class RewardService {
                         + (ambiguous ? " [classified uncertain]" : " [classified definite]");
                 }
                 case COMMAND -> {
-                    String command = action.getValue()
-                        .replace("{player}", playerName)
-                        .replace("%player%", playerName);
-                    Player livePlayer = callOnMain(() -> onlinePlayer(playerId));
-                    if (livePlayer == null) {
-                        delivered = false;
-                        evidence = "Player disconnected before command invocation";
-                    } else {
-                        delivered = callOnMain(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-                        evidence = delivered ? "dispatchCommand returned true"
-                            : "dispatchCommand returned false after invocation";
-                        ambiguous = !delivered;
-                    }
+                    RewardCommandDelivery.Result result = deliverRewardCommand(playerId, playerName, action.getValue());
+                    delivered = result.delivered();
+                    ambiguous = result.review();
+                    evidence = result.evidence();
                 }
                 case ITEM -> {
                     ItemDeliveryResult itemResult = deliverItem(playerId, rewardId, action, fingerprint);
@@ -640,7 +631,8 @@ public final class RewardService {
                 persistStateBarrier(playerId, state);
                 plugin.getLogger().warning("Reward delivery failed player=" + playerId
                     + " name=" + playerName + " reward=" + rewardId + " action=" + action.getType());
-                return RewardClaimResult.DELIVERY_FAILED;
+                return ambiguous && action.getType() == RewardActionType.COMMAND
+                    ? RewardClaimResult.RECONCILIATION_REQUIRED : RewardClaimResult.DELIVERY_FAILED;
             }
             storage.saveActionLedgerNow(playerId, rewardId, action, fingerprint,
                 RewardStatus.CLAIMED, vaultResult, evidence);
@@ -661,6 +653,13 @@ public final class RewardService {
         } finally {
             inFlightClaims.remove(claimKey);
         }
+    }
+
+    RewardCommandDelivery.Result deliverRewardCommand(UUID playerId, String playerName, String template) {
+        return RewardCommandDelivery.execute(playerId, playerName, template,
+            (id, node) -> LuckPermsRewardGrant.grant(id, node),
+            command -> callOnMain(() -> onlinePlayer(playerId) == null ? null
+                : Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)));
     }
 
     private boolean isRecoverableLorePending(
@@ -1033,6 +1032,8 @@ public final class RewardService {
             case BUKKIT_STAT -> getBukkitStat(player, criterion.getStatistic());
             case BUKKIT_STAT_MATERIAL -> getBukkitMaterialStat(player, criterion.getStatistic(), criterion.getMaterial());
             case BUKKIT_STAT_ENTITY -> getBukkitEntityStat(player, criterion.getStatistic(), criterion.getEntityType());
+            case BUKKIT_STAT_IRON_ORE_TOTAL -> getBukkitMaterialStat(player, Statistic.MINE_BLOCK, Material.IRON_ORE)
+                + getBukkitMaterialStat(player, Statistic.MINE_BLOCK, Material.DEEPSLATE_IRON_ORE);
             case CUSTOM_COUNTER -> getCounter(player.getUniqueId(), criterion.getKey());
             case PLACEHOLDER -> getPlaytimeFromPlaceholder(player, criterion.getKey());
             case VAULT_BALANCE -> (long) Math.floor(vaultHook.getBalance(player));
@@ -3021,12 +3022,25 @@ public final class RewardService {
         RewardSourceType sourceType = parseSource(entry.getString("source", ""));
         Statistic statistic = parseStatistic(entry.getString("statistic", ""), path + ".statistic");
         EntityType entityType = parseEnum(EntityType.class, entry.getString("entity", ""), path + ".entity");
-        CriterionSource resolved = resolveCriterionSource(type, sourceType, statistic, material, counterKey);
+        // This existing default credited all regular Bukkit iron breaks, not the natural-only ledger.
+        // Keep that lifetime stat and add deepslate. Explicit sources and other cards are not remapped.
+        CriterionSource resolved = isImplicitIronDeficiency(path, entry, type, counterKey)
+            ? new CriterionSource(RewardSourceType.BUKKIT_STAT_IRON_ORE_TOTAL,
+                Statistic.MINE_BLOCK, Material.IRON_ORE, counterKey)
+            : resolveCriterionSource(type, sourceType, statistic, material, counterKey);
         boolean valid = validateCriterionSource(resolved.sourceType(), resolved.statistic(), resolved.material(), entityType,
             resolved.key(), path);
         String label = entry.getString("label", defaultLabel(type, resolved.material(), resolved.key()));
         return new RewardCriterion(type, resolved.sourceType(), amount, resolved.material(), resolved.statistic(), entityType,
             resolved.key(), maxY, label, valid);
+    }
+
+    private boolean isImplicitIronDeficiency(String path, ConfigurationSection entry,
+                                             RewardCriterionType type, String key) {
+        return "rewards.iron_deficiency.criteria.c1".equalsIgnoreCase(path)
+            && type == RewardCriterionType.CUSTOM_COUNTER
+            && "iron_ore_mined".equalsIgnoreCase(key)
+            && !entry.contains("source");
     }
 
     private String criterionCounterKey(ConfigurationSection entry) {

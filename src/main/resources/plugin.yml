@@ -4,6 +4,7 @@ version: 2.2.6-tag-recovery-test.1
 api-version: '26.2'
 author: Enthusia
 softdepend:
+  - LuckPerms
   - WarzoneDuels
   - EnthusiaCommend
   - EnthusiaExpress

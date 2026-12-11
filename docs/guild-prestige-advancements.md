@@ -36,7 +36,7 @@ broadcasts, and appear in `/rewards` for the players who earned them.
 | Prestige IV | `guild_prestige_4` | goal | |
 | Prestige V | `guild_prestige_5` | goal | |
 | Crowned (VI) | `guild_prestige_6` | challenge | Crowned |
-| First to Prestige I–V | `guild_prestige_first_1..5` | hidden | |
+| First to Prestige I-V | `guild_prestige_first_1..5` | hidden | |
 | First Crowned | `guild_prestige_first_6` | hidden | First Crowned |
 
 Rewards are cosmetic tags only. Icons are vanilla stand-ins; the pixel prestige
@@ -68,7 +68,8 @@ The tier achievements set `announce-completion: false` (REQ-1154). Each credited
 member sees their own toast; there is no chat line or Discord post per member,
 because LumaGuilds already announces the prestige publicly. This needs
 EnthusiaAdvancements `1.0.0-pilot.7` or later. On an older pilot, Tags logs one
-warning and falls back to the full celebration, so nothing breaks.
+warning and skips both the toast and broadcast. Advancement progress and reward
+claims still work.
 
 `announce-completion: false` works on any reward. Only a boolean `false` silences
 a reward; a missing or mistyped value keeps the normal announcement.

@@ -10,7 +10,7 @@ import org.bukkit.plugin.Plugin;
 /**
  * REQ-1154. The toast-only overload arrived in EnthusiaAdvancements 1.0.0-pilot.7,
  * after the renderer version Tags compiles against, so it is looked up on the
- * installed renderer at runtime. Older renderers get the full celebration.
+ * installed renderer at runtime. Quiet rewards never use the broadcasting overload.
  */
 final class CelebrationGateway {
     private final ProjectionService projection;
@@ -46,22 +46,24 @@ final class CelebrationGateway {
             return;
         }
         if (toastOnly == null) {
-            if (!warned) {
-                warned = true;
-                logger.warning("EnthusiaAdvancements has no toast-only celebration (needs 1.0.0-pilot.7);"
-                    + " quiet rewards will also be announced in chat.");
-            }
-            projection.celebrate(plugin, namespace, player, key);
+            warnOnce();
             return;
         }
         try {
             toastOnly.invoke(projection, plugin, namespace, player, key, false);
         } catch (IllegalAccessException error) {
-            projection.celebrate(plugin, namespace, player, key);
+            warnOnce();
         } catch (InvocationTargetException error) {
             if (error.getCause() instanceof RuntimeException runtime) throw runtime;
             if (error.getCause() instanceof Error fatal) throw fatal;
             throw new IllegalStateException(error.getCause());
+        }
+    }
+    private void warnOnce() {
+        if (!warned) {
+            warned = true;
+            logger.warning("EnthusiaAdvancements has no usable toast-only celebration; "
+                + "quiet rewards will not show a toast or broadcast. Install a compatible renderer (pilot.7 or later).");
         }
     }
 }

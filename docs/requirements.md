@@ -159,13 +159,21 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1151: THE SYSTEM SHALL bundle six server-first achievements in the same category, completed by `guild_prestige_first_<tier>` reaching 1 and marked hidden until earned, so they stay out of the public advancement tab and completion broadcasts until a player has earned one.
 - REQ-1152: THE SYSTEM SHALL keep guild prestige rewards cosmetic: their actions SHALL be tags only (no MONEY, ITEM or COMMAND actions), and every referenced tag SHALL be defined in the bundled tag catalogue.
 - REQ-1153: THE SYSTEM SHALL bundle native advancement frames for the prestige achievements: TASK for tiers I and II, GOAL for tiers III to V, and CHALLENGE for tier VI.
-- REQ-1154: WHEN a reward with `announce-completion: false` is completed THE SYSTEM SHALL ask the advancement renderer for a toast-only celebration, so the player sees their toast and no chat line or Discord post is sent; rewards without the flag, or with any value other than boolean `false`, SHALL keep the full celebration. WHERE the installed renderer has no toast-only celebration THE SYSTEM SHALL fall back to the full celebration and log that once. The bundled guild prestige tier achievements SHALL set `announce-completion: false`.
+- REQ-1154: WHEN a reward with `announce-completion: false` is completed THE SYSTEM SHALL ask the advancement renderer for a toast-only celebration, so the player sees their toast and no chat line or Discord post is sent; rewards without the flag, or with any value other than boolean `false`, SHALL keep the full celebration. WHERE the installed renderer has no usable toast-only celebration THE SYSTEM SHALL omit the celebration and log that once without broadcasting. The bundled guild prestige tier achievements SHALL set `announce-completion: false`.
 
 ## Equipped tag animations
 
 - REQ-ANIM-001: WHEN a display requests the animated equipped-tag placeholder for a visible selected tag with an animation template THE SYSTEM SHALL render the current gradient frame, and SHALL use static tag text when no animation is configured.
 - REQ-ANIM-002: WHEN chat requests a static tag placeholder or visibility rules suppress the selected tag THE SYSTEM SHALL preserve the existing static output or return empty respectively.
 
-## NameMC supporter reward
+## NameMC supporter reward and voting milestones
+
+- REQ-VOTE-ANNOUNCEMENTS-001: WHEN a player newly earns a bundled lifetime voting milestone or NameMC Trailmark THE SYSTEM SHALL request the normal public advancement celebration unless an administrator opted out after the policy upgrade.
+- REQ-VOTE-ANNOUNCEMENTS-002: WHEN migrating a saved rewards.yml below version 9 THE SYSTEM SHALL enable announcements for the eight existing voting and NameMC IDs with an explicit false flag, SHALL back up the saved file, and SHALL preserve other values and removed rewards.
 
 - REQ-NAMEMC-001: WHEN EnthusiaVotes reports a verified NameMC like for the player THE SYSTEM SHALL make the Trailmark tag claimable through its own advancement without granting gold or requiring any lifetime vote milestone.
+
+## Retired chicken rewards
+
+- REQ-RETIRED-CHICKEN-001: WHEN loading the bundled catalogue or upgrading a saved rewards.yml below version 10 THE SYSTEM SHALL omit the retired rewards died_to_chicken and chicken_incident from rewards and advancements.
+- REQ-RETIRED-CHICKEN-002: WHEN retiring the chicken reward definitions THE SYSTEM SHALL preserve the existing tag, owned tags, recorded reward history, and unrelated custom rewards.

@@ -98,7 +98,7 @@ replaces the rolling `latest` prerelease asset used by the download table.
 - Player-kill reward credit is limited to five kills per killer/victim pair in a true rolling 60-minute window.
 - The same filter applies to kill totals, kill streaks, quick kills, armored kills, low-health kills, and PvP death-streak rewards.
 - Existing kill progress is snapshotted once when a player first joins after the update.
-- Ore and ancient-debris milestones use durable natural-block counters. Player-placed tracked blocks do not count, including after a restart or piston move.
+- Ore and ancient-debris milestones that use the durable natural-block counters exclude player-placed blocks, including after a restart or piston move. The existing Iron Deficiency default keeps lifetime Bukkit stats for backwards compatibility: regular and deepslate iron both count. Setting its criterion source explicitly to `CUSTOM_COUNTER` opts into natural-only iron tracking; that uses a separate counter.
 - Existing mining progress is snapshotted once before natural-only tracking takes over.
 
 The default anti-farm values are configured under `rewards.anti-farm.kills` in `config.yml`. Active, AFK, and total playtime rewards link directly to the live `EnthusiaPlaytime` service exposed by the playtime plugin, with Bukkit service-registry fallback compatibility. Minecraft does not retain origin metadata for blocks placed before this update, so the one-time baseline preserves existing mining totals; strict natural-only tracking applies to blocks placed and mined after the upgrade.
