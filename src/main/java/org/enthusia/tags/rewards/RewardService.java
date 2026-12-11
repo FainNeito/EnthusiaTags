@@ -598,19 +598,10 @@ public final class RewardService {
                         + (ambiguous ? " [classified uncertain]" : " [classified definite]");
                 }
                 case COMMAND -> {
-                    String command = action.getValue()
-                        .replace("{player}", playerName)
-                        .replace("%player%", playerName);
-                    Player livePlayer = callOnMain(() -> onlinePlayer(playerId));
-                    if (livePlayer == null) {
-                        delivered = false;
-                        evidence = "Player disconnected before command invocation";
-                    } else {
-                        delivered = callOnMain(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-                        evidence = delivered ? "dispatchCommand returned true"
-                            : "dispatchCommand returned false after invocation";
-                        ambiguous = !delivered;
-                    }
+                    RewardCommandDelivery.Result result = deliverRewardCommand(playerId, playerName, action.getValue());
+                    delivered = result.delivered();
+                    ambiguous = result.review();
+                    evidence = result.evidence();
                 }
                 case ITEM -> {
                     ItemDeliveryResult itemResult = deliverItem(playerId, rewardId, action, fingerprint);
@@ -640,7 +631,8 @@ public final class RewardService {
                 persistStateBarrier(playerId, state);
                 plugin.getLogger().warning("Reward delivery failed player=" + playerId
                     + " name=" + playerName + " reward=" + rewardId + " action=" + action.getType());
-                return RewardClaimResult.DELIVERY_FAILED;
+                return ambiguous && action.getType() == RewardActionType.COMMAND
+                    ? RewardClaimResult.RECONCILIATION_REQUIRED : RewardClaimResult.DELIVERY_FAILED;
             }
             storage.saveActionLedgerNow(playerId, rewardId, action, fingerprint,
                 RewardStatus.CLAIMED, vaultResult, evidence);
@@ -661,6 +653,13 @@ public final class RewardService {
         } finally {
             inFlightClaims.remove(claimKey);
         }
+    }
+
+    RewardCommandDelivery.Result deliverRewardCommand(UUID playerId, String playerName, String template) {
+        return RewardCommandDelivery.execute(playerId, playerName, template,
+            (id, node) -> LuckPermsRewardGrant.grant(id, node),
+            command -> callOnMain(() -> onlinePlayer(playerId) == null ? null
+                : Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)));
     }
 
     private boolean isRecoverableLorePending(
