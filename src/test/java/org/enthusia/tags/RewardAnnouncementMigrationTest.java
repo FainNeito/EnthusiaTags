@@ -24,7 +24,7 @@ class RewardAnnouncementMigrationTest {
     @Test void bundledVotesAndNameMcAreExplicitlyPublicButPrestigeRemainsQuiet() throws Exception {
         try (var input = new InputStreamReader(getClass().getResourceAsStream("/rewards.yml"), StandardCharsets.UTF_8)) {
             var yaml = YamlConfiguration.loadConfiguration(input);
-            assertEquals(9, yaml.getInt("config-version"));
+            assertEquals(10, yaml.getInt("config-version"));
             for (String id : PUBLIC_IDS) assertEquals(true, yaml.get(flag(id)), id);
             for (int tier = 1; tier <= 6; tier++) assertEquals(false, yaml.get(flag("prestige_" + tier)));
         }
@@ -53,7 +53,7 @@ class RewardAnnouncementMigrationTest {
         migrator.migrate("rewards.yml", new ConfigMigrator.MigrationReport());
 
         var current = YamlConfiguration.loadConfiguration(file);
-        assertEquals(9, current.getInt("config-version"));
+        assertEquals(10, current.getInt("config-version"));
         for (String id : PUBLIC_IDS) {
             if (previous == 7 && "vote_1000".equals(id)) {
                 assertFalse(current.contains("rewards.vote_1000"));
@@ -69,8 +69,11 @@ class RewardAnnouncementMigrationTest {
             assertEquals(original, Files.readString(backups.findFirst().orElseThrow()));
         }
 
+        current.set("config-version", 9);
         current.set(flag("vote_1"), false);
         current.save(file);
+        migrator.migrate("rewards.yml", new ConfigMigrator.MigrationReport());
+        assertEquals(false, YamlConfiguration.loadConfiguration(file).get(flag("vote_1")));
         var optedOut = Files.readString(file.toPath());
         migrator.migrate("rewards.yml", new ConfigMigrator.MigrationReport());
         assertEquals(optedOut, Files.readString(file.toPath()));

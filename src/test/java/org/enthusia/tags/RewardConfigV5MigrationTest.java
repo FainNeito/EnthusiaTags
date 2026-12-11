@@ -46,7 +46,7 @@ class RewardConfigV5MigrationTest {
 
         ConfigurationSection rewards = existing.getConfigurationSection("rewards");
         assertNotNull(rewards);
-        assertEquals(124, rewards.getKeys(false).size()); // 123 bundled + 1 custom
+        assertEquals(123, rewards.getKeys(false).size()); // 122 bundled + 1 custom
         assertTrue(existing.contains("rewards.ultimate_survivor"));
     }
 

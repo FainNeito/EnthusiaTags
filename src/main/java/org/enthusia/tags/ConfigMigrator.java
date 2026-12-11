@@ -19,7 +19,7 @@ public final class ConfigMigrator {
     private static final String REWARDS_RESOURCE = "rewards.yml";
 
     public static final int CURRENT_CONFIG_VERSION = 7;
-    private static final int REWARDS_CONFIG_VERSION = 9;
+    private static final int REWARDS_CONFIG_VERSION = 10;
     private static final DateTimeFormatter BACKUP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
     private final JavaPlugin plugin;
@@ -104,6 +104,9 @@ public final class ConfigMigrator {
             }
             if (existingVersion < 9) {
                 changed |= RewardAnnouncementMigration.migrate(config, report);
+            }
+            if (existingVersion < 10) {
+                changed |= RetiredChickenRewardMigration.migrate(config, report);
             }
             return changed;
         }

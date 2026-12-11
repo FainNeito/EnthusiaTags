@@ -469,3 +469,10 @@ Test both saved config versions 7 and 8, new installs, removed definitions, a
 subsequent operator opt-out, private toasts on a compatible renderer, and
 no quiet broadcast on an older renderer. Runtime acceptance remains separate;
 see [operator and test notes](vote-advancement-announcements.md).
+
+## T-RETIRED-CHICKEN [TDD] Retire duplicate chicken rewards
+
+The v10 rewards.yml upgrade backs up the saved catalogue, removes only the two
+obsolete reward IDs, and leaves the old tag definition and recorded claims in
+place. Fresh installs do not include either reward. The native advancement tab
+uses the loaded catalogue and no longer places either card.

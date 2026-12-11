@@ -172,3 +172,8 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-VOTE-ANNOUNCEMENTS-002: WHEN migrating a saved rewards.yml below version 9 THE SYSTEM SHALL enable announcements for the eight existing voting and NameMC IDs with an explicit false flag, SHALL back up the saved file, and SHALL preserve other values and removed rewards.
 
 - REQ-NAMEMC-001: WHEN EnthusiaVotes reports a verified NameMC like for the player THE SYSTEM SHALL make the Trailmark tag claimable through its own advancement without granting gold or requiring any lifetime vote milestone.
+
+## Retired chicken rewards
+
+- REQ-RETIRED-CHICKEN-001: WHEN loading the bundled catalogue or upgrading a saved rewards.yml below version 10 THE SYSTEM SHALL omit the retired rewards died_to_chicken and chicken_incident from rewards and advancements.
+- REQ-RETIRED-CHICKEN-002: WHEN retiring the chicken reward definitions THE SYSTEM SHALL preserve the existing tag, owned tags, recorded reward history, and unrelated custom rewards.

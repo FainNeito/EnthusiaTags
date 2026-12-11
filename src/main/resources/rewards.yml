@@ -1,4 +1,4 @@
-config-version: 9
+config-version: 10
 
 placeholders:
   # Placeholder fallback values. These are only used if
@@ -1375,21 +1375,6 @@ rewards:
         material: TNT
         amount: 16
         label: Boom Magnet consolation prize
-  chicken_incident:
-    name: '&eChicken Incident'
-    description:
-      - '&7Die to a chicken.'
-    icon: CHICKEN
-    category: deaths
-    criteria:
-      cause:
-        type: DEATH_CAUSE_COUNT
-        key: chicken
-        amount: 1
-    rewards:
-      tag:
-        type: TAG
-        id: died_to_chicken
   first_thousand:
     name: '&eFirst Thousand'
     description:

@@ -127,7 +127,7 @@ final class AdvancementLayout {
             "gravity_victim", "skill_issue", "physics_hard", "terminal_velocity");
         chain(map, "terminal_velocity", 7, 18,
             "lava_learner", "lava_allergy", "i_swear_it_worked",
-            "boom_magnet", "chicken_incident");
+            "boom_magnet");
 
         // Economy: wealth progression with a competitive baltop offshoot.
         root(map, "first_thousand", 1, 21);
