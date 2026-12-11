@@ -461,3 +461,11 @@ Evidence: `NativeAdvancementController.celebratePending` calls `ProjectionServic
 Acceptance: new tests fail first, then pass; full `mvn clean verify` stays green; on pilot.6 nothing changes except one warning.
 Evidence: scaffolded run failed 4 of 8 targeted assertions (flag parsing, definition flag, bundled `announce-completion`, toast-only call); the fallback case passed against the scaffold as intended. Final targeted run 8/8.
 Final `mvn clean verify` 340 tests, 0 failures/errors/skips; `tools/spear/ears.mjs` passes. `PilotPlugin` is a public class whose public five-argument `celebrate` the gateway resolves with `getClass().getMethod`.
+
+## T-VOTE-ANNOUNCEMENTS [TDD] Voting and NameMC announcements
+
+Implement REQ-VOTE-ANNOUNCEMENTS-001/002 and the updated REQ-1154 fallback.
+Test both saved config versions 7 and 8, new installs, removed definitions, a
+subsequent operator opt-out, private toasts on a compatible renderer, and
+no quiet broadcast on an older renderer. Runtime acceptance remains separate;
+see [operator and test notes](vote-advancement-announcements.md).

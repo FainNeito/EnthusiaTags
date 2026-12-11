@@ -11,9 +11,11 @@ import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
-/** REQ-1154: toast-only when the renderer supports it, full celebration otherwise. */
+/** REQ-1154: toast-only when supported; never broadcast a configured quiet reward. */
 class CelebrationGatewayTest {
     private final Plugin plugin = mock(Plugin.class);
     private final Player player = mock(Player.class);
@@ -46,12 +48,16 @@ class CelebrationGatewayTest {
     }
 
     @Test
-    void olderRenderersFallBackToTheFullCelebration() {
+    void olderRenderersSkipQuietCelebrationsLogOnceAndStillBroadcastPublicOnes() {
         OldRenderer renderer = new OldRenderer();
-        CelebrationGateway gateway = new CelebrationGateway(renderer, plugin, Logger.getAnonymousLogger());
+        Logger logger = mock(Logger.class);
+        CelebrationGateway gateway = new CelebrationGateway(renderer, plugin, logger);
         assertFalse(gateway.supportsToastOnly());
         gateway.celebrate(player, "enthusia", "quiet", false);
         gateway.celebrate(player, "enthusia", "quiet2", false);
-        assertEquals(List.of("full:quiet", "full:quiet2"), renderer.calls);
+        gateway.celebrate(player, "enthusia", "vote_1", true);
+        gateway.celebrate(player, "enthusia", "namemc_trailmark", true);
+        assertEquals(List.of("full:vote_1", "full:namemc_trailmark"), renderer.calls);
+        verify(logger).warning(anyString());
     }
 }

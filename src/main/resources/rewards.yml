@@ -1,4 +1,4 @@
-config-version: 7
+config-version: 9
 
 placeholders:
   # Placeholder fallback values. These are only used if
@@ -1931,7 +1931,7 @@ rewards:
       - '&7Like Enthusia on NameMC, then run /namemc claim to verify your like.'
     icon: COMPASS
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       verified:
         type: CUSTOM_COUNTER
@@ -1951,7 +1951,7 @@ rewards:
       - '&7Cast your first recorded server vote.'
     icon: FLINT
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -1969,7 +1969,7 @@ rewards:
       - '&7Reach 25 recorded lifetime server votes.'
     icon: COPPER_INGOT
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -1987,7 +1987,7 @@ rewards:
       - '&7Reach 50 recorded lifetime server votes.'
     icon: BLAZE_POWDER
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -2005,7 +2005,7 @@ rewards:
       - '&7Reach 100 recorded lifetime server votes.'
     icon: GOLD_INGOT
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -2023,7 +2023,7 @@ rewards:
       - '&7Reach 250 recorded lifetime server votes.'
     icon: BLAZE_ROD
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -2041,7 +2041,7 @@ rewards:
       - '&7Reach 500 recorded lifetime server votes.'
     icon: NETHER_STAR
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
@@ -2059,7 +2059,7 @@ rewards:
       - '&7Reach 1,000 recorded lifetime server votes.'
     icon: BEACON
     category: voting
-    announce-completion: false
+    announce-completion: true
     criteria:
       votes:
         type: CUSTOM_COUNTER
