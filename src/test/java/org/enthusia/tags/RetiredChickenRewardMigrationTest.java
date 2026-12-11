@@ -65,6 +65,7 @@ class RetiredChickenRewardMigrationTest {
         assertEquals(values(otherChickenCard), values(upgraded.getConfigurationSection("rewards.chicken_incident_custom").getValues(true)));
         assertEquals(2, upgraded.getInt("rewards.custom_kill.criteria.c1.amount"));
 
+        assertTrue(HolidayTagCatalog.ensureInstalled(plugin));
         var monitor = new PerformanceMonitor(null);
         var tags = new TagService(plugin, null, monitor);
         var loadTags = TagService.class.getDeclaredMethod("loadConfigTags");
