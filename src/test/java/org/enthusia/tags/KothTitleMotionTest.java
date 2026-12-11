@@ -16,7 +16,7 @@ class KothTitleMotionTest {
     @Test void motionIsQuietSeamlessAndConfinedToVisibleEquippedTitles() {
         for (boolean fonts : List.of(false, true)) {
             TagRegistry registry = new TagRegistry();
-            assertTrue(KothCollection.install(registry, Set.of("kill", "death", "join", "kill_message"),
+            assertTrue(KothCollection.install(registry, Set.of("kill", "death", "join", "quit", "kill_message"),
                 new HashMap<>(), new HashMap<>(), fonts));
             for (TagDefinition tag : registry.getAll()) checkTitle(registry, tag, fonts);
         }
