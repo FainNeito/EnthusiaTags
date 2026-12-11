@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.plugin.java.JavaPlugin;
 import org.enthusia.tags.rewards.RewardService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -47,7 +46,7 @@ class RetiredChickenRewardMigrationTest {
         var originalIds = config.getConfigurationSection("rewards").getKeys(false);
         var otherChickenCard = config.getConfigurationSection("rewards.chicken_incident_custom").getValues(true);
 
-        var plugin = mock(JavaPlugin.class);
+        var plugin = mock(EnthusiaTagsPlugin.class);
         when(plugin.getDataFolder()).thenReturn(directory.toFile());
         when(plugin.getConfig()).thenReturn(bundled("config.yml"));
         when(plugin.getLogger()).thenReturn(Logger.getLogger("retired-chicken-reward"));
