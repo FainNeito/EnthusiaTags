@@ -13,12 +13,12 @@ class KothCollectionTest {
     private final TagRegistry registry = new TagRegistry();
     private final Map<String, CosmeticDefinition> cosmetics = new HashMap<>();
     private final Map<String, KothCollection.Bundle> gates = new HashMap<>();
-    private final Set<String> categories = Set.of("kill", "death", "kill_message", "join");
+    private final Set<String> categories = Set.of("kill", "death", "kill_message", "join", "quit");
 
-    @Test void exactlyThreeReadableAnimatedTagsAndSevenCosmeticsWithoutReservedContent() {
+    @Test void exactlyThreeReadableAnimatedTagsAndEightCosmeticsWithoutReservedContent() {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
         assertEquals(3, registry.getAll().size());
-        assertEquals(7, cosmetics.size());
+        assertEquals(8, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "Contender",
             "koth_veteran", "Warzone Veteran");
@@ -26,7 +26,7 @@ class KothCollectionTest {
             String name = expected.get(tag.getId());
             assertNotNull(name);
             assertEquals(name, TagTextFormat.plainText(tag.getTagText()));
-            assertEquals("koth_veteran".equals(tag.getId()) ? 3 : 2,
+            assertEquals("koth_contender".equals(tag.getId()) ? 2 : 3,
                 gates.values().stream().filter(b -> b.tag() == tag).count());
             assertNotEquals(tag.animation().frame(0), tag.animation().frame(250));
             for (int i=0; i<16; i++) assertEquals(name, TagTextFormat.plainText(tag.animation().frame(i * 250L)));

@@ -14,12 +14,14 @@ public final class KothCollection {
     // No dependency on a new client font or unknown glyph. The animated gradient is a pack-safe fallback.
     private static final List<Bundle> BUNDLES = List.of(
         new Bundle(title("koth_first_ascent", "First Ascent", Material.BLUE_ICE,
-            "#669bbb:#d8fcff:#87d9ed:#669bbb", "First qualifying victory", "Rimefall + Summit Call"),
+            "#669bbb:#d8fcff:#87d9ed:#669bbb", "First qualifying victory", "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
             "First Ascent", List.of(
             effect("koth_rimefall", "&bRimefall", "kill", CosmeticType.KILL_PARTICLE,
                 Material.SNOWBALL, Particle.SNOWFLAKE, null, 12),
             effect("koth_summit_call", "&bSummit Call", "join", CosmeticType.JOIN_MESSAGE,
-                Material.GOAT_HORN, null, "&b{player} &7has returned from the summit.", 0))),
+                Material.GOAT_HORN, null, "&#8BC6B7+ &r{prefix}{player} &#B9DCE8has returned from the summit.", 0),
+            effect("koth_frostline_farewell", "&#DDB0A0Frostline Farewell", "quit", CosmeticType.QUIT_MESSAGE,
+                Material.PACKED_ICE, null, "&#D98F8C- &r{prefix}{player} &#DCC0D2has departed beyond the frostline.", 0))),
         new Bundle(title("koth_contender", "Contender", Material.ORANGE_BANNER,
             "#af5834:#ed8843:#ffca78:#ffedb8:#af5834", "5 qualifying wins across 2 arenas", "Emberwake + Standard Breaker"),
             "Contender", List.of(

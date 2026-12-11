@@ -31,7 +31,7 @@ class KothCosmeticServiceTest {
         CosmeticsStorage storage = mock(CosmeticsStorage.class);
         when(storage.setSelectionAsync(any(), anyString(), any())).thenReturn(CompletableFuture.completedFuture(null));
         var service = new CosmeticsService(plugin, mock(Messages.class), mock(PerformanceMonitor.class), storage);
-        for (String category : List.of("kill", "death", "join", "kill_message")) {
+        for (String category : List.of("kill", "death", "join", "quit", "kill_message")) {
             service.getCategories().put(category, new CosmeticsCategory(category, category, Material.PAPER));
         }
         service.loadKothCollection();
@@ -85,7 +85,7 @@ class KothCosmeticServiceTest {
         CosmeticsStorage storage = mock(CosmeticsStorage.class);
         when(storage.setSelectionAsync(any(), anyString(), any())).thenReturn(CompletableFuture.completedFuture(null));
         var service = new CosmeticsService(plugin, mock(Messages.class), mock(PerformanceMonitor.class), storage);
-        for (String category : List.of("kill", "death", "join", "kill_message")) {
+        for (String category : List.of("kill", "death", "join", "quit", "kill_message")) {
             service.getCategories().put(category, new CosmeticsCategory(category, category, Material.PAPER));
         }
         service.loadKothCollection();
@@ -113,12 +113,26 @@ class KothCosmeticServiceTest {
         assertFalse(service.canUse(player, service.getCosmetics().get("koth_black_banner")));
         assertFalse(service.setSelection(player, "kill", call.getId()));
         assertTrue(service.toggleCosmetic(player, call));
-        assertTrue(service.getJoinMessage(player).contains("Summit"));
+        assertEquals("+ Summit has returned from the summit.", plain(service.getJoinMessage(player)));
+        assertTrue(service.getRoseChatPresenceMessage(player, "join").contains("{prefix}{player}"));
+        assertNull(service.getQuitMessage(player)); // Equipping the join does not touch the leave selection.
+        var farewell = service.getCosmetics().get("koth_frostline_farewell");
+        assertEquals("First Ascent", service.requiredTitle(farewell));
+        assertTrue(service.toggleCosmetic(player, farewell));
+        assertEquals("- Summit has departed beyond the frostline.", plain(service.getQuitMessage(player)));
+        assertTrue(service.getRoseChatPresenceMessage(player, "quit").contains("{prefix}{player}"));
         assertNull(service.getActiveSelection(UUID.randomUUID(), "join", player));
         when(tags.canUseEarnedCosmetic(id, ascent)).thenReturn(false);
         assertNull(service.getJoinMessage(player));
+        assertNull(service.getQuitMessage(player));
+        assertNull(service.getRoseChatPresenceMessage(player, "quit"));
         assertNull(service.getActiveSelection(id, "join", player));
         assertTrue(service.toggleCosmetic(player, call));
         assertNull(service.getSelection(id, "join"));
+    }
+
+    private static String plain(String legacy) {
+        return PlainTextComponentSerializer.plainText().serialize(
+            net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand().deserialize(legacy));
     }
 }

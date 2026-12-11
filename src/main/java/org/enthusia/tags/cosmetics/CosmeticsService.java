@@ -278,19 +278,30 @@ public final class CosmeticsService {
     }
 
     public String getJoinMessage(Player player) {
-        CosmeticDefinition cosmetic = getActiveCosmetic(player, "join");
-        if (cosmetic == null || cosmetic.getMessage() == null) {
-            return null;
-        }
-        return cosmetic.getMessage().replace("{player}", player.getName());
+        return presenceMessage(player, "join", false);
     }
 
     public String getQuitMessage(Player player) {
-        CosmeticDefinition cosmetic = getActiveCosmetic(player, "quit");
+        return presenceMessage(player, "quit", false);
+    }
+
+    String getRoseChatPresenceMessage(Player player, String category) {
+        return presenceMessage(player, category, true);
+    }
+
+    private String presenceMessage(Player player, String category, boolean roseChat) {
+        CosmeticDefinition cosmetic = getActiveCosmetic(player, category);
         if (cosmetic == null || cosmetic.getMessage() == null) {
             return null;
         }
-        return cosmetic.getMessage().replace("{player}", player.getName());
+        String message = cosmetic.getMessage();
+        boolean kothPresence = koth.containsKey(cosmetic.getId());
+        if (kothPresence) {
+            // RoseChat resolves the subject's prefix and display name in the original viewer context.
+            if (roseChat) return message;
+            message = message.replace("{prefix}", "");
+        }
+        return message.replace("{player}", player.getName());
     }
 
     public void registerProjectile(Projectile projectile, CosmeticDefinition cosmetic) {
