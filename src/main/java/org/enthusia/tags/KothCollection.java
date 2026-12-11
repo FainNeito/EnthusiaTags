@@ -14,7 +14,7 @@ public final class KothCollection {
     // No dependency on a new client font or unknown glyph. The animated gradient is a pack-safe fallback.
     private static final List<Bundle> BUNDLES = List.of(
         new Bundle(title("koth_first_ascent", "First Ascent", Material.BLUE_ICE,
-            "#669bbb:#d8fcff:#87d9ed:#669bbb", "First qualifying victory", "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
+            "#94d5eb:#ecfdff:#b7eff5:#94d5eb", "First qualifying victory", "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
             "First Ascent", List.of(
             effect("koth_rimefall", "&bRimefall", "kill", CosmeticType.KILL_PARTICLE,
                 Material.SNOWBALL, Particle.SNOWFLAKE, null, 12),
@@ -23,14 +23,14 @@ public final class KothCollection {
             effect("koth_frostline_farewell", "&#DDB0A0Frostline Farewell", "quit", CosmeticType.QUIT_MESSAGE,
                 Material.PACKED_ICE, null, "&#D98F8C- &r{prefix}{player} &#DCC0D2has departed beyond the frostline.", 0))),
         new Bundle(title("koth_contender", "Contender", Material.ORANGE_BANNER,
-            "#af5834:#ed8843:#ffca78:#ffedb8:#af5834", "5 qualifying wins across 2 arenas", "Emberwake + Standard Breaker"),
+            "#f39b5e:#ffc681:#ffebbb:#ffc681:#f39b5e", "5 qualifying wins across 2 arenas", "Emberwake + Standard Breaker"),
             "Contender", List.of(
             effect("koth_emberwake", "&6Emberwake", "death", CosmeticType.DEATH_PARTICLE,
                 Material.CAMPFIRE, Particle.SMALL_FLAME, null, 14),
             effect("koth_standard_breaker", "&6Standard Breaker", "kill_message", CosmeticType.KILL_MESSAGE,
                 Material.ORANGE_BANNER, null, "&6{killer} &7broke &6{victim}&7's standard.", 0))),
         new Bundle(title("koth_veteran", "Warzone Veteran", Material.BLACK_BANNER,
-            "#6e2b40:#c16a79:#ebc780:#fff0c2:#6e2b40", "25 qualifying wins across 3 arenas", "Black Banner + Last Light", "Kill message: Beneath the Ice"),
+            "#e68a98:#f1ab99:#ffdf9e:#f1ab99:#e68a98", "25 qualifying wins across 3 arenas", "Black Banner + Last Light", "Kill message: Beneath the Ice"),
             "Warzone Veteran", List.of(
             effect("koth_black_banner", "&5Black Banner", "kill", CosmeticType.KILL_PARTICLE,
                 Material.BLACK_BANNER, Particle.SQUID_INK, null, 7),
@@ -48,11 +48,12 @@ public final class KothCollection {
             case "koth_veteran" -> "unifrakturcook";
             default -> throw new IllegalStateException("Unmapped KOTH typeface");
         };
-        String text = "<font:enthusia:koth/" + font + ">" + bundle.title() + "</font>";
+        // Avoid a second, offset stippled contour on translucent nameplates.
+        String text = "<shadow:#00000000><font:enthusia:koth/" + font + ">" + bundle.title() + "</font></shadow>";
         String still = tag.getTagText().replace(bundle.title(), text);
         String animated = tag.animation().template().replace(bundle.title(), text);
         return new Bundle(new TagDefinition(tag.getId(), still, still, tag.getIcon(), tag.getDescription(),
-            null, EquippedTagAnimation.from(animated)), bundle.title(), bundle.effects());
+            null, EquippedTagAnimation.kothTitle(animated)), bundle.title(), bundle.effects());
     }).toList();
 
     private KothCollection() { }
@@ -68,7 +69,7 @@ public final class KothCollection {
         lore.add("&7Also unlocks: &f" + pair);
         for (String extra : extras) lore.add("&b" + extra);
         lore.add("&7See your KOTH challenges for all requirements.");
-        return new TagDefinition(id, still, still, icon, lore, null, EquippedTagAnimation.from(animated));
+        return new TagDefinition(id, still, still, icon, lore, null, EquippedTagAnimation.kothTitle(animated));
     }
 
     private static CosmeticDefinition effect(String id, String name, String category, CosmeticType type,

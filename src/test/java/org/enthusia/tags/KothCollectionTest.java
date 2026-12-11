@@ -30,7 +30,7 @@ class KothCollectionTest {
                 gates.values().stream().filter(b -> b.tag() == tag).count());
             assertNotEquals(tag.animation().frame(0), tag.animation().frame(250));
             for (int i=0; i<16; i++) assertEquals(name, TagTextFormat.plainText(tag.animation().frame(i * 250L)));
-            assertEquals(tag.animation().frame(0), tag.animation().frame(4000));
+            assertEquals(tag.animation().frame(0), tag.animation().frame(12000));
         }
         cosmetics.forEach((id,effect) -> {
             assertEquals("enthusia.cosmetics.use", effect.getPermission());
