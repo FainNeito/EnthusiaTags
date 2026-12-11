@@ -59,7 +59,8 @@ public final class TagListener implements Listener {
         Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> reconcilePortableEntitlements(player));
     }
 
-    @EventHandler
+    // Keep earned-title state through Bukkit HIGH and RoseChat HIGHEST presence rendering.
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         tagService.unloadPlayer(event.getPlayer());
     }
