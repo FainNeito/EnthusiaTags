@@ -37,6 +37,25 @@ class RewardCommandDeliveryTest {
         }
     }
 
+    @Test void normalizationKeepsExactAsciiGrantRecognitionAndDoesNotRewriteOtherCommands() {
+        var allowed = RewardCommandDelivery.execute(id, "ActualPlayer",
+            "LP USER %PLAYER% PERMISSION SET ARM.MEMBER.LIMIT.MARKET1 TRUE", (uuid, node) -> {
+                assertEquals(id, uuid);
+                assertEquals(KEY, node);
+                return RewardCommandDelivery.Result.verified("proof");
+            }, command -> fail("Exact ASCII grant must not use console"));
+        assertTrue(allowed.delivered());
+
+        var other = RewardCommandDelivery.execute(id, "ActualPlayer",
+            "LP USER %player% PERMISSION SET ARM.\u212A TRUE",
+            (uuid, node) -> fail("Unicode canonicalization must not create a permission grant"),
+            command -> {
+                assertEquals("LP USER ActualPlayer PERMISSION SET ARM.\u212A TRUE", command);
+                return true;
+            });
+        assertTrue(other.review());
+    }
+
     @Test void genericAcceptanceRejectionAndExceptionAllRequireVerification() {
         for (boolean response : List.of(false,true)) {
             var result=RewardCommandDelivery.execute(id,"Player","give %player% diamond",(u,n)->fail(),cmd->{
