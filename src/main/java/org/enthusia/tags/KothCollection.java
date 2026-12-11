@@ -11,25 +11,6 @@ import java.util.Set;
 
 /** Optional catalog only. KOTH, not Tags, adjudicates wins and issues the one durable tag claim. */
 public final class KothCollection {
-    private KothCollection() { }
-
-    public record Bundle(TagDefinition tag, String title, List<CosmeticDefinition> effects) { }
-
-    private static TagDefinition title(String id, String name, Material icon, String gradient, String requirement,
-                                       String pair) {
-        String animated = "<gradient:" + gradient + ":{phase}>" + name + "</gradient>";
-        String still = animated.replace(":{phase}", "");
-        return new TagDefinition(id, still, still, icon, List.of("&7KOTH: &f" + requirement,
-            "&7Also unlocks: &f" + pair, "&7See your KOTH challenges for all requirements."),
-            null, EquippedTagAnimation.from(animated));
-    }
-
-    private static CosmeticDefinition effect(String id, String name, String category, CosmeticType type,
-                                              Material icon, Particle particle, String text, int count) {
-        return new CosmeticDefinition(id, name, category, type, icon, particle, null, null, text,
-            "enthusia.cosmetics.use", count, 0.32, 0.035, 0.0);
-    }
-
     // No dependency on a new client font or unknown glyph. The animated gradient is a pack-safe fallback.
     private static final List<Bundle> BUNDLES = List.of(
         new Bundle(title("koth_first_ascent", "First Ascent", Material.BLUE_ICE,
@@ -47,12 +28,14 @@ public final class KothCollection {
             effect("koth_standard_breaker", "&6Standard Breaker", "kill_message", CosmeticType.KILL_MESSAGE,
                 Material.ORANGE_BANNER, null, "&6{killer} &7broke &6{victim}&7's standard.", 0))),
         new Bundle(title("koth_veteran", "Warzone Veteran", Material.BLACK_BANNER,
-            "#6e2b40:#c16a79:#ebc780:#fff0c2:#6e2b40", "25 qualifying wins across 3 arenas", "Black Banner + Last Light"),
+            "#6e2b40:#c16a79:#ebc780:#fff0c2:#6e2b40", "25 qualifying wins across 3 arenas", "Black Banner + Last Light", "Kill message: Beneath the Ice"),
             "Warzone Veteran", List.of(
             effect("koth_black_banner", "&5Black Banner", "kill", CosmeticType.KILL_PARTICLE,
                 Material.BLACK_BANNER, Particle.SQUID_INK, null, 7),
             effect("koth_last_light", "&eLast Light", "death", CosmeticType.DEATH_PARTICLE,
-                Material.GLOW_BERRIES, Particle.WAX_ON, null, 15)))
+                Material.GLOW_BERRIES, Particle.WAX_ON, null, 15),
+            effect("koth_beneath_the_ice", "&bBeneath the Ice", "kill_message", CosmeticType.KILL_MESSAGE,
+                Material.PACKED_ICE, null, "&b{killer} &7sent &b{victim} &7beneath the ice.", 0)))
     );
 
     private static final List<Bundle> PACK = BUNDLES.stream().map(bundle -> {
@@ -69,6 +52,28 @@ public final class KothCollection {
         return new Bundle(new TagDefinition(tag.getId(), still, still, tag.getIcon(), tag.getDescription(),
             null, EquippedTagAnimation.from(animated)), bundle.title(), bundle.effects());
     }).toList();
+
+    private KothCollection() { }
+
+    public record Bundle(TagDefinition tag, String title, List<CosmeticDefinition> effects) { }
+
+    private static TagDefinition title(String id, String name, Material icon, String gradient, String requirement,
+                                       String pair, String... extras) {
+        String animated = "<gradient:" + gradient + ":{phase}>" + name + "</gradient>";
+        String still = animated.replace(":{phase}", "");
+        List<String> lore = new java.util.ArrayList<>();
+        lore.add("&7KOTH: &f" + requirement);
+        lore.add("&7Also unlocks: &f" + pair);
+        for (String extra : extras) lore.add("&b" + extra);
+        lore.add("&7See your KOTH challenges for all requirements.");
+        return new TagDefinition(id, still, still, icon, lore, null, EquippedTagAnimation.from(animated));
+    }
+
+    private static CosmeticDefinition effect(String id, String name, String category, CosmeticType type,
+                                              Material icon, Particle particle, String text, int count) {
+        return new CosmeticDefinition(id, name, category, type, icon, particle, null, null, text,
+            "enthusia.cosmetics.use", count, 0.32, 0.035, 0.0);
+    }
 
     /** Never replace existing custom IDs, even partially. Owners keep their existing selections. */
     public static boolean install(TagRegistry registry, Set<String> categories,

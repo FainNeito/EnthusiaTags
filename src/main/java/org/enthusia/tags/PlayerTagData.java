@@ -8,12 +8,12 @@ public final class PlayerTagData {
     // UI ownership can be optimistic. Never derive additional entitlements from an in-flight write.
     private final Set<String> persistedTags = ConcurrentHashMap.newKeySet();
 
+    private volatile String selectedTag;
+    private volatile boolean vanished;
+
     void confirm(String tag) { persistedTags.add(tag); }
     void forget(String tag) { persistedTags.remove(tag); }
     boolean ownsPersisted(String tag) { return persistedTags.contains(tag) && ownedTags.contains(tag); }
-
-    private volatile String selectedTag;
-    private volatile boolean vanished;
 
     public Set<String> getOwnedTags() {
         return ownedTags;
