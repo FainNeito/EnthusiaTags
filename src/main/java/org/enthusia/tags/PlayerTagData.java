@@ -5,6 +5,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class PlayerTagData {
     private final Set<String> ownedTags = ConcurrentHashMap.newKeySet();
+    // UI ownership can be optimistic. Never derive additional entitlements from an in-flight write.
+    private final Set<String> persistedTags = ConcurrentHashMap.newKeySet();
+
+    void confirm(String tag) { persistedTags.add(tag); }
+    void forget(String tag) { persistedTags.remove(tag); }
+    boolean ownsPersisted(String tag) { return persistedTags.contains(tag) && ownedTags.contains(tag); }
+
     private volatile String selectedTag;
     private volatile boolean vanished;
 

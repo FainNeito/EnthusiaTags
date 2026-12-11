@@ -241,6 +241,7 @@ public final class TagService implements TagVisibilityService {
         scheduleRefresh(playerId, TagRefreshReason.GRANTED);
         return storage.grantTagAsync(playerId, lowered).handle((ignored, throwable) -> {
             if (throwable == null) {
+                data.confirm(lowered);
                 return true;
             }
             if (!alreadyOwned) {
@@ -266,7 +267,9 @@ public final class TagService implements TagVisibilityService {
             cache.put(player.getUniqueId(), data);
             scheduleRefresh(player.getUniqueId(), TagRefreshReason.GRANTED);
             return storage.grantTagAsync(player.getUniqueId(), lowered).handle((ignored, throwable) -> {
-                if (throwable != null) {
+                if (throwable == null) {
+                    data.confirm(lowered);
+                } else {
                     plugin.getLogger().warning("Failed to grant tag " + lowered + " to " + player.getUniqueId() + ": "
                         + throwable.getMessage());
                 }
@@ -286,6 +289,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     private void revokeLoadedTag(UUID playerId, String lowered, PlayerTagData data) {
+        data.forget(lowered);
         data.getOwnedTags().remove(lowered);
         if (lowered.equalsIgnoreCase(data.getSelectedTag())) {
             data.setSelectedTag(null);
@@ -359,6 +363,23 @@ public final class TagService implements TagVisibilityService {
 
     public CompletableFuture<PlayerTagData> getPlayerDataAsync(UUID playerId) {
         return loadDataAsync(playerId);
+    }
+
+    /** A same-name custom tag is not proof that the complete KOTH collection is installed. */
+    public boolean kothBundleAvailable(String tagId) {
+        return plugin.getCosmeticsService() != null && plugin.getCosmeticsService().hasKothBundle(tagId);
+    }
+
+    public boolean canShowCosmetic(Player player) {
+        return player != null && !isSuppressed(player.getUniqueId()) && !vanishHook.isVanished(player);
+    }
+
+    /** Cache-only: no main-thread database calls or placeholder ownership. */
+    public boolean canUseEarnedCosmetic(UUID playerId, TagDefinition expected) {
+        PlayerTagData data = cache.get(playerId);
+        return data != null && expected != null && expected.getHiddenUntilReward() == null
+            && registry.get(expected.getId()) == expected && data.ownsPersisted(expected.getId())
+            && !isSuppressed(playerId) && !data.isVanished();
     }
 
     public PlayerTagData getPlayerData(UUID playerId) {
@@ -482,6 +503,7 @@ public final class TagService implements TagVisibilityService {
     private PlayerTagData toPlayerTagData(TagStorage.StoredTagData data) {
         PlayerTagData state = new PlayerTagData();
         state.getOwnedTags().addAll(data.ownedTags());
+        data.ownedTags().forEach(state::confirm);
         state.setSelectedTag(data.selectedTag() == null ? null : data.selectedTag().toLowerCase(Locale.ROOT));
         return state;
     }

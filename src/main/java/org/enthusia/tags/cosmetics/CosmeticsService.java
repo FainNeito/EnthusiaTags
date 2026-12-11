@@ -11,6 +11,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.enthusia.tags.EnthusiaTagsPlugin;
+import org.enthusia.tags.KothCollection;
 import org.enthusia.tags.Messages;
 import org.enthusia.tags.PerformanceMonitor;
 
@@ -31,6 +33,7 @@ public final class CosmeticsService {
     private final PerformanceMonitor performanceMonitor;
     private final Map<String, CosmeticsCategory> categories = new LinkedHashMap<>();
     private final Map<String, CosmeticDefinition> cosmetics = new LinkedHashMap<>();
+    private final Map<String, KothCollection.Bundle> koth = new LinkedHashMap<>();
     private final Map<UUID, Map<String, String>> selections = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
     private final Map<UUID, CosmeticDefinition> projectiles = new ConcurrentHashMap<>();
@@ -83,6 +86,7 @@ public final class CosmeticsService {
         categories.clear();
         cosmetics.clear();
         loadConfig();
+        loadKothCollection();
         reloadPerformanceConfig();
         startTrailTask();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -141,6 +145,41 @@ public final class CosmeticsService {
         return cosmetics;
     }
 
+    void loadKothCollection() {
+        if (!(plugin instanceof EnthusiaTagsPlugin tags)) return;
+        if (!koth.isEmpty()) {
+            KothCollection.unregister(tags.getTagService().getRegistry());
+            koth.clear();
+        }
+        if (plugin.getConfig().getBoolean("koth-collection.enabled", false)
+            && !KothCollection.install(tags.getTagService().getRegistry(), categories.keySet(), cosmetics, koth,
+                plugin.getConfig().getBoolean("koth-collection.pack-fonts", false))) {
+            plugin.getLogger().warning("KOTH collection withheld: conflicting IDs or missing cosmetic categories.");
+        }
+    }
+
+    public boolean hasKothBundle(String tagId) {
+        if (!(plugin instanceof EnthusiaTagsPlugin tags)) return false;
+        return koth.values().stream().anyMatch(bundle -> bundle.tag().getId().equals(tagId)
+            && tags.getTagService().getRegistry().get(tagId) == bundle.tag()
+            && bundle.effects().stream().allMatch(effect -> cosmetics.get(effect.getId()) == effect
+                && koth.get(effect.getId()) == bundle));
+    }
+
+    String requiredTitle(CosmeticDefinition effect) {
+        KothCollection.Bundle bundle = koth.get(effect.getId());
+        return bundle == null ? null : bundle.title();
+    }
+
+    boolean canUse(Player player, CosmeticDefinition effect) {
+        if (!player.hasPermission(effect.getPermission())) return false;
+        KothCollection.Bundle bundle = koth.get(effect.getId());
+        if (bundle == null) return true;
+        return cosmetics.get(effect.getId()) == effect && plugin instanceof EnthusiaTagsPlugin tags
+            && tags.getTagService().canUseEarnedCosmetic(player.getUniqueId(), bundle.tag())
+            && tags.getTagService().canShowCosmetic(player);
+    }
+
     public String getSelection(UUID playerId, String category) {
         Map<String, String> map = selections.get(playerId);
         if (map == null) {
@@ -155,9 +194,8 @@ public final class CosmeticsService {
             return null;
         }
         CosmeticDefinition cosmetic = cosmetics.get(selection.toLowerCase(Locale.ROOT));
-        if (cosmetic == null || !player.hasPermission(cosmetic.getPermission())) {
-            return null;
-        }
+        if (cosmetic == null || !playerId.equals(player.getUniqueId()) || !category.equals(cosmetic.getCategory())
+            || !canUse(player, cosmetic)) return null;
         return selection;
     }
 
@@ -168,13 +206,17 @@ public final class CosmeticsService {
         if (current != null && current.equalsIgnoreCase(next)) {
             return setSelection(player, category, null);
         }
-        if (!player.hasPermission(cosmetic.getPermission())) {
+        if (!canUse(player, cosmetic)) {
             return false;
         }
         return setSelection(player, category, next);
     }
 
     public boolean setSelection(Player player, String category, String cosmeticId) {
+        if (cosmeticId != null && koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))) {
+            CosmeticDefinition effect = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
+            if (effect == null || !effect.getCategory().equals(category) || !canUse(player, effect)) return false;
+        }
         selections.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
         if (cosmeticId == null) {
             selections.get(player.getUniqueId()).remove(category);
@@ -200,6 +242,8 @@ public final class CosmeticsService {
         if (cosmetic == null) {
             return;
         }
+        if (koth.containsKey(cosmetic.getId()) && plugin instanceof EnthusiaTagsPlugin tags
+            && !tags.getTagService().canShowCosmetic(victim)) return;
         switch (cosmetic.getType()) {
             case KILL_PARTICLE -> spawnParticle(victim, cosmetic, cosmetic.getCount());
             case KILL_ITEM_RAIN -> spawnItemRain(victim, cosmetic);
@@ -226,6 +270,8 @@ public final class CosmeticsService {
         if (cosmetic == null || cosmetic.getType() != CosmeticType.KILL_MESSAGE || cosmetic.getMessage() == null) {
             return null;
         }
+        if (koth.containsKey(cosmetic.getId()) && plugin instanceof EnthusiaTagsPlugin tags
+            && !tags.getTagService().canShowCosmetic(victim)) return null;
         return cosmetic.getMessage()
             .replace("{killer}", killer.getName())
             .replace("{victim}", victim.getName());
@@ -285,7 +331,7 @@ public final class CosmeticsService {
             return null;
         }
         CosmeticDefinition cosmetic = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
-        if (cosmetic == null || !player.hasPermission(cosmetic.getPermission())) {
+        if (cosmetic == null || !category.equals(cosmetic.getCategory()) || !canUse(player, cosmetic)) {
             return null;
         }
         return cosmetic;

@@ -198,6 +198,50 @@ class TagServiceLoadingTest {
         verify(storage).loadAsync(playerId);
     }
 
+    @Test
+    void aCosmeticCannotUnlockFromAnOptimisticOrFailedGrant() throws Exception {
+        TagStorage storage = mock(TagStorage.class);
+        TagService service = service(storage);
+        TagDefinition tag = new TagDefinition("koth_contender", "Contender", "Contender", org.bukkit.Material.PAPER, java.util.List.of());
+        service.getRegistry().register(tag);
+        when(storage.loadAsync(playerId)).thenReturn(CompletableFuture.completedFuture(saved("other")));
+        CompletableFuture<Void> first = new CompletableFuture<>();
+        when(storage.grantTagAsync(playerId, tag.getId())).thenReturn(first)
+            .thenReturn(CompletableFuture.completedFuture(null));
+        CompletableFuture<Boolean> grant = service.grantTagPersisted(playerId, tag.getId());
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+        first.completeExceptionally(new SQLException("not saved"));
+        assertFalse(grant.join());
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+        assertTrue(service.grantTagPersisted(playerId, tag.getId()).join());
+        assertTrue(service.canUseEarnedCosmetic(playerId, tag));
+        assertFalse(service.canUseEarnedCosmetic(UUID.randomUUID(), tag));
+        service.suppress(playerId, this);
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+        service.unsuppress(playerId, this);
+        service.getPlayerData(playerId).setVanished(true);
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+        service.getPlayerData(playerId).setVanished(false);
+        when(storage.revokeTagAsync(playerId, tag.getId())).thenReturn(CompletableFuture.completedFuture(null));
+        when(storage.setSelectedTagAsync(playerId, "other")).thenReturn(CompletableFuture.completedFuture(null));
+        service.revokeTag(playerId, tag.getId());
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+    }
+
+    @Test
+    void restoredOwnershipWorksWithoutEquippingButDoesNotTransferToReplacementDefinitions() throws Exception {
+        TagStorage storage = mock(TagStorage.class);
+        TagService service = service(storage);
+        TagDefinition tag = new TagDefinition("koth_veteran", "V", "V", org.bukkit.Material.PAPER, java.util.List.of());
+        service.getRegistry().register(tag);
+        when(storage.loadNow(playerId)).thenReturn(new TagStorage.StoredTagData(Set.of("koth_veteran"), null));
+        service.preloadPlayerBlocking(playerId);
+        assertTrue(service.canUseEarnedCosmetic(playerId, tag));
+        service.getRegistry().register(new TagDefinition("koth_veteran", "Other", "Other", org.bukkit.Material.PAPER, java.util.List.of()));
+        assertFalse(service.canUseEarnedCosmetic(playerId, tag));
+        verify(storage, never()).grantTagAsync(any(), any());
+    }
+
     private TagService service(TagStorage storage) throws Exception {
         EnthusiaTagsPlugin plugin = mock(EnthusiaTagsPlugin.class);
         when(plugin.getLogger()).thenReturn(Logger.getAnonymousLogger());

@@ -89,7 +89,7 @@ public final class CosmeticsMenu {
         int unlocked = (int) cosmeticsService.getCosmetics().values().stream()
             .filter(cosmetic -> canUse(player, cosmetic)).count();
         long equipped = cosmeticsService.getCategories().keySet().stream()
-            .filter(category -> cosmeticsService.getSelection(player.getUniqueId(), category) != null).count();
+            .filter(category -> cosmeticsService.getActiveSelection(player.getUniqueId(), category, player) != null).count();
         long special = cosmeticsService.getCosmetics().values().stream()
             .filter(cosmetic -> !entitlements.definitionsForCosmetic(cosmetic.getId()).isEmpty())
             .count();
@@ -175,7 +175,7 @@ public final class CosmeticsMenu {
     private void populateCategoryHeader(Player player, Inventory inventory, String categoryId,
                                         CosmeticsCategory category, List<CosmeticDefinition> choices, boolean adminPreview) {
         int unlocked = (int) choices.stream().filter(cosmetic -> canUse(player, cosmetic)).count();
-        String selectedId = cosmeticsService.getSelection(player.getUniqueId(), categoryId);
+        String selectedId = cosmeticsService.getActiveSelection(player.getUniqueId(), categoryId, player);
         CosmeticDefinition selected = selectedId == null ? null : cosmeticsService.getCosmetics().get(selectedId.toLowerCase(Locale.ROOT));
         inventory.setItem(4, plain(categoryIcon(category),
             category == null ? "&fCosmetics" : category.name(),
@@ -244,7 +244,7 @@ public final class CosmeticsMenu {
     private ItemStack createCategoryItem(Player player, CosmeticsCategory category, boolean preview) {
         List<CosmeticDefinition> entries = categoryChoices(cosmeticsService.getCosmetics().values(), category.id());
         int unlocked = (int) entries.stream().filter(cosmetic -> canUse(player, cosmetic)).count();
-        String selectedId = cosmeticsService.getSelection(player.getUniqueId(), category.id());
+        String selectedId = cosmeticsService.getActiveSelection(player.getUniqueId(), category.id(), player);
         CosmeticDefinition selected = selectedId == null ? null : cosmeticsService.getCosmetics().get(selectedId.toLowerCase(Locale.ROOT));
         List<String> lore = new ArrayList<>();
         lore.add(categoryDescription(category.id()));
@@ -283,6 +283,12 @@ public final class CosmeticsMenu {
             lore.add("&7Use the server's normal message/effect.");
         }
 
+        String required = cosmeticsService.requiredTitle(cosmetic);
+        if (required != null) {
+            lore.add("&7KOTH: &f" + required);
+            lore.add("&7Claim the tag to unlock this cosmetic.");
+            return;
+        }
         List<Source> sources = entitlements.definitionsForCosmetic(cosmetic.getId());
         if (!sources.isEmpty()) {
             lore.add("");
@@ -315,7 +321,7 @@ public final class CosmeticsMenu {
 
     }
 
-    private boolean canUse(Player player,CosmeticDefinition cosmetic) { return player.hasPermission(cosmetic.getPermission()); }
+    private boolean canUse(Player player,CosmeticDefinition cosmetic) { return cosmeticsService.canUse(player, cosmetic); }
 
     private String categoryDescription(String id) {
         return switch (id.toLowerCase(Locale.ROOT)) {
