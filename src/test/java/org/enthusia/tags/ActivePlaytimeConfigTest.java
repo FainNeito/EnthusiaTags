@@ -19,7 +19,8 @@ class ActivePlaytimeConfigTest {
     @Test
     void newerSchemaMigratesTimeWithoutDowngradeAndIsIdempotent() throws Exception {
         YamlConfiguration config = defaults();
-        config.set("config-version", 8);
+        int futureVersion = config.getInt("config-version") + 1;
+        config.set("config-version", futureVersion);
         config.set("rewards.first_hour.criteria.time.type", "PLAYTIME_TOTAL_MINUTES");
         config.set("rewards.first_hour.description", List.of("&7Spend your first hour on the server."));
         config.set("rewards.payday.criteria.c1.type", "playtime_total_minutes");
@@ -41,7 +42,7 @@ class ActivePlaytimeConfigTest {
         assertEquals("PLAYTIME_ACTIVE_MINUTES", actual.getString("rewards.first_hour.criteria.time.type"));
         assertEquals("PLAYTIME_ACTIVE_MINUTES", actual.getString("rewards.payday.criteria.c1.type"));
         assertEquals("PLAYTIME_ACTIVE_MINUTES", actual.getString("rewards.custom.criteria.time.type"));
-        assertEquals(8, actual.getInt("config-version"));
+        assertEquals(futureVersion, actual.getInt("config-version"));
         assertEquals(900, actual.getInt("rewards.payday.criteria.c1.amount"));
         assertEquals(42, actual.getInt("rewards.custom.criteria.time.amount"));
         assertEquals(123, actual.getInt("rewards.custom.rewards.payout.amount"));
