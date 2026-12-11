@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.enthusia.tags.rewards.RewardService;
@@ -48,6 +49,8 @@ class RetiredChickenRewardMigrationTest {
 
         var plugin = mock(JavaPlugin.class);
         when(plugin.getDataFolder()).thenReturn(directory.toFile());
+        when(plugin.getConfig()).thenReturn(bundled("config.yml"));
+        when(plugin.getLogger()).thenReturn(Logger.getLogger("retired-chicken-reward"));
         when(plugin.getResource(REWARDS)).thenAnswer(call -> getClass().getResourceAsStream("/" + REWARDS));
         var migration = new ConfigMigrator(plugin);
         migration.migrate(REWARDS, new ConfigMigrator.MigrationReport());
@@ -63,7 +66,13 @@ class RetiredChickenRewardMigrationTest {
         assertEquals(values(otherChickenCard), values(upgraded.getConfigurationSection("rewards.chicken_incident_custom").getValues(true)));
         assertEquals(2, upgraded.getInt("rewards.custom_kill.criteria.c1.amount"));
 
-        var service = new RewardService(plugin, null, null, new PerformanceMonitor(null));
+        var monitor = new PerformanceMonitor(null);
+        var tags = new TagService(plugin, null, monitor);
+        var loadTags = TagService.class.getDeclaredMethod("loadConfigTags");
+        loadTags.setAccessible(true);
+        loadTags.invoke(tags);
+        assertNotNull(tags.getRegistry().get("died_to_chicken"));
+        var service = new RewardService(plugin, tags, null, monitor);
         var load = RewardService.class.getDeclaredMethod("loadConfig");
         load.setAccessible(true);
         load.invoke(service);
