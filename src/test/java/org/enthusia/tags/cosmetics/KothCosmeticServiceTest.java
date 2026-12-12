@@ -74,6 +74,22 @@ class KothCosmeticServiceTest {
         assertTrue(service.getKillMessage(killer,victim).contains("standard"));
     }
 
+    @Test void previewUsesTheRuntimeKillTemplate() throws Exception {
+        var config = new YamlConfiguration();
+        config.load(new java.io.InputStreamReader(getClass().getResourceAsStream("/cosmetics.yml"), java.nio.charset.StandardCharsets.UTF_8));
+        var definitions = config.getConfigurationSection("cosmetics");
+        var messages = definitions.getKeys(false).stream()
+            .filter(id -> "KILL_MESSAGE".equals(definitions.getString(id + ".type"))).toList();
+        assertTrue(messages.contains("km_invoice"));
+        for (String id : messages) {
+            String template = definitions.getString(id + ".message");
+            var cosmetic = new CosmeticDefinition(id, id, "kill_message", CosmeticType.KILL_MESSAGE,
+                Material.PAPER, null, null, null, template, null, 0, 0, 0, 0);
+            assertEquals(template.replace("{killer}", "Winter").replace("{victim}", "Alex"),
+                CosmeticsService.messageExample(cosmetic, "Winter"), id);
+        }
+    }
+
     @Test void wildcardDoesNotGrantBundlesAndEquippedEffectsAreRechecked() {
         EnthusiaTagsPlugin plugin = mock(EnthusiaTagsPlugin.class);
         TagService tags = mock(TagService.class);

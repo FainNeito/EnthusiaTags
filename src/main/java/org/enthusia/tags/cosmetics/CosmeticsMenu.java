@@ -268,7 +268,12 @@ public final class CosmeticsMenu {
         List<String> lore = new ArrayList<>();
 
         addCosmeticSources(lore, cosmetic);
+        String example = CosmeticsService.messageExample(cosmetic, player.getName());
+        if (example != null) lore.add("&7Example: &r" + example);
         addCosmeticStatus(lore, active, has, preview);
+        if (cosmeticsService.canPreview(cosmetic)) {
+            lore.add("&eRight-click to preview");
+        }
 
         ItemStack stack = plain(cosmetic.getIcon(), cosmetic.getName(), lore.toArray(String[]::new));
         ItemMeta meta = stack.getItemMeta();

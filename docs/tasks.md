@@ -476,3 +476,8 @@ The v10 rewards.yml upgrade backs up the saved catalogue, removes only the two
 obsolete reward IDs, and leaves the old tag definition and recorded claims in
 place. Fresh installs do not include either reward. The native advancement tab
 uses the loaded catalogue and no longer places either card.
+
+## Cosmetic previews
+
+- [x] Add a regression check for the shared kill message template and the nine private KOTH previews. Wire cosmetic tooltips to the example and right-click to preview while preserving left-click selection.
+  Evidence: `KothCosmeticServiceTest.previewUsesTheRuntimeKillTemplate` failed before the renderer existed. The full package build then passed 393 tests, including private playback of all nine cosmetics, with no change to selections. Review found no preview calls to the ownership store or world-wide particle broadcaster. Minecraft client and production checks remain pending.

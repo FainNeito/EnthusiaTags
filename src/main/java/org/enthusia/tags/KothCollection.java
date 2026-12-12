@@ -65,6 +65,12 @@ public final class KothCollection {
 
     public record Bundle(TagDefinition tag, String title, List<CosmeticDefinition> effects) { }
 
+    public static CosmeticDefinition previewEffect(String tagId, int index) {
+        if (index < 0 || index >= 3) return null;
+        return BUNDLES.stream().filter(bundle -> bundle.tag().getId().equals(tagId))
+            .findFirst().map(bundle -> bundle.effects().get(index)).orElse(null);
+    }
+
     private static TagDefinition title(String id, String name, Material icon, String gradient, String requirement,
                                        String time, String pair, String... extras) {
         String animated = "<gradient:" + gradient + ":{phase}>" + name + "</gradient>";

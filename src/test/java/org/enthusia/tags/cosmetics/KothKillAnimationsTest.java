@@ -13,6 +13,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.scheduler.BukkitScheduler;
 import org.bukkit.scheduler.BukkitTask;
+import net.kyori.adventure.text.Component;
 import org.enthusia.tags.EnthusiaTagsPlugin;
 import org.enthusia.tags.Messages;
 import org.enthusia.tags.PerformanceMonitor;
@@ -108,6 +109,36 @@ class KothKillAnimationsTest {
     private static void count(Player player, Particle particle, int number) {
         verify(player, times(number)).spawnParticle(eq(particle), anyDouble(), anyDouble(), anyDouble(),
             eq(1), eq(0d), eq(0d), eq(0d), eq(0d), isNull(), eq(false));
+    }
+
+    @Test void allNineRewardsCanBePreviewedPrivatelyWithoutAnEquippedChoice() {
+        when(killer.getName()).thenReturn("Winter");
+        when(killer.getEyeLocation()).thenReturn(new Location(world, 1, 71.6, 0));
+        var bundles = List.of("koth_first_ascent", "koth_contender", "koth_veteran");
+        for (String tag : bundles) {
+            for (int effect = 0; effect < 3; effect++) {
+                assertTrue(service.previewKothCosmetic(killer, tag, effect));
+                if (effect == 0) {
+                    int frames = tag.equals("koth_veteran") ? 10 : 8;
+                    for (int frame = 0; frame < frames; frame++) clocks.getLast().run();
+                }
+            }
+        }
+        count(killer, Particle.SNOWFLAKE, 24);
+        count(killer, Particle.FLAME, 24);
+        count(killer, Particle.SQUID_INK, 20);
+        verify(killer).spawnParticle(eq(Particle.SMALL_FLAME), any(Location.class), eq(14),
+            anyDouble(), anyDouble(), anyDouble(), anyDouble());
+        verify(killer).spawnParticle(eq(Particle.WAX_ON), any(Location.class), eq(15),
+            anyDouble(), anyDouble(), anyDouble(), anyDouble());
+        verify(killer, times(4)).sendMessage(any(Component.class));
+        verifyNoMoreInteractions(observer);
+        verify(world, never()).spawnParticle(any(), any(Location.class), anyInt(),
+            anyDouble(), anyDouble(), anyDouble(), anyDouble());
+        for (String category : List.of("kill", "death", "kill_message", "join", "quit")) {
+            assertNull(service.getSelection(killer.getUniqueId(), category));
+        }
+        assertFalse(service.previewKothCosmetic(killer, "koth_sovereign_crown", 0));
     }
 
     @Test void allThreePlayerKillChoicesRunOnceInTheirExistingSlotAtTheOriginalSite() throws Exception {
