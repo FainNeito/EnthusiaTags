@@ -16,6 +16,36 @@ final class KothKillAnimations {
     private static final int MAX_SCENES = 4;
     private static final int MAX_VIEWERS = 12;
     private static final int RANGE = 16;
+
+    // Interleave two three-point fans into six icy rays; fan outward then fall.
+    static final List<List<Point>> SHATTER = java.util.stream.IntStream.range(0, 8).mapToObj(i -> {
+        double t = (i / 2 + 1) / 4.0;
+        double r = 0.16 + 0.78 * t;
+        double y = 0.73 + 2.8 * t * (1 - t) - 0.46 * t;
+        double a = (i % 2) * Math.PI / 3;
+        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI * 2 / 3, r, y),
+            Point.polar(a + Math.PI * 4 / 3, r, y));
+    }).toList();
+
+    // Trace a ground-level ring in four beats, then lift three converging sparks.
+    static final List<List<Point>> SIGIL = java.util.stream.IntStream.range(0, 8).mapToObj(i -> {
+        double rise = Math.max(0, i - 3) / 4.0;
+        double a = Math.min(i, 3) * Math.PI / 6;
+        double r = 0.74 - 0.50 * rise;
+        double y = 0.14 + 1.16 * rise;
+        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI * 2 / 3, r, y),
+            Point.polar(a + Math.PI * 4 / 3, r, y));
+    }).toList();
+
+    // Two tapering, opposite ribbons coil up and fold in at the top.
+    static final List<List<Point>> HELIX = java.util.stream.IntStream.range(0, 10).mapToObj(i -> {
+        double t = i / 9.0;
+        double a = t * Math.PI * 1.5;
+        double r = 0.58 - 0.49 * t * t;
+        double y = 0.22 + 1.68 * t;
+        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI, r, y));
+    }).toList();
+
     private final JavaPlugin plugin;
     private final Eligibility eligibility;
     private final List<Scene> active = new ArrayList<>();
@@ -52,15 +82,20 @@ final class KothKillAnimations {
         Location site = victim.getLocation().clone();
         World world = site.getWorld();
         if (killer.getWorld() != world || !loaded(world, site)) return;
+        List<UUID> viewers = audience(world, site, killer, victim);
+        if (viewers.isEmpty()) return;
+        active.add(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), viewers, effect, motion));
+        if (task == null) task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+    }
+
+    private static List<UUID> audience(World world, Location site, Player killer, Player victim) {
         var viewers = new LinkedHashSet<UUID>();
         if (visible(killer, killer, victim, site)) viewers.add(killer.getUniqueId());
         for (Player viewer : world.getNearbyPlayers(site, RANGE)) {
             if (viewers.size() >= MAX_VIEWERS) break;
             if (visible(viewer, killer, victim, site)) viewers.add(viewer.getUniqueId());
         }
-        if (viewers.isEmpty()) return;
-        active.add(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), List.copyOf(viewers), effect, motion));
-        if (task == null) task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        return List.copyOf(viewers);
     }
 
     void stop() {
@@ -114,15 +149,19 @@ final class KothKillAnimations {
             this.frames = frames;
         }
 
+        private boolean participantsEligible(World world, Player attacker, Player defeated) {
+            return attacker != null && defeated != null && attacker.isOnline() && defeated.isOnline()
+                && attacker.getWorld() == world && defeated.getWorld() == world
+                && eligibility.allows(attacker, defeated, effect);
+        }
+
         private boolean advance() {
             var server = plugin.getServer();
             World world = server.getWorld(worldId);
             if (!loaded(world, site) || world != site.getWorld()) return false;
             Player attacker = server.getPlayer(killer);
             Player defeated = server.getPlayer(victim);
-            if (attacker == null || defeated == null || !attacker.isOnline() || !defeated.isOnline()
-                || attacker.getWorld() != world || defeated.getWorld() != world
-                || !eligibility.allows(attacker, defeated, effect)) return false;
+            if (!participantsEligible(world, attacker, defeated)) return false;
             boolean sent = false;
             for (UUID viewerId : viewers) {
                 Player viewer = server.getPlayer(viewerId);
@@ -143,33 +182,4 @@ final class KothKillAnimations {
             return new Point(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
         }
     }
-
-    // Interleave two three-point fans into six icy rays; fan outward then fall.
-    static final List<List<Point>> SHATTER = java.util.stream.IntStream.range(0, 8).mapToObj(i -> {
-        double t = (i / 2 + 1) / 4.0;
-        double r = 0.16 + 0.78 * t;
-        double y = 0.73 + 2.8 * t * (1 - t) - 0.46 * t;
-        double a = (i % 2) * Math.PI / 3;
-        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI * 2 / 3, r, y),
-            Point.polar(a + Math.PI * 4 / 3, r, y));
-    }).toList();
-
-    // Trace a ground-level ring in four beats, then lift three converging sparks.
-    static final List<List<Point>> SIGIL = java.util.stream.IntStream.range(0, 8).mapToObj(i -> {
-        double rise = Math.max(0, i - 3) / 4.0;
-        double a = Math.min(i, 3) * Math.PI / 6;
-        double r = 0.74 - 0.50 * rise;
-        double y = 0.14 + 1.16 * rise;
-        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI * 2 / 3, r, y),
-            Point.polar(a + Math.PI * 4 / 3, r, y));
-    }).toList();
-
-    // Two tapering, opposite ribbons coil up and fold in at the top.
-    static final List<List<Point>> HELIX = java.util.stream.IntStream.range(0, 10).mapToObj(i -> {
-        double t = i / 9.0;
-        double a = t * Math.PI * 1.5;
-        double r = 0.58 - 0.49 * t * t;
-        double y = 0.22 + 1.68 * t;
-        return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI, r, y));
-    }).toList();
 }
