@@ -20,8 +20,8 @@ class KothCollectionTest {
         assertEquals(3, registry.getAll().size());
         assertEquals(8, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
-        var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "Contender",
-            "koth_veteran", "Warzone Veteran");
+        var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "\u2620 Contender \u2620",
+            "koth_veteran", "\u2620\u2620 Warzone Veteran \u2620\u2620");
         for (TagDefinition tag : registry.getAll()) {
             String name = expected.get(tag.getId());
             assertNotNull(name);

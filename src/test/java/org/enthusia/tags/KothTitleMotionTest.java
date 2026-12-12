@@ -27,6 +27,17 @@ class KothTitleMotionTest {
         data.getOwnedTags().add(tag.getId());
         data.setSelectedTag(tag.getId());
         TagPlaceholderOutput still = render(registry, data, null, false);
+        String flank = switch (tag.getId()) {
+            case "koth_first_ascent" -> "";
+            case "koth_contender" -> "\u2620";
+            case "koth_veteran" -> "\u2620\u2620";
+            default -> throw new AssertionError(tag.getId());
+        };
+        assertEquals(2L * flank.length(), still.plain().chars().filter(c -> c == '\u2620').count());
+        if (!flank.isEmpty()) {
+            assertTrue(still.plain().contains(flank + " "));
+            assertTrue(still.plain().contains(" " + flank));
+        }
         Set<String> rendered = new HashSet<>();
         List<Integer> previous = null;
         for (int frame = 0; frame <= 120; frame++) {
@@ -38,6 +49,15 @@ class KothTitleMotionTest {
             assertFalse(output.miniMessage().contains("{phase}"));
             assertFalse(output.miniMessage().contains("obfuscated"));
             rendered.add(output.miniMessage());
+            if (!flank.isEmpty()) {
+                String tint = flank.length() == 1 ? "#ffc681" : "#f1ab99";
+                String crest = "<font:minecraft:default><" + tint + ">" + flank + "</" + tint + "></font>";
+                String template = tag.animation().frame(100L * frame);
+                assertTrue(template.startsWith(crest + " <gradient:"));
+                assertTrue(template.endsWith("</gradient> " + crest));
+                assertTrue(tag.getTagText().startsWith(crest + " <gradient:"));
+                assertTrue(tag.getTagText().endsWith("</gradient> " + crest));
+            }
             List<Integer> sample = new ArrayList<>();
             channels(TagTextFormat.deserializeCompat(output.miniMessage()), null, sample);
             assertFalse(sample.isEmpty());

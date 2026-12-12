@@ -63,6 +63,14 @@ public final class KothCollection {
     private static TagDefinition title(String id, String name, Material icon, String gradient, String requirement,
                                        String pair, String... extras) {
         String animated = "<gradient:" + gradient + ":{phase}>" + name + "</gradient>";
+        // The NotBounties mark is U+2620 in the default client font. Keep the flanks
+        // outside both the moving gradient and the optional Gothic title font.
+        String flank = switch (id) {
+            case "koth_contender" -> "<font:minecraft:default><#ffc681>\u2620</#ffc681></font>";
+            case "koth_veteran" -> "<font:minecraft:default><#f1ab99>\u2620\u2620</#f1ab99></font>";
+            default -> "";
+        };
+        if (!flank.isEmpty()) animated = flank + " " + animated + " " + flank;
         String still = animated.replace(":{phase}", "");
         List<String> lore = new java.util.ArrayList<>();
         lore.add("&7KOTH: &f" + requirement);
