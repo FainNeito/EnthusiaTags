@@ -9,6 +9,7 @@ import org.bukkit.scheduler.BukkitTask;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /** Single short-lived main-thread timer. No live player handles, entities or chunk tickets. */
@@ -49,7 +50,7 @@ final class KothKillAnimations {
     private final JavaPlugin plugin;
     private final Eligibility eligibility;
     private final List<Scene> active = new ArrayList<>();
-    private BukkitTask task;
+    private Optional<BukkitTask> task = Optional.empty();
 
     @FunctionalInterface
     interface Eligibility {
@@ -85,7 +86,9 @@ final class KothKillAnimations {
         List<UUID> viewers = audience(world, site, killer, victim);
         if (viewers.isEmpty()) return;
         active.add(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), viewers, effect, motion));
-        if (task == null) task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L);
+        if (task.isEmpty()) {
+            task = Optional.of(plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L));
+        }
     }
 
     private static List<UUID> audience(World world, Location site, Player killer, Player victim) {
@@ -99,8 +102,8 @@ final class KothKillAnimations {
     }
 
     void stop() {
-        if (task != null) task.cancel();
-        task = null;
+        task.ifPresent(BukkitTask::cancel);
+        task = Optional.empty();
         active.clear();
     }
 

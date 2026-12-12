@@ -9,6 +9,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.enthusia.tags.EnthusiaTagsPlugin;
@@ -33,7 +34,7 @@ public final class CosmeticsService {
     private final PerformanceMonitor performanceMonitor;
     private final Map<String, CosmeticsCategory> categories = new LinkedHashMap<>();
     private final Map<String, CosmeticDefinition> cosmetics = new LinkedHashMap<>();
-    private final Map<String, KothCollection.Bundle> koth = new LinkedHashMap<>();
+    private final Map<String, KothCollection.Bundle> koth = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, String>> selections = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
     private final Map<UUID, CosmeticDefinition> projectiles = new ConcurrentHashMap<>();
@@ -258,19 +259,23 @@ public final class CosmeticsService {
         }
     }
 
-    void playKothFinisher(org.bukkit.event.entity.PlayerDeathEvent event) {
+    void playKothFinisher(PlayerDeathEvent event) {
         if (koth.isEmpty() || event.isCancelled()) return;
         Player victim = event.getEntity();
         Player killer = victim.getKiller();
-        // A previous attacker may still get kill credit for e.g. a fall. Require the
-        // lethal source itself to identify the killer (including a projectile owner).
-        if (killer == null || killer.getUniqueId().equals(victim.getUniqueId())
-            || !(event.getDamageSource().getCausingEntity() instanceof Player source)
-            || !source.getUniqueId().equals(killer.getUniqueId())) return;
+        if (killer == null || !isLethalPlayerHit(event, killer, victim)) return;
         String id = getSelection(killer.getUniqueId(), "kill");
         if (id == null) return;
         CosmeticDefinition effect = cosmetics.get(id.toLowerCase(Locale.ROOT));
         if (effect != null && canPlayFinisher(killer, victim, effect)) finishers.start(killer, victim, effect);
+    }
+
+    // A recent attacker can retain kill credit for a fall. Require the lethal
+    // source itself to identify the killer, including a projectile owner.
+    private static boolean isLethalPlayerHit(PlayerDeathEvent event, Player killer, Player victim) {
+        return !killer.getUniqueId().equals(victim.getUniqueId())
+            && event.getDamageSource().getCausingEntity() instanceof Player source
+            && source.getUniqueId().equals(killer.getUniqueId());
     }
 
     private boolean canPlayFinisher(Player killer, Player victim, CosmeticDefinition effect) {
