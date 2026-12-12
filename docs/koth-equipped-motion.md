@@ -9,5 +9,5 @@ ticks (100 ms at 20 TPS). Check the effective consumer configuration and cost be
 Only the three ordinary KOTH titles ease over a 12-second period. One shared table supplies 120
 gradient samples and returns smoothly across the loop boundary. The highlight covers only 12 percent
 of the gradient's phase; glyphs, wording and position never change. Voter animation timing is unchanged.
-If the optional named fonts are enabled, the title alone opts out of the offset chat shadow.
+Named titles inherit the normal chat and nameplate shadows in both static and animated output.
 The existing plain-font default, entitlement checks, suppression and vanish handling remain in force.

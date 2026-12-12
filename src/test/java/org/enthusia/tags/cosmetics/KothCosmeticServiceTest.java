@@ -85,7 +85,7 @@ class KothCosmeticServiceTest {
             String template = definitions.getString(id + ".message");
             var cosmetic = new CosmeticDefinition(id, id, "kill_message", CosmeticType.KILL_MESSAGE,
                 Material.PAPER, null, null, null, template, null, 0, 0, 0, 0);
-            assertEquals(template.replace("{killer}", "Winter").replace("{victim}", "Alex"),
+            assertEquals(template.replace("{killer}", "Winter").replace("{victim}", "Alex") + " &7using &f[Sword]",
                 CosmeticsService.messageExample(cosmetic, "Winter"), id);
         }
     }
