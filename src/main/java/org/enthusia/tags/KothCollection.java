@@ -17,14 +17,16 @@ public final class KothCollection {
             "#94d5eb:#ecfdff:#b7eff5:#94d5eb", "First qualifying victory", "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
             "First Ascent", List.of(
             effect("koth_rimefall", "&bRimefall", "kill", CosmeticType.KILL_PARTICLE,
-                Material.SNOWBALL, Particle.SNOWFLAKE, null, 12),
+                Material.SNOWBALL, Particle.SNOWFLAKE, null, 24),
             effect("koth_summit_call", "&bSummit Call", "join", CosmeticType.JOIN_MESSAGE,
                 Material.GOAT_HORN, null, "&#8BC6B7+ &r{prefix}{player} &#B9DCE8has returned from the summit.", 0),
             effect("koth_frostline_farewell", "&#DDB0A0Frostline Farewell", "quit", CosmeticType.QUIT_MESSAGE,
                 Material.PACKED_ICE, null, "&#D98F8C- &r{prefix}{player} &#DCC0D2has departed beyond the frostline.", 0))),
         new Bundle(title("koth_contender", "Contender", Material.ORANGE_BANNER,
-            "#f39b5e:#ffc681:#ffebbb:#ffc681:#f39b5e", "5 qualifying wins across 2 arenas", "Emberwake + Standard Breaker"),
+            "#f39b5e:#ffc681:#ffebbb:#ffc681:#f39b5e", "5 qualifying wins across 2 arenas", "Ember Sigil + Emberwake", "Kill message: Standard Breaker"),
             "Contender", List.of(
+            effect("koth_ember_sigil", "&6Ember Sigil", "kill", CosmeticType.KILL_PARTICLE,
+                Material.FIRE_CHARGE, Particle.FLAME, null, 24),
             effect("koth_emberwake", "&6Emberwake", "death", CosmeticType.DEATH_PARTICLE,
                 Material.CAMPFIRE, Particle.SMALL_FLAME, null, 14),
             effect("koth_standard_breaker", "&6Standard Breaker", "kill_message", CosmeticType.KILL_MESSAGE,
@@ -33,7 +35,7 @@ public final class KothCollection {
             "#e68a98:#f1ab99:#ffdf9e:#f1ab99:#e68a98", "25 qualifying wins across 3 arenas", "Black Banner + Last Light", "Kill message: Beneath the Ice"),
             "Warzone Veteran", List.of(
             effect("koth_black_banner", "&5Black Banner", "kill", CosmeticType.KILL_PARTICLE,
-                Material.BLACK_BANNER, Particle.SQUID_INK, null, 7),
+                Material.BLACK_BANNER, Particle.SQUID_INK, null, 20),
             effect("koth_last_light", "&eLast Light", "death", CosmeticType.DEATH_PARTICLE,
                 Material.GLOW_BERRIES, Particle.WAX_ON, null, 15),
             effect("koth_beneath_the_ice", "&bBeneath the Ice", "kill_message", CosmeticType.KILL_MESSAGE,

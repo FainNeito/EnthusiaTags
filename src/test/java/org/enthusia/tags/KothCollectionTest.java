@@ -15,10 +15,10 @@ class KothCollectionTest {
     private final Map<String, KothCollection.Bundle> gates = new HashMap<>();
     private final Set<String> categories = Set.of("kill", "death", "kill_message", "join", "quit");
 
-    @Test void exactlyThreeReadableAnimatedTagsAndEightCosmeticsWithoutReservedContent() {
+    @Test void exactlyThreeReadableAnimatedTagsAndNineCosmeticsWithoutReservedContent() {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
         assertEquals(3, registry.getAll().size());
-        assertEquals(8, cosmetics.size());
+        assertEquals(9, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "\u2620 Contender \u2620",
             "koth_veteran", "\u2620\u2620 Warzone Veteran \u2620\u2620");
@@ -26,7 +26,7 @@ class KothCollectionTest {
             String name = expected.get(tag.getId());
             assertNotNull(name);
             assertEquals(name, TagTextFormat.plainText(tag.getTagText()));
-            assertEquals("koth_contender".equals(tag.getId()) ? 2 : 3,
+            assertEquals(3,
                 gates.values().stream().filter(b -> b.tag() == tag).count());
             assertNotEquals(tag.animation().frame(0), tag.animation().frame(250));
             for (int i=0; i<16; i++) assertEquals(name, TagTextFormat.plainText(tag.animation().frame(i * 250L)));
@@ -37,7 +37,7 @@ class KothCollectionTest {
             assertTrue(gates.get(id).effects().contains(effect));
             assertTrue(effect.getParticle() != null || effect.getMessage() != null);
             assertNull(effect.getItem());
-            assertTrue(effect.getCount() <= 15);
+            assertTrue(effect.getCount() <= ("kill".equals(effect.getCategory()) ? 24 : 15));
         });
     }
 

@@ -44,6 +44,7 @@ public final class CosmeticsService {
 
     private CosmeticsStorage storage;
     private BukkitTask trailTask;
+    private final KothKillAnimations finishers;
     private int maxTrackedProjectiles = 300;
     private int maxProjectileParticlesPerTick = 600;
     private long projectileTrailMaxAgeTicks = 200L;
@@ -52,6 +53,7 @@ public final class CosmeticsService {
         this.plugin = plugin;
         this.messages = messages;
         this.performanceMonitor = performanceMonitor;
+        this.finishers = new KothKillAnimations(plugin, this::canPlayFinisher);
     }
 
     CosmeticsService(JavaPlugin plugin, Messages messages, PerformanceMonitor performanceMonitor,
@@ -68,6 +70,7 @@ public final class CosmeticsService {
     }
 
     public void disable() {
+        finishers.stop();
         stopTrailTask();
         pendingLoads.clear();
         selections.clear();
@@ -82,6 +85,7 @@ public final class CosmeticsService {
     }
 
     public void reload() {
+        finishers.stop();
         ensureDefaults();
         categories.clear();
         cosmetics.clear();
@@ -130,6 +134,7 @@ public final class CosmeticsService {
     }
 
     public void unloadPlayer(Player player) {
+        finishers.forget(player.getUniqueId());
         selections.remove(player.getUniqueId());
         pendingLoads.remove(player.getUniqueId());
         spiralAngles.remove(player.getUniqueId());
@@ -238,18 +243,40 @@ public final class CosmeticsService {
     }
 
     public void applyKillEffect(Player killer, Player victim) {
+        // The opt-in collection waits for the final, non-cancelled PvP outcome.
         CosmeticDefinition cosmetic = getActiveCosmetic(killer, "kill");
-        if (cosmetic == null) {
-            return;
+        if (cosmetic == null) return;
+        if (koth.containsKey(cosmetic.getId())) {
+            if (KothKillAnimations.supports(cosmetic)) return;
+            if (plugin instanceof EnthusiaTagsPlugin tags && !tags.getTagService().canShowCosmetic(victim)) return;
         }
-        if (koth.containsKey(cosmetic.getId()) && plugin instanceof EnthusiaTagsPlugin tags
-            && !tags.getTagService().canShowCosmetic(victim)) return;
         switch (cosmetic.getType()) {
             case KILL_PARTICLE -> spawnParticle(victim, cosmetic, cosmetic.getCount());
             case KILL_ITEM_RAIN -> spawnItemRain(victim, cosmetic);
             default -> {
             }
         }
+    }
+
+    void playKothFinisher(org.bukkit.event.entity.PlayerDeathEvent event) {
+        if (koth.isEmpty() || event.isCancelled()) return;
+        Player victim = event.getEntity();
+        Player killer = victim.getKiller();
+        // A previous attacker may still get kill credit for e.g. a fall. Require the
+        // lethal source itself to identify the killer (including a projectile owner).
+        if (killer == null || killer.getUniqueId().equals(victim.getUniqueId())
+            || !(event.getDamageSource().getCausingEntity() instanceof Player source)
+            || !source.getUniqueId().equals(killer.getUniqueId())) return;
+        String id = getSelection(killer.getUniqueId(), "kill");
+        if (id == null) return;
+        CosmeticDefinition effect = cosmetics.get(id.toLowerCase(Locale.ROOT));
+        if (effect != null && canPlayFinisher(killer, victim, effect)) finishers.start(killer, victim, effect);
+    }
+
+    private boolean canPlayFinisher(Player killer, Player victim, CosmeticDefinition effect) {
+        return koth.containsKey(effect.getId()) && KothKillAnimations.supports(effect)
+            && getActiveCosmetic(killer, "kill") == effect && plugin instanceof EnthusiaTagsPlugin tags
+            && tags.getTagService().canShowCosmetic(victim);
     }
 
     public void applyDeathEffect(Player victim) {
