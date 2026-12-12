@@ -41,6 +41,26 @@ class KothCollectionTest {
         });
     }
 
+    @Test void everyTitleNamesItsSourceAndRoutesWithoutFreezingTheOperatorsArenaScope() {
+        var goals = Map.of("koth_first_ascent", "1 win | 1 rival side",
+            "koth_contender", "5 wins | 3 rival sides", "koth_veteran", "25 wins | 10 rival sides");
+        var time = Map.of("koth_first_ascent", "1 UTC day | 2m scoring",
+            "koth_contender", "3 UTC days | 30m scoring", "koth_veteran", "14 UTC days | 3h scoring");
+        for (boolean pack : new boolean[]{false, true}) {
+            TagRegistry fresh = new TagRegistry();
+            assertTrue(KothCollection.install(fresh, categories, new HashMap<>(), new HashMap<>(), pack));
+            goals.forEach((id, goal) -> {
+                String lore = String.join("\n", fresh.get(id).getDescription());
+                assertTrue(lore.contains("Public KOTH"));
+                assertTrue(lore.contains(goal));
+                assertTrue(lore.contains(time.get(id)));
+                assertTrue(lore.contains("/koth challenges"));
+                assertTrue(lore.contains("/koth claims"));
+                assertFalse(lore.contains("across "));
+            });
+        }
+    }
+
     @Test void optionalPackFontsMatchBothChosenDesignsAndLeaveTheReservedQuestOut() {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, true));
         Map.of("koth_first_ascent", "germaniaone", "koth_contender", "medievalsharp",

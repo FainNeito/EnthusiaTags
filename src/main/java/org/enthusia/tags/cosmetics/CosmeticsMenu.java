@@ -285,8 +285,9 @@ public final class CosmeticsMenu {
 
         String required = cosmeticsService.requiredTitle(cosmetic);
         if (required != null) {
-            lore.add("&7KOTH: &f" + required);
-            lore.add("&7Claim the tag to unlock this cosmetic.");
+            lore.add("&7Source: &fKOTH - " + required);
+            lore.add("&7Full rules: &f/koth challenges");
+            lore.add("&7Claim the tag: &f/koth claims");
             return;
         }
         List<Source> sources = entitlements.definitionsForCosmetic(cosmetic.getId());
