@@ -39,6 +39,8 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
     private Set<String> quietKeys = Set.of();
     private final Map<UUID, Set<String>> pendingCelebrations = new HashMap<>();
     private final ArrayDeque<UUID> queue = new ArrayDeque<>();
+    private int phase;
+    private int windowSize;
     private Map<String, RewardDefinition> definitions;
     private NativeMilestonePresentation presentation;
     private BukkitTask task;
@@ -76,7 +78,7 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
                 .filter(reward -> RewardCelebrationOwnership.tagsCelebrates(reward.getId(), holidaysEnabled))
                 .forEach(reward -> pending.add(key(reward.getId())));
         });
-        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 20L);
+        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick, 20L, 1L);
     }
 
     public static String key(String rewardId) {
@@ -182,10 +184,19 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
     private void tick() {
         if (!rewards.isAvailable()) return;
         try {
-            if (!prepareTree()) return;
-            if (queue.isEmpty()) Bukkit.getOnlinePlayers().forEach(player -> queue.add(player.getUniqueId()));
-            projectQueuedPlayers();
+            int slot = phase;
+            phase = (phase + 1) % 20;
+            if (slot == 0) {
+                windowSize = 0;
+                if (!prepareTree()) return;
+                if (queue.isEmpty()) Bukkit.getOnlinePlayers().forEach(player -> queue.add(player.getUniqueId()));
+                int limit = Math.max(1, Math.min(100, plugin.getConfig().getInt("advancements.players-per-tick", 25)));
+                windowSize = Math.min(queue.size(), limit);
+            }
+            int batch = ProjectionBudget.at(windowSize, slot);
+            if (batch > 0 && (slot == 0 || prepareTree())) projectQueuedPlayers(batch);
         } catch (RuntimeException | LinkageError ex) {
+            windowSize = 0;
             warnAndRetry(ex);
         }
     }
@@ -199,8 +210,7 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
         if (!registered || definitions != rewards.getRewards()) rebuild();
         return true;
     }
-    private void projectQueuedPlayers() {
-        int limit = Math.max(1, Math.min(100, plugin.getConfig().getInt("advancements.players-per-tick", 25)));
+    private void projectQueuedPlayers(int limit) {
         for (int count = 0; count < limit && !queue.isEmpty(); count++) {
             projectPlayer(Bukkit.getPlayer(queue.removeFirst()));
         }

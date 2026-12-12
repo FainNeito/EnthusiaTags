@@ -52,7 +52,7 @@ class ProjectionTickTest {
         ServicesManager services = mock(ServicesManager.class);
         when(services.load(ProjectionService.class)).thenReturn(projection);
         when(manager.isPluginEnabled("EnthusiaAdvancements")).thenReturn(true);
-        when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), eq(20L), eq(20L)))
+        when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), eq(20L), anyLong()))
             .thenReturn(mock(BukkitTask.class));
         bukkit = mockStatic(Bukkit.class);
         items = mockConstruction(ItemStack.class, (item, context) ->
@@ -64,7 +64,7 @@ class ProjectionTickTest {
         bukkit.when(() -> Bukkit.getPlayer(id)).thenReturn(player);
         controller = new NativeAdvancementController(plugin, rewards);
         ArgumentCaptor<Runnable> capture = ArgumentCaptor.forClass(Runnable.class);
-        verify(scheduler, atLeastOnce()).runTaskTimer(eq(plugin), capture.capture(), eq(20L), eq(20L));
+        verify(scheduler).runTaskTimer(eq(plugin), capture.capture(), eq(20L), eq(1L));
         tick = capture.getValue();
     }
 
@@ -76,6 +76,7 @@ class ProjectionTickTest {
     @Test void linkageFailureIsContainedAndNextTickCanRecover() {
         when(projection.ready(player)).thenThrow(new NoSuchMethodError("companion mismatch")).thenReturn(true);
         assertDoesNotThrow(tick::run);
+        for (int i = 1; i < 20; i++) tick.run();
         assertDoesNotThrow(tick::run);
         verify(projection).project(eq(plugin), eq("enthusia"), eq(player), anyMap());
     }
@@ -165,8 +166,12 @@ class ProjectionTickTest {
             verify(scheduler, atLeastOnce()).runTaskTimer(eq(plugin), ticks.capture(), eq(20L), eq(20L));
             callback.accept(player, List.of(reward));
             ticks.getAllValues().forEach(Runnable::run);
+            ArgumentCaptor<Runnable> projections = ArgumentCaptor.forClass(Runnable.class);
+            verify(scheduler, atLeastOnce()).runTaskTimer(eq(plugin), projections.capture(), eq(20L), eq(1L));
+            for (int i = 0; i < 20; i++) projections.getValue().run();
             callback.accept(player, List.of(reward));
             ticks.getAllValues().forEach(Runnable::run);
+            projections.getValue().run();
             verify(projection, times(1)).celebrate(plugin, "enthusia", player, "diary/dear_diary");
             verify(projection, never()).celebrate(plugin, "enthusia", player, NativeAdvancementController.key(reward.getId()));
             verify(projection, times(2)).project(eq(plugin), eq("enthusia"), eq(player), eq(progress));
