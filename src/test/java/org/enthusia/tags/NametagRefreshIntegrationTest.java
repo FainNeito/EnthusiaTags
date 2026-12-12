@@ -1,6 +1,11 @@
 package org.enthusia.tags;
 
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.Test;
+
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,8 +13,37 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class NametagRefreshIntegrationTest {
+    @Test
+    void descriptorOrdersCurrentAndLegacyProvidersBeforeTagsWithoutRequiringEither() throws Exception {
+        try (var stream = NametagRefreshIntegrationTest.class.getResourceAsStream("/plugin.yml")) {
+            assertNotNull(stream);
+            var yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(stream, StandardCharsets.UTF_8));
+            for (String provider : List.of("UnlimitedNameTags", "UnlimitedNametags")) {
+                assertTrue(yaml.getStringList("softdepend").contains(provider), provider);
+                assertFalse(yaml.getStringList("depend").contains(provider), provider);
+            }
+        }
+    }
+
+    @Test
+    void currentDescriptorNameWinsAndLegacySpellingIsStillSupported() {
+        var current = mock(PluginManager.class);
+        when(current.isPluginEnabled("UnlimitedNameTags")).thenReturn(true);
+        assertTrue(NametagRefreshBridgeFactory.providerEnabled(current));
+        verify(current, never()).isPluginEnabled("UnlimitedNametags");
+
+        var legacy = mock(PluginManager.class);
+        when(legacy.isPluginEnabled("UnlimitedNametags")).thenReturn(true);
+        assertTrue(NametagRefreshBridgeFactory.providerEnabled(legacy));
+        assertFalse(NametagRefreshBridgeFactory.providerEnabled(mock(PluginManager.class)));
+    }
+
     @Test
     void optionalUnlimitedNametagsAbsenceUsesNoOpAndWarnsOnce() {
         List<String> warnings = new ArrayList<>();

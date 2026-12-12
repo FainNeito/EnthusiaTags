@@ -1,0 +1,73 @@
+package org.enthusia.tags;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Set;
+import org.bukkit.Material;
+import org.enthusia.tags.cosmetics.CosmeticDefinition;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class KothCollectionTest {
+    private final TagRegistry registry = new TagRegistry();
+    private final Map<String, CosmeticDefinition> cosmetics = new HashMap<>();
+    private final Map<String, KothCollection.Bundle> gates = new HashMap<>();
+    private final Set<String> categories = Set.of("kill", "death", "kill_message", "join", "quit");
+
+    @Test void exactlyThreeReadableAnimatedTagsAndNineCosmeticsWithoutReservedContent() {
+        assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
+        assertEquals(3, registry.getAll().size());
+        assertEquals(9, cosmetics.size());
+        assertEquals(cosmetics.keySet(), gates.keySet());
+        var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "\u2620 Contender \u2620",
+            "koth_veteran", "\u2620\u2620 Warzone Veteran \u2620\u2620");
+        for (TagDefinition tag : registry.getAll()) {
+            String name = expected.get(tag.getId());
+            assertNotNull(name);
+            assertEquals(name, TagTextFormat.plainText(tag.getTagText()));
+            assertEquals(3,
+                gates.values().stream().filter(b -> b.tag() == tag).count());
+            assertNotEquals(tag.animation().frame(0), tag.animation().frame(250));
+            for (int i=0; i<16; i++) assertEquals(name, TagTextFormat.plainText(tag.animation().frame(i * 250L)));
+            assertEquals(tag.animation().frame(0), tag.animation().frame(12000));
+        }
+        cosmetics.forEach((id,effect) -> {
+            assertEquals("enthusia.cosmetics.use", effect.getPermission());
+            assertTrue(gates.get(id).effects().contains(effect));
+            assertTrue(effect.getParticle() != null || effect.getMessage() != null);
+            assertNull(effect.getItem());
+            assertTrue(effect.getCount() <= ("kill".equals(effect.getCategory()) ? 24 : 15));
+        });
+    }
+
+    @Test void optionalPackFontsMatchBothChosenDesignsAndLeaveTheReservedQuestOut() {
+        assertTrue(KothCollection.install(registry, categories, cosmetics, gates, true));
+        Map.of("koth_first_ascent", "germaniaone", "koth_contender", "medievalsharp",
+            "koth_veteran", "unifrakturcook").forEach((id, font) -> {
+            TagDefinition tag = registry.get(id);
+            assertTrue(tag.getTagText().contains("<font:enthusia:koth/" + font + ">"));
+            assertTrue(tag.animation().frame(250).contains("<font:enthusia:koth/" + font + ">"));
+            assertEquals(TagTextFormat.plainText(tag.getTagText()), TagTextFormat.plainText(tag.animation().frame(250)));
+        });
+        KothCollection.unregister(registry);
+        assertTrue(registry.getAll().isEmpty());
+    }
+
+    @Test void customIdsAndMissingCategoriesBlockTheEntireInstallWithoutReplacement() {
+        assertFalse(KothCollection.install(registry, Set.of("kill"), cosmetics, gates, false));
+        assertTrue(registry.getAll().isEmpty());
+        var existing = new TagDefinition("KOTH_VETERAN", "mine", "mine", Material.PAPER, java.util.List.of());
+        registry.register(existing);
+        assertFalse(KothCollection.install(registry, categories, cosmetics, gates, false));
+        KothCollection.unregister(registry);
+        assertSame(existing, registry.get("koth_veteran"));
+        assertTrue(cosmetics.isEmpty());
+        assertTrue(gates.isEmpty());
+        registry.clear();
+        cosmetics.put("koth_last_light", null);
+        assertFalse(KothCollection.install(registry, categories, cosmetics, gates, false));
+        assertTrue(registry.getAll().isEmpty());
+        assertEquals(1, cosmetics.size());
+    }
+}

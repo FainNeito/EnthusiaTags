@@ -97,6 +97,12 @@ public final class CosmeticsListener implements Listener {
         }
     }
 
+    // Read the final outcome without mutating the event or replaying the regular HIGH effects.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKothKill(PlayerDeathEvent event) {
+        cosmeticsService.playKothFinisher(event);
+    }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
         Projectile projectile = event.getEntity();

@@ -56,8 +56,7 @@ public final class RoseChatPresenceHook {
         Player player = (Player) type.getMethod("getPlayer").invoke(event);
         String kind = (String) type.getMethod("getKind").invoke(event);
         String message = switch (kind) {
-            case "join" -> cosmetics.getJoinMessage(player);
-            case "quit" -> cosmetics.getQuitMessage(player);
+            case "join", "quit" -> cosmetics.getRoseChatPresenceMessage(player, kind);
             default -> null;
         };
         // Original or inaccessible selections leave every original template intact.

@@ -77,6 +77,10 @@ class PresenceLifecycleTest {
 
     @Test void cleanupRunsAtMonitorAndMessageMutationDoesNot() throws Exception {
         var cleanup = CosmeticsListener.class.getMethod("onQuitCleanup", PlayerQuitEvent.class);
+        var tagCleanup = org.enthusia.tags.TagListener.class.getMethod("onQuit", PlayerQuitEvent.class);
+        assertEquals(EventPriority.MONITOR, tagCleanup.getAnnotation(EventHandler.class).priority());
+        assertEquals(EventPriority.HIGH, CosmeticsListener.class.getMethod("onQuit", PlayerQuitEvent.class)
+            .getAnnotation(EventHandler.class).priority());
         assertEquals(EventPriority.MONITOR, cleanup.getAnnotation(EventHandler.class).priority());
         var death = CosmeticsListener.class.getMethod("onDeath", org.bukkit.event.entity.PlayerDeathEvent.class);
         assertNotEquals(EventPriority.MONITOR, death.getAnnotation(EventHandler.class).priority());

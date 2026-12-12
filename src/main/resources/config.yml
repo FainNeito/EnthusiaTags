@@ -1,5 +1,11 @@
 config-version: 7
 
+# Opt-in companion to EnthusiaKOTH's cosmetic-track. No player grants happen on enable.
+koth-collection:
+  enabled: false
+  # Use matched Java pack fonts only after validating all three resources on clients.
+  pack-fonts: false
+
 # Display-only native advancement pilot. Claims still use /rewards.
 advancements:
   enabled: true
