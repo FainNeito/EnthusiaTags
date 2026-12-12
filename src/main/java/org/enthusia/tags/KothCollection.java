@@ -14,7 +14,8 @@ public final class KothCollection {
     // No dependency on a new client font or unknown glyph. The animated gradient is a pack-safe fallback.
     private static final List<Bundle> BUNDLES = List.of(
         new Bundle(title("koth_first_ascent", "First Ascent", Material.BLUE_ICE,
-            "#94d5eb:#ecfdff:#b7eff5:#94d5eb", "First qualifying victory", "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
+            "#94d5eb:#ecfdff:#b7eff5:#94d5eb", "1 win | 1 rival side", "1 UTC day | 2m scoring",
+            "Rimefall + Summit Call", "Leave message: Frostline Farewell"),
             "First Ascent", List.of(
             effect("koth_rimefall", "&bRimefall", "kill", CosmeticType.KILL_PARTICLE,
                 Material.SNOWBALL, Particle.SNOWFLAKE, null, 24),
@@ -23,7 +24,8 @@ public final class KothCollection {
             effect("koth_frostline_farewell", "&#DDB0A0Frostline Farewell", "quit", CosmeticType.QUIT_MESSAGE,
                 Material.PACKED_ICE, null, "&#D98F8C- &r{prefix}{player} &#DCC0D2has departed beyond the frostline.", 0))),
         new Bundle(title("koth_contender", "Contender", Material.ORANGE_BANNER,
-            "#f39b5e:#ffc681:#ffebbb:#ffc681:#f39b5e", "5 qualifying wins across 2 arenas", "Ember Sigil + Emberwake", "Kill message: Standard Breaker"),
+            "#f39b5e:#ffc681:#ffebbb:#ffc681:#f39b5e", "5 wins | 3 rival sides", "3 UTC days | 30m scoring",
+            "Ember Sigil + Emberwake", "Kill message: Standard Breaker"),
             "Contender", List.of(
             effect("koth_ember_sigil", "&6Ember Sigil", "kill", CosmeticType.KILL_PARTICLE,
                 Material.FIRE_CHARGE, Particle.FLAME, null, 24),
@@ -32,7 +34,8 @@ public final class KothCollection {
             effect("koth_standard_breaker", "&6Standard Breaker", "kill_message", CosmeticType.KILL_MESSAGE,
                 Material.ORANGE_BANNER, null, "&6{killer} &7broke &6{victim}&7's standard.", 0))),
         new Bundle(title("koth_veteran", "Warzone Veteran", Material.BLACK_BANNER,
-            "#e68a98:#f1ab99:#ffdf9e:#f1ab99:#e68a98", "25 qualifying wins across 3 arenas", "Black Banner + Last Light", "Kill message: Beneath the Ice"),
+            "#e68a98:#f1ab99:#ffdf9e:#f1ab99:#e68a98", "25 wins | 10 rival sides", "14 UTC days | 3h scoring",
+            "Black Banner + Last Light", "Kill message: Beneath the Ice"),
             "Warzone Veteran", List.of(
             effect("koth_black_banner", "&5Black Banner", "kill", CosmeticType.KILL_PARTICLE,
                 Material.BLACK_BANNER, Particle.SQUID_INK, null, 20),
@@ -63,7 +66,7 @@ public final class KothCollection {
     public record Bundle(TagDefinition tag, String title, List<CosmeticDefinition> effects) { }
 
     private static TagDefinition title(String id, String name, Material icon, String gradient, String requirement,
-                                       String pair, String... extras) {
+                                       String time, String pair, String... extras) {
         String animated = "<gradient:" + gradient + ":{phase}>" + name + "</gradient>";
         // The NotBounties mark is U+2620 in the default client font. Keep the flanks
         // outside both the moving gradient and the optional Gothic title font.
@@ -75,10 +78,14 @@ public final class KothCollection {
         if (!flank.isEmpty()) animated = flank + " " + animated + " " + flank;
         String still = animated.replace(":{phase}", "");
         List<String> lore = new java.util.ArrayList<>();
-        lore.add("&7KOTH: &f" + requirement);
+        lore.add("&7Source: &fPublic KOTH");
+        lore.add("&b" + requirement);
+        lore.add("&b" + time);
+        // Arena scope and scoring eligibility belong to the active KOTH policy.
+        lore.add("&7Full rules: &f/koth challenges");
         lore.add("&7Also unlocks: &f" + pair);
         for (String extra : extras) lore.add("&b" + extra);
-        lore.add("&7See your KOTH challenges for all requirements.");
+        lore.add("&7Claim this set: &f/koth claims");
         return new TagDefinition(id, still, still, icon, lore, null, EquippedTagAnimation.kothTitle(animated));
     }
 
