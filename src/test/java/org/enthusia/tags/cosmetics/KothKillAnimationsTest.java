@@ -196,6 +196,20 @@ class KothKillAnimationsTest {
         verify(timer).cancel();
     }
 
+    @Test void repeatedStopsRetireEachTimerOnlyOnceAndTheNextKillStartsFresh() {
+        select("koth_first_ascent", "koth_rimefall");
+        listener.onKothKill(death);
+        service.unloadPlayer(target);
+        service.unloadPlayer(target);
+        verify(timer).cancel();
+        listener.onKothKill(death);
+        assertEquals(2, clocks.size());
+        clocks.getLast().run();
+        count(observer, Particle.SNOWFLAKE, 3);
+        service.unloadPlayer(target);
+        verify(timer, times(2)).cancel();
+    }
+
     @Test void recheckViewerRangeVisibilityAndOwnershipOnEveryFrame() {
         select("koth_veteran", "koth_black_banner");
         Player hidden = player(4);

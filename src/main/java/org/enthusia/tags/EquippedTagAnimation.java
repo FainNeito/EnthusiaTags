@@ -4,6 +4,7 @@ import java.util.Locale;
 
 /** Bounded, clock-driven color only. No per-player timer, state, font changes or glyph substitution. */
 record EquippedTagAnimation(String template, boolean koth) {
+    private static final String PHASE_TOKEN = "{phase}";
     private static final int FRAMES = 16;
     private static final long FRAME_MILLIS = 250;
     private static final long KOTH_FRAME_MILLIS = 100;
@@ -14,11 +15,11 @@ record EquippedTagAnimation(String template, boolean koth) {
     }
 
     static EquippedTagAnimation from(String template) {
-        return template == null || !template.contains("{phase}") ? null : new EquippedTagAnimation(template);
+        return template == null || !template.contains(PHASE_TOKEN) ? null : new EquippedTagAnimation(template);
     }
 
     static EquippedTagAnimation kothTitle(String template) {
-        if (!template.contains("{phase}")) throw new IllegalArgumentException("KOTH gradient requires a phase");
+        if (!template.contains(PHASE_TOKEN)) throw new IllegalArgumentException("KOTH gradient requires a phase");
         return new EquippedTagAnimation(template, true);
     }
 
@@ -35,10 +36,10 @@ record EquippedTagAnimation(String template, boolean koth) {
     String frame(long elapsedMillis) {
         if (koth) {
             int index = Math.floorMod(Math.floorDiv(elapsedMillis, KOTH_FRAME_MILLIS), KOTH_PHASES.length);
-            return template.replace("{phase}", KOTH_PHASES[index]);
+            return template.replace(PHASE_TOKEN, KOTH_PHASES[index]);
         }
         long index = Math.floorMod(Math.floorDiv(elapsedMillis, FRAME_MILLIS), FRAMES);
         double phase = -1.0 + (2.0 * index / FRAMES);
-        return template.replace("{phase}", String.format(Locale.ROOT, "%.3f", phase));
+        return template.replace(PHASE_TOKEN, String.format(Locale.ROOT, "%.3f", phase));
     }
 }

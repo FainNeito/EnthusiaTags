@@ -94,11 +94,7 @@ public final class KothCollection {
                                   boolean packFonts) {
         List<Bundle> bundles = packFonts ? PACK : BUNDLES;
         for (Bundle bundle : bundles) {
-            TagDefinition existing = registry.get(bundle.tag().getId());
-            if (existing != null && existing != bundle.tag()) return false;
-            for (CosmeticDefinition effect : bundle.effects()) {
-                if (!categories.contains(effect.getCategory()) || cosmetics.containsKey(effect.getId())) return false;
-            }
+            if (!canInstall(bundle, registry, categories, cosmetics)) return false;
         }
         for (Bundle bundle : bundles) {
             registry.register(bundle.tag());
@@ -106,6 +102,16 @@ public final class KothCollection {
                 cosmetics.put(effect.getId(), effect);
                 requirements.put(effect.getId(), bundle);
             }
+        }
+        return true;
+    }
+
+    private static boolean canInstall(Bundle bundle, TagRegistry registry, Set<String> categories,
+                                      Map<String, CosmeticDefinition> cosmetics) {
+        TagDefinition existing = registry.get(bundle.tag().getId());
+        if (existing != null && existing != bundle.tag()) return false;
+        for (CosmeticDefinition effect : bundle.effects()) {
+            if (!categories.contains(effect.getCategory()) || cosmetics.containsKey(effect.getId())) return false;
         }
         return true;
     }
