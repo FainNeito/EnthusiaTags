@@ -370,6 +370,11 @@ public final class TagService implements TagVisibilityService {
         return plugin.getCosmeticsService() != null && plugin.getCosmeticsService().hasKothBundle(tagId);
     }
 
+    public boolean previewKothCosmetic(Player player, String tagId, int index) {
+        return plugin.getCosmeticsService() != null
+            && plugin.getCosmeticsService().previewKothCosmetic(player, tagId, index);
+    }
+
     public boolean canShowCosmetic(Player player) {
         return player != null && !isSuppressed(player.getUniqueId()) && !vanishHook.isVanished(player);
     }

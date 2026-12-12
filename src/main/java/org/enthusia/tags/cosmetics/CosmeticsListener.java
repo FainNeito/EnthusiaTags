@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -140,7 +141,8 @@ public final class CosmeticsListener implements Listener {
             || holder.getCosmeticsService() != cosmeticsService) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || !player.hasPermission("enthusia.cosmetics.use")) return;
-        if (event.getClick()!=org.bukkit.event.inventory.ClickType.LEFT) return;
+        boolean previewClick = event.getClick() == ClickType.RIGHT;
+        if (event.getClick() != ClickType.LEFT && !previewClick) return;
         if (event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
 
         ItemStack clicked = top.getItem(event.getRawSlot());
@@ -150,6 +152,12 @@ public final class CosmeticsListener implements Listener {
 
         org.bukkit.Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use") || player.getOpenInventory().getTopInventory()!=top) return;
+            if (previewClick) {
+                String id = data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING);
+                CosmeticDefinition cosmetic = id == null ? null : cosmeticsService.getCosmetics().get(id);
+                if (cosmetic != null) cosmeticsService.preview(player, cosmetic);
+                return;
+            }
             if (data.has(cosmeticsMenu.getCloseKey(), PersistentDataType.BYTE)) {
                 player.closeInventory();
                 return;

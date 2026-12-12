@@ -304,9 +304,60 @@ public final class CosmeticsService {
         }
         if (koth.containsKey(cosmetic.getId()) && plugin instanceof EnthusiaTagsPlugin tags
             && !tags.getTagService().canShowCosmetic(victim)) return null;
-        return cosmetic.getMessage()
-            .replace("{killer}", killer.getName())
-            .replace("{victim}", victim.getName());
+        return killLine(cosmetic.getMessage(), killer.getName(), victim.getName());
+    }
+
+    private static String killLine(String template, String killer, String victim) {
+        return template.replace("{killer}", killer).replace("{victim}", victim);
+    }
+
+    static String messageExample(CosmeticDefinition cosmetic, String playerName) {
+        String template = cosmetic.getMessage();
+        if (template == null || template.isBlank()) return null;
+        return switch (cosmetic.getType()) {
+            case KILL_MESSAGE -> killLine(template, playerName, playerName.equalsIgnoreCase("Alex") ? "Steve" : "Alex");
+            case JOIN_MESSAGE, QUIT_MESSAGE -> presenceLine(template, playerName, true);
+            default -> null;
+        };
+    }
+
+    boolean canPreview(CosmeticDefinition cosmetic) {
+        return requiredTitle(cosmetic) != null || cosmetic.getType() == CosmeticType.KILL_MESSAGE
+            && cosmetic.getMessage() != null && !cosmetic.getMessage().isBlank();
+    }
+
+    void preview(Player player, CosmeticDefinition cosmetic) {
+        if (!canPreview(cosmetic)) return;
+        playPreview(player, cosmetic);
+    }
+
+    public boolean previewKothCosmetic(Player player, String tagId, int index) {
+        if (!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use")) return false;
+        var cosmetic = KothCollection.previewEffect(tagId, index);
+        if (cosmetic == null) return false;
+        playPreview(player, cosmetic);
+        return true;
+    }
+
+    private void playPreview(Player player, CosmeticDefinition cosmetic) {
+        String message = messageExample(cosmetic, player.getName());
+        if (message != null) {
+            player.closeInventory();
+            player.sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
+                .deserialize(message));
+            return;
+        }
+        if (cosmetic.getParticle() == null) return;
+        var eye = player.getEyeLocation();
+        var site = eye.clone().add(eye.getDirection().multiply(3)).subtract(0, 0.8, 0);
+        player.closeInventory();
+        if (KothKillAnimations.supports(cosmetic)) {
+            finishers.preview(player, site, cosmetic);
+        } else {
+            double spread = cosmetic.getSpread();
+            player.spawnParticle(cosmetic.getParticle(), site.add(0, 1, 0), Math.max(1, cosmetic.getCount()),
+                spread, spread, spread, cosmetic.getSpeed());
+        }
     }
 
     public String getJoinMessage(Player player) {
@@ -328,12 +379,13 @@ public final class CosmeticsService {
         }
         String message = cosmetic.getMessage();
         boolean kothPresence = koth.containsKey(cosmetic.getId());
-        if (kothPresence) {
-            // RoseChat resolves the subject's prefix and display name in the original viewer context.
-            if (roseChat) return message;
-            message = message.replace("{prefix}", "");
-        }
-        return message.replace("{player}", player.getName());
+        // RoseChat resolves the subject's prefix and display name in the original viewer context.
+        if (kothPresence && roseChat) return message;
+        return presenceLine(message, player.getName(), kothPresence);
+    }
+
+    private static String presenceLine(String template, String playerName, boolean stripPrefix) {
+        return (stripPrefix ? template.replace("{prefix}", "") : template).replace("{player}", playerName);
     }
 
     public void registerProjectile(Projectile projectile, CosmeticDefinition cosmetic) {

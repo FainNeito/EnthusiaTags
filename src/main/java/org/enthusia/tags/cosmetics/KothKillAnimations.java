@@ -77,7 +77,7 @@ final class KothKillAnimations {
     }
 
     void start(Player killer, Player victim, CosmeticDefinition effect) {
-        if (active.size() >= MAX_SCENES || !plugin.isEnabled()) return;
+        if (active.stream().filter(scene -> scene.victim != null).count() >= MAX_SCENES || !plugin.isEnabled()) return;
         List<List<Point>> motion = motion(effect);
         if (motion.isEmpty()) return;
         Location site = victim.getLocation().clone();
@@ -85,7 +85,20 @@ final class KothKillAnimations {
         if (killer.getWorld() != world || !loaded(world, site)) return;
         List<UUID> viewers = audience(world, site, killer, victim);
         if (viewers.isEmpty()) return;
-        active.add(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), viewers, effect, motion));
+        enqueue(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), viewers, effect, motion));
+    }
+
+    void preview(Player player, Location site, CosmeticDefinition effect) {
+        UUID id = player.getUniqueId();
+        if (active.stream().filter(scene -> scene.victim == null).count() >= MAX_SCENES
+            || !plugin.isEnabled() || !loaded(site.getWorld(), site)
+            || active.stream().anyMatch(scene -> scene.victim == null && scene.killer.equals(id))) return;
+        List<List<Point>> frames = motion(effect);
+        if (!frames.isEmpty()) enqueue(new Scene(site, id, null, List.of(id), effect, frames));
+    }
+
+    private void enqueue(Scene scene) {
+        active.add(scene);
         if (task.isEmpty()) {
             task = Optional.of(plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, 1L, 1L));
         }
@@ -108,7 +121,7 @@ final class KothKillAnimations {
     }
 
     void forget(UUID player) {
-        active.removeIf(scene -> scene.killer.equals(player) || scene.victim.equals(player));
+        active.removeIf(scene -> scene.killer.equals(player) || player.equals(scene.victim));
         if (active.isEmpty()) stop();
     }
 
@@ -163,8 +176,8 @@ final class KothKillAnimations {
             World world = server.getWorld(worldId);
             if (!loaded(world, site) || world != site.getWorld()) return false;
             Player attacker = server.getPlayer(killer);
-            Player defeated = server.getPlayer(victim);
-            if (!participantsEligible(world, attacker, defeated)) return false;
+            Player defeated = victim == null ? attacker : server.getPlayer(victim);
+            if (victim != null && !participantsEligible(world, attacker, defeated)) return false;
             boolean sent = false;
             for (UUID viewerId : viewers) {
                 Player viewer = server.getPlayer(viewerId);

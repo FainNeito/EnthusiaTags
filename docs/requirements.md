@@ -177,3 +177,8 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 
 - REQ-RETIRED-CHICKEN-001: WHEN loading the bundled catalogue or upgrading a saved rewards.yml below version 10 THE SYSTEM SHALL omit the retired rewards died_to_chicken and chicken_incident from rewards and advancements.
 - REQ-RETIRED-CHICKEN-002: WHEN retiring the chicken reward definitions THE SYSTEM SHALL preserve the existing tag, owned tags, recorded reward history, and unrelated custom rewards.
+
+## Cosmetic previews
+
+- REQ-1155: WHEN a player views a custom kill message THE SYSTEM SHALL show a formatted example from the same template used during play.
+- REQ-1156: WHEN a player previews a KOTH cosmetic THE SYSTEM SHALL play or display the sample privately without requiring ownership or changing the equipped choice.
