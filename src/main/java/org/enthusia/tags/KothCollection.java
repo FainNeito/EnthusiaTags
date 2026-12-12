@@ -53,8 +53,8 @@ public final class KothCollection {
             case "koth_veteran" -> "unifrakturcook";
             default -> throw new IllegalStateException("Unmapped KOTH typeface");
         };
-        // Avoid a second, offset stippled contour on translucent nameplates.
-        String text = "<shadow:#00000000><font:enthusia:koth/" + font + ">" + bundle.title() + "</font></shadow>";
+        // Let chat and the nameplate renderer apply their normal shadows.
+        String text = "<font:enthusia:koth/" + font + ">" + bundle.title() + "</font>";
         String still = tag.getTagText().replace(bundle.title(), text);
         String animated = tag.animation().template().replace(bundle.title(), text);
         return new Bundle(new TagDefinition(tag.getId(), still, still, tag.getIcon(), tag.getDescription(),

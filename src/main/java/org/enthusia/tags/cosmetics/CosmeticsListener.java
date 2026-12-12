@@ -93,7 +93,7 @@ public final class CosmeticsListener implements Listener {
             cosmeticsService.applyKillEffect(killer, victim);
             String message = cosmeticsService.getKillMessage(killer, victim);
             if (event.deathMessage() != null && message != null && !message.isBlank()) {
-                event.deathMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+                event.deathMessage(KillItem.render(message, event.getDamageSource(), killer));
             }
         }
     }

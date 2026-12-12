@@ -38,6 +38,7 @@ class KothTitleMotionTest {
             assertTrue(still.plain().contains(flank + " "));
             assertTrue(still.plain().contains(" " + flank));
         }
+        assertFalse(still.miniMessage().contains("shadow"));
         Set<String> rendered = new HashSet<>();
         List<Integer> previous = null;
         for (int frame = 0; frame <= 120; frame++) {
@@ -45,7 +46,7 @@ class KothTitleMotionTest {
             assertEquals(still.plain(), output.plain());
             assertEquals(still.id(), output.id());
             assertEquals(fonts, output.miniMessage().contains("enthusia:koth/"));
-            assertEquals(fonts, output.miniMessage().contains("shadow"));
+            assertFalse(output.miniMessage().contains("shadow"));
             assertFalse(output.miniMessage().contains("{phase}"));
             assertFalse(output.miniMessage().contains("obfuscated"));
             rendered.add(output.miniMessage());

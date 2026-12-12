@@ -182,3 +182,5 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 
 - REQ-1155: WHEN a player views a custom kill message THE SYSTEM SHALL show a formatted example from the same template used during play.
 - REQ-1156: WHEN a player previews a KOTH cosmetic THE SYSTEM SHALL play or display the sample privately without requiring ownership or changing the equipped choice.
+- REQ-1157: WHEN a named KOTH title is displayed THE SYSTEM SHALL inherit the normal shadow in static and animated text.
+- REQ-1158: WHEN a cosmetic kill message has an identifiable lethal item THE SYSTEM SHALL append its bracketed name before terminal punctuation and use [Sword] in previews.

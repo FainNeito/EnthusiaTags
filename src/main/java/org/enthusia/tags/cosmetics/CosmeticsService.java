@@ -315,7 +315,8 @@ public final class CosmeticsService {
         String template = cosmetic.getMessage();
         if (template == null || template.isBlank()) return null;
         return switch (cosmetic.getType()) {
-            case KILL_MESSAGE -> killLine(template, playerName, playerName.equalsIgnoreCase("Alex") ? "Steve" : "Alex");
+            case KILL_MESSAGE -> KillItem.preview(killLine(template, playerName,
+                playerName.equalsIgnoreCase("Alex") ? "Steve" : "Alex"));
             case JOIN_MESSAGE, QUIT_MESSAGE -> presenceLine(template, playerName, true);
             default -> null;
         };
