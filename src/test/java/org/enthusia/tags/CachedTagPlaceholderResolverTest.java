@@ -11,6 +11,18 @@ class CachedTagPlaceholderResolverTest {
     private static final String LINE_FORMAT = "<gray>[{tag}<gray>]";
 
     @Test
+    void reuseStaticFormattingButAlwaysEvaluateDynamicValues() {
+        TagRegistry registry = registryWithHero();
+        var data = selectedHero();
+        var first = CachedTagPlaceholderResolver.resolve(data, registry, false, LINE_FORMAT, "A", s -> s);
+        assertSame(first, CachedTagPlaceholderResolver.resolve(data, registry, false, LINE_FORMAT, "A", s -> s));
+        assertEquals("[New]", CachedTagPlaceholderResolver.resolve(data, registry, false, LINE_FORMAT,
+            "A", s -> s.replace("Hero", "New")).plain());
+        assertSame(TagPlaceholderOutput.EMPTY, CachedTagPlaceholderResolver.resolve(data, registry, true,
+            LINE_FORMAT, "A", s -> s));
+    }
+
+    @Test
     void returnsMiniMessagePlainIdAndLegacyFromCachedSelection() {
         TagRegistry registry = registryWithHero();
         PlayerTagData data = selectedHero();
