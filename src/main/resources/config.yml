@@ -118,6 +118,12 @@ debug:
     log-interval-seconds: 300
 
 daily:
+  # One delayed, clickable /daily nudge per eligible join; never opens or claims automatically.
+  # First-time and returning delays are clamped to 1-3600 seconds. Also enables reset hints.
+  discovery:
+    enabled: false
+    new-player-delay-seconds: 120
+    returning-delay-seconds: 20
   timezone: "America/Indiana/Indianapolis"
   currency-label: "Raw Gold"
   payouts: [5, 10, 15, 20, 30, 40, 50]
