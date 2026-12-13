@@ -42,6 +42,8 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
     private int phase;
     private int windowSize;
     private Map<String, RewardDefinition> definitions;
+    private List<RewardDefinition> projectedRewards = List.of();
+    private boolean holidaysPresent;
     private NativeMilestonePresentation presentation;
     private BukkitTask task;
     private final ProviderRewardTracker providers;
@@ -90,7 +92,12 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
         List<ProjectionService.Node> nodes = new ArrayList<>();
         Map<String, List<RewardDefinition>> categories = new LinkedHashMap<>();
         Map<String, RewardDefinition> next = rewards.getRewards();
-        for (RewardDefinition reward : next.values()) if (!reward.isHiddenUntilEarned())
+        boolean holidaysEnabled = Bukkit.getPluginManager().isPluginEnabled("EnthusiaHolidays");
+        var publicRewards = next.values().stream()
+            .filter(reward -> !reward.isHiddenUntilEarned())
+            .filter(reward -> RewardCelebrationOwnership.tagsProjects(reward.getId(), holidaysEnabled))
+            .toList();
+        for (RewardDefinition reward : publicRewards)
             categories.computeIfAbsent(reward.getCategory(), ignored -> new ArrayList<>()).add(reward);
         int row = 0;
         for (List<RewardDefinition> group : categories.values()) {
@@ -134,7 +141,6 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
             plugin.getConfig().getInt("advancements.logo-custom-model-data", 815001),
             plugin.getConfig().getString("advancements.logo-item-model", "enthusia:advancement/logo"));
         icon.setItemMeta(meta);
-        var publicRewards = next.values().stream().filter(reward -> !reward.isHiddenUntilEarned()).toList();
         nodes = NativeTabPresentation.organize(nodes, publicRewards);
         NativeMilestonePresentation nextPresentation = NativeMilestonePresentation.create(nodes, publicRewards);
         nodes = nextPresentation.nodes();
@@ -144,6 +150,8 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
             .map(reward -> key(reward.getId())).collect(java.util.stream.Collectors.toUnmodifiableSet());
         registered = true;
         definitions = next;
+        projectedRewards = publicRewards;
+        holidaysPresent = holidaysEnabled;
         plugin.getLogger().info("Enthusia native track: " + nodes.size() + " challenges; no reward execution in renderer.");
     }
 
@@ -207,7 +215,8 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
             pendingCelebrations.clear();
             return false;
         }
-        if (!registered || definitions != rewards.getRewards()) rebuild();
+        if (!registered || definitions != rewards.getRewards()
+                || holidaysPresent != Bukkit.getPluginManager().isPluginEnabled("EnthusiaHolidays")) rebuild();
         return true;
     }
     private void projectQueuedPlayers(int limit) {
@@ -225,8 +234,7 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
     }
     private Map<String, Integer> collectProgress(Player player) {
         Map<String, Integer> progress = new LinkedHashMap<>();
-        for (RewardDefinition reward : definitions.values()) {
-            if (reward.isHiddenUntilEarned()) continue;
+        for (RewardDefinition reward : projectedRewards) {
             int value = rewards.getAdvancementProgress(player, reward);
             if (value >= 0) progress.put(key(reward.getId()), value);
         }

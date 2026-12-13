@@ -94,6 +94,54 @@ class ProjectionTickTest {
         verify(rewards, never()).claimAsync(any(), any());
     }
 
+    @Test void holidaysOwnsSilentSnowWhileDiscRemainsClaimable() {
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        completeRewards("silent_snow_disc", "first_hour");
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        String other = NativeAdvancementController.key("first_hour");
+        verify(projection, atLeastOnce()).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().anyMatch(n -> other.equals(n.key()))
+                && nodes.stream().noneMatch(n -> disc.equals(n.key()))));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> !progress.containsKey(disc) && progress.get(other) == 1000));
+        verify(projection, never()).celebrate(plugin, "enthusia", player, disc);
+        verify(projection).celebrate(plugin, "enthusia", player, other);
+        assertTrue(rewards.getRewards().containsKey("silent_snow_disc"));
+        verify(rewards, never()).claimAsync(any(), any());
+    }
+
+    @Test void lateHolidaysEnableRemovesTheTagsCopyWithoutWaitingForRewardReload() {
+        completeRewards("silent_snow_disc", "first_hour");
+        clearInvocations(projection);
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        for (int i = 0; i < 20; i++) tick.run();
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        verify(projection).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().noneMatch(n -> disc.equals(n.key()))));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> !progress.containsKey(disc)));
+    }
+
+    @Test void holidaysDisableRestoresSilentSnowProgressWithoutReplayingAnAward() {
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        completeRewards("silent_snow_disc");
+        clearInvocations(projection);
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(false);
+        for (int i = 0; i < 20; i++) tick.run();
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        verify(projection).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().filter(n -> disc.equals(n.key())).count() == 1));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> Integer.valueOf(1000).equals(progress.get(disc))));
+        verify(projection, never()).celebrate(plugin, "enthusia", player, disc);
+        verify(rewards, never()).claimAsync(any(), any());
+    }
+
+    @Test void standaloneTagsStillShowsSilentSnow() {
+        completeRewards("silent_snow_disc");
+        verify(projection).celebrate(plugin, "enthusia", player, NativeAdvancementController.key("silent_snow_disc"));
+    }
+
     @Test void standaloneTagsStillCelebratesMelody() {
         when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(false);
         completeRewards("watcher_melody");
