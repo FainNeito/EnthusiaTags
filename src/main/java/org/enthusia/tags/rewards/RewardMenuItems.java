@@ -102,7 +102,7 @@ final class RewardMenuItems {
         RewardDefinition definition = row.reward();
         List<String> lore = new ArrayList<>();
         if (row.group() != RewardMenuState.Group.ALL) lore.add("&7" + row.group().label());
-        for (String line : definition.getDescription()) {
+        for (String line : service.displayDescription(definition)) {
             for (String wrapped : RewardMenuText.wrap(line, 40)) lore.add("&7" + wrapped);
         }
         lore.add("");

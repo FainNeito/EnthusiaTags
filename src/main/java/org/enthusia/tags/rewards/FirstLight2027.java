@@ -1,5 +1,6 @@
 package org.enthusia.tags.rewards;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -12,6 +13,14 @@ final class FirstLight2027 {
     static final String COUNTER = "holidays:first_light_2027";
 
     private FirstLight2027() {}
+
+    /** Replace only the old bundled promise, never arbitrary administrator text or the saved configuration. */
+    static List<String> description(List<String> configured, List<String> bonuses) {
+        var lines = new ArrayList<>(configured);
+        lines.remove("&7Includes the Daybreak join and Afterglow leave messages.");
+        lines.addAll(bonuses);
+        return List.copyOf(lines);
+    }
 
     static boolean owner(Plugin source, PluginManager manager) {
         return source != null && source == manager.getPlugin("EnthusiaHolidays") && source.isEnabled();

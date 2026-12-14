@@ -256,6 +256,13 @@ public final class RewardService {
             .sorted(java.util.Comparator.comparing(RewardDefinition::getId)).toList();
     }
 
+    /** Resolve optional event bonuses at display time; cosmetic and reward reloads are independent. */
+    public List<String> displayDescription(RewardDefinition reward) {
+        if (!FirstLight2027.ID.equalsIgnoreCase(reward.getId())) return reward.getDescription();
+        var catalog = plugin instanceof EnthusiaTagsPlugin tags ? tags.getCosmeticsService() : null;
+        return FirstLight2027.description(reward.getDescription(), catalog == null ? List.of() : catalog.firstLightBonuses());
+    }
+
     public Map<String, RewardDefinition> getRewards() {
         return rewards;
     }
@@ -2157,7 +2164,7 @@ public final class RewardService {
     }
 
     private void sendUnlockNotification(Player player, RewardDefinition reward, boolean playSound) {
-        String description = reward.getDescription().isEmpty() ? "" : reward.getDescription().get(0);
+        String description = displayDescription(reward).stream().findFirst().orElse("");
         String labels = reward.getActions().stream().map(action -> {
             String formatted = formatAction(action);
             return formatted == null || formatted.isBlank() ? action.getLabel() : formatted;

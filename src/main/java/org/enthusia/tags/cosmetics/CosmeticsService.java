@@ -23,8 +23,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,9 +96,10 @@ public final class CosmeticsService {
         ensureDefaults();
         categories.clear();
         cosmetics.clear();
-        loadConfig();
+        Set<String> configured = loadConfig();
         loadKothCollection();
-        FirstLightPresence.install(cosmetics, categories.keySet());
+        FirstLightPresence.install(cosmetics, categories.keySet(), configured)
+            .forEach(warning -> plugin.getLogger().warning(warning));
         reloadPerformanceConfig();
         startTrailTask();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -155,6 +158,10 @@ public final class CosmeticsService {
 
     public Map<String, CosmeticDefinition> getCosmetics() {
         return cosmetics;
+    }
+
+    public List<String> firstLightBonuses() {
+        return FirstLightPresence.bonuses(cosmetics);
     }
 
     void loadKothCollection() {
@@ -588,7 +595,7 @@ public final class CosmeticsService {
         }
     }
 
-    private void loadConfig() {
+    private Set<String> loadConfig() {
         File file = new File(plugin.getDataFolder(), "cosmetics.yml");
         var config = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection categorySection = config.getConfigurationSection("categories");
@@ -603,9 +610,10 @@ public final class CosmeticsService {
 
         ConfigurationSection cosmeticSection = config.getConfigurationSection("cosmetics");
         if (cosmeticSection == null) {
-            return;
+            return Set.of();
         }
-        for (String id : cosmeticSection.getKeys(false)) {
+        Set<String> configured = cosmeticSection.getKeys(false);
+        for (String id : configured) {
             ConfigurationSection entry = cosmeticSection.getConfigurationSection(id);
             if (entry == null) {
                 continue;
@@ -631,6 +639,7 @@ public final class CosmeticsService {
                 normalizedId, name, category, type, icon == null ? Material.PAPER : icon, particle, item, sound,
                 message, permission, count, spread, speed, radius));
         }
+        return configured;
     }
 
     private CosmeticType parseCosmeticType(String value, String path) {

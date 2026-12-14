@@ -295,9 +295,7 @@ public final class CosmeticsMenu {
         }
 
         if (FirstLightPresence.matches(cosmetic)) {
-            lore.add("&7Source: &fFirst Light 2027");
-            lore.add("&7Watch any New Year show near the stage.");
-            lore.add("&7Claim: &f/rewards &7> Holidays > New Year 2027");
+            lore.addAll(FirstLightPresence.source(plugin.getRewardService()));
             return;
         }
         String required = cosmeticsService.requiredTitle(cosmetic);
@@ -315,11 +313,6 @@ public final class CosmeticsMenu {
             card.getDescription().stream().findFirst().ifPresent(line -> lore.add("&7" + line));
             lore.add("cosmetic_milestones".equals(card.getCategory())
                 ? "&7Claim: &f/rewards > Cosmetic Milestones" : "&7Claim in &f/rewards");
-        }
-        if (FirstLightPresence.matches(cosmetic)) {
-            lore.add("&7Source: &fFirst Light 2027");
-            lore.add("&7Attend a scheduled New Year fireworks show.");
-            lore.add("&7Claim: &f/rewards > Holidays > New Year 2027");
         }
         if (!sources.isEmpty()) {
             lore.add("");

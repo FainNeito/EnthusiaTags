@@ -491,7 +491,8 @@ Evidence: On a78d5932 CosmeticsService.canPreview accepts KOTH and nonempty kill
 - [x] Route ordinary private samples through slot-bound current definitions, preserve equip and claim paths, and check the bundled catalog plus opt-in and archived styles. See [private preview evidence](evidence/private-cosmetic-previews.md).
 
 ## NY-2027 First Light (REQ-2027, REQ-2028)
-Plan: Native reward, one guarded provider signal, two persistent tags, and a matched pair of optional presence cosmetics.
+
+Plan: Native reward, one guarded provider signal, two persistent tags, and two independently available optional presence cosmetics.
 Baseline: NativeAdvancementController registered the enthusia projection; existing holiday rows were 37 and 39, with persisted TAG claims in RewardService. New Year did not yet have a reward or cosmetics.
 
 - [x] Project a single First Light goal on the existing tab at (1,41) and let ordinary users claim through the existing Holidays rewards menu. Neither tag nor either style is equipped automatically.
@@ -499,3 +500,8 @@ Baseline: NativeAdvancementController registered the enthusia projection; existi
 - [x] Local watch: 407 Tags tests and 12 tooling checks passed. Two non-operator protocol accounts on isolated Leaf 26.3-39 tested fixed-time receipts for all four shows, a preview/countdown-only negative control, progression before claim, repeated clicks, rejoin, and the elected join and quit lines. The first receipt, single claim, two tags and selections were confirmed in SQLite.
 - [ ] Before release, verify exact merge parity, the live whitelist and catalog, overhead rendering, RoseChat integration, native clients and the real stage independently. No rollout is implied.
 
+## T-2029 [TDD] Preserve custom First Light entries (REQ-2029)
+
+Evidence: Reward loading normalizes IDs but the dated migration checks one spelling. A missing presence category or a custom ID prevents both messages from loading while the default reward still promises both.
+
+- [x] Checked migration, independent registration and displayed bonuses. Four failing regressions passed after the fix. Clean verification passed 433 Java tests, 12 SPEAR checks, 11 companion checks and the shaded SQLite probe. Claims, ownership checks and animation remain unchanged.

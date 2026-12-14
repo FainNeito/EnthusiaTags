@@ -1741,7 +1741,6 @@ rewards:
     description:
       - "&7Watch any one New Year 2027 fireworks show"
       - "&7within 64 blocks of the stage at spawn."
-      - "&7Includes the Daybreak join and Afterglow leave messages."
     icon: FIREWORK_ROCKET
     category: new_year_2027
     announce-completion: false

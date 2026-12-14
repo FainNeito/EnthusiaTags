@@ -16,7 +16,9 @@ final class NewYearLettering {
         PEARL(120, 0x68B8FF, 0xB59AFF, 0xF8F4FF);
 
         private final int steps;
-        private final TextColor base, middle, highlight;
+        private final TextColor base;
+        private final TextColor middle;
+        private final TextColor highlight;
 
         Motion(int steps, int base, int middle, int highlight) {
             this.steps = steps;
