@@ -43,7 +43,9 @@ public final class RewardListener implements Listener {
         int slot = event.getRawSlot();
         RewardMenuAction action = holder.action(slot);
         boolean reverse = event.getClick() == ClickType.RIGHT;
-        var sample = reverse ? holder.sampleAt(slot) : null;
+        var state = holder.state();
+        boolean samplesOnly = holder.samplesOnly();
+        var sample = reverse || samplesOnly ? holder.sampleAt(slot) : null;
         if (sample == null && (action == null || (action.type() == RewardMenuAction.Type.CLAIM && reverse))) return;
         if (!holder.schedule()) return;
         try {
@@ -51,6 +53,7 @@ public final class RewardListener implements Listener {
                 holder.unschedule();
                 if (!allowed(player) || player.getServer().getPlayer(player.getUniqueId()) != player
                     || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(slot), action)) return;
+                if (holder.samplesOnly() != samplesOnly || !state.equals(holder.state())) return;
                 if (sample != null) {
                     if (sample.equals(holder.sampleAt(slot))) menu.sample(player, sample);
                     return;
@@ -81,6 +84,10 @@ public final class RewardListener implements Listener {
             java.util.Map.entry(RewardMenuAction.Type.REFRESH, input -> { input.holder().clearNotices(); menu.refresh(input.player(),input.holder(),false); }),
             java.util.Map.entry(RewardMenuAction.Type.TAGS, input -> { menu.openTags(input.player()); }),
             java.util.Map.entry(RewardMenuAction.Type.COSMETICS, input -> { menu.openCosmetics(input.player()); }),
+            java.util.Map.entry(RewardMenuAction.Type.PREVIEW, input -> {
+                input.holder().toggleSamples();
+                menu.refresh(input.player(), input.holder(), true);
+            }),
             java.util.Map.entry(RewardMenuAction.Type.CLAIM, input -> { claim(input.player(),input.holder(),input.action().value()); })
         );
     }

@@ -490,6 +490,15 @@ Evidence: On a78d5932 CosmeticsService.canPreview accepts KOTH and nonempty kill
 
 - [x] Route ordinary private samples through slot-bound current definitions, preserve equip and claim paths, and check the bundled catalog plus opt-in and archived styles. See [private preview evidence](evidence/private-cosmetic-previews.md).
 
+## T-1161 [TDD] Cosmetic milestone and private preview corrections (REQ-1161, REQ-1162, REQ-1163)
+
+Evidence: On 86554c2 a differently cased custom reward can collide with a bundled milestone, a broken sibling action can leave a false source hint, and tap-only input cannot safely sample a claimable card. Dashboard summaries omit visible holiday descendants.
+
+- [x] Reserve normalized IDs on legacy and current upgrades; do not overwrite custom claims or duplicate existing literal grants.
+- [x] Hide unavailable claim guidance, including a broken companion action.
+- [x] Add a public tap-only route alongside right-click sampling and guard selection, claims and stale clicks.
+- [x] Count visible seasonal descendants without routing parent claims. See the [verification notes](evidence/private-cosmetic-previews.md).
+
 ## NY-2027 First Light (REQ-2027, REQ-2028)
 
 Plan: Native reward, one guarded provider signal, two persistent tags, and two independently available optional presence cosmetics.

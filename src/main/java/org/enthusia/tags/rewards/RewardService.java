@@ -246,14 +246,17 @@ public final class RewardService {
 
     /** Read-only /cosmetics guidance. Private and invalid cards are never advertised here. */
     public List<RewardDefinition> publicCosmeticSources(String permission) {
-        if (permission == null || !permission.startsWith("enthusia.cosmetics.")) return List.of();
+        if (!isAvailable() || permission == null || !permission.startsWith("enthusia.cosmetics.")) return List.of();
         return getRewards().values().stream()
-            .filter(reward -> !reward.isHiddenUntilEarned() && !reward.getCriteria().isEmpty()
-                && reward.getCriteria().stream().allMatch(RewardCriterion::isValid))
-            .filter(reward -> reward.getActions().stream().anyMatch(action -> action.isValid()
-                && action.getType() == RewardActionType.COMMAND && action.getValue() != null
-                && permission.equals(RewardCommandDelivery.findLiteralGrant(action.getValue()))))
+            .filter(reward -> !reward.isHiddenUntilEarned() && !reward.getCriteria().isEmpty())
+            .filter(reward -> reward.getActions().stream().anyMatch(action -> grantsCosmetic(action, permission)))
+            .filter(reward -> areActionsAvailable(reward) && reward.getCriteria().stream().allMatch(this::isCriterionAvailable))
             .sorted(java.util.Comparator.comparing(RewardDefinition::getId)).toList();
+    }
+
+    private static boolean grantsCosmetic(RewardAction action, String permission) {
+        return action.getType() == RewardActionType.COMMAND && action.getValue() != null
+            && permission.equals(RewardCommandDelivery.findLiteralGrant(action.getValue()));
     }
 
     /** Resolve optional event bonuses at display time; cosmetic and reward reloads are independent. */

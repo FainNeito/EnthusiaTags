@@ -119,6 +119,49 @@ class RewardMenuInteractionTest {
         verify(f.menu, never()).beginClaim(any(),any());
     }
 
+    @Test void primaryTapPreviewsInReadOnlyModeAndNormalClaimNeedsAnExplicitExit() {
+        var f = new Fixture();
+        var goal = f.service.getRewards().get("goal");
+        var sample = new RewardMenuHolder.Sample(goal,
+            List.of(new org.enthusia.tags.TagDefinition("a", "A", "&6A", org.bukkit.Material.NAME_TAG, List.of())));
+        f.holder.bindSample(19, sample);
+        f.holder.action(13, new RewardMenuAction(RewardMenuAction.Type.PREVIEW));
+        f.tap(13);
+        verify(f.menu).refresh(f.player, f.holder, true);
+        org.junit.jupiter.api.Assertions.assertTrue(f.holder.samplesOnly());
+        org.junit.jupiter.api.Assertions.assertNull(f.holder.action(19));
+        f.tap(19);
+        verify(f.menu).sample(f.player, sample);
+        f.holder.action(20, new RewardMenuAction(RewardMenuAction.Type.CLAIM, "goal"));
+        when(f.event.getRawSlot()).thenReturn(20);
+        f.listener.onInventoryClick(f.event);
+        org.junit.jupiter.api.Assertions.assertTrue(f.callbacks.isEmpty());
+        verify(f.menu, never()).beginClaim(any(), any());
+        verify(f.service, never()).claimAsync(any(), any());
+        f.tap(13);
+        f.tap(19);
+        verify(f.service).claimAsync(f.player, goal);
+    }
+
+    @Test void queuedSampleCannotFallThroughAfterModePageOrSlotChange() {
+        var f = new Fixture();
+        var sample = new RewardMenuHolder.Sample(f.service.getRewards().get("goal"), List.of());
+        f.holder.bindSample(19, sample);
+        f.holder.toggleSamples();
+        f.listener.onInventoryClick(f.event);
+        f.holder.toggleSamples();
+        f.callbacks.removeFirst().run();
+        f.holder.toggleSamples();
+        f.listener.onInventoryClick(f.event);
+        f.holder.state(f.holder.state().withPage(1));
+        f.callbacks.removeFirst().run();
+        f.listener.onInventoryClick(f.event);
+        f.holder.clearActions();
+        f.callbacks.removeFirst().run();
+        verify(f.menu, never()).sample(any(), any());
+        verify(f.service, never()).claimAsync(any(), any());
+    }
+
     @Test void previewCloseSkipsRetryButTheNextRegularCloseStillRetries() {
         Fixture f = new Fixture();
         var event = mock(org.bukkit.event.inventory.InventoryCloseEvent.class);
@@ -170,6 +213,11 @@ class RewardMenuInteractionTest {
         final List<Runnable> callbacks = new ArrayList<>();
         final CompletableFuture<RewardClaimResult> claim = new CompletableFuture<>();
         final RewardListener listener = new RewardListener(service, menu);
+        void tap(int slot) {
+            when(event.getRawSlot()).thenReturn(slot);
+            listener.onInventoryClick(event);
+            callbacks.removeFirst().run();
+        }
         Fixture() {
             holder.action(19, new RewardMenuAction(RewardMenuAction.Type.CLAIM, "goal"));
             when(player.getUniqueId()).thenReturn(id);

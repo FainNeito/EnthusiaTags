@@ -83,6 +83,12 @@ T-1140 keeps persisted tag ownership authoritative. Presentation reads return tr
 
 The default Tags filter still lists owned titles. Its Preview Tags spyglass opens the public catalog without granting staff mode. Normal right-click reads an immutable sample bound to a server-side slot; a stale view, missing permission, hidden source or replaced definition stops playback. Only ordinary left-click reaches equip or claim logic. See [scope, verification and limitations](evidence/private-cosmetic-previews.md).
 
+## T-1161: cosmetic milestone upgrades and tap-safe previews
+
+Legacy and current migration paths reserve existing reward IDs using the same case folding as the runtime loader. The milestone importer also reserves literal cosmetic grants, even on private or disabled cards, before copying eligible actions. Runtime source hints require a public card, available criteria and an available complete action list. This does not change who may claim.
+
+The public tag catalog is read-only. Cosmetic and reward lists expose a dedicated spyglass control for ordinary taps, separate from equipment and claim controls. Preview playback rechecks the active holder, player, slot and current definition; the reward list also rechecks mode before running a queued click. Existing right-click sampling remains available. Holiday summary counts use the set of visible descendant categories over the existing snapshot, without expanding the actual list or changing the Ready filter.
+
 ## First Light 2027
 
 The Holidays companion owns the four real midnight windows. It writes a UUID receipt before projecting the fixed counter into Tags. The receipt is authoritative if Tags is temporarily unavailable or an attendee is offline. Claiming is not attendance. The existing Enthusia tab shows a single permanent goal below the other holiday entries. The existing /rewards path to Holidays > New Year 2027 has two previews and one claim button. The claim uses the existing persisted TAG actions. Neither tag nor either presence message is automatically equipped.

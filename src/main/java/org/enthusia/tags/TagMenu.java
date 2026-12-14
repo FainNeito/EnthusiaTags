@@ -23,7 +23,7 @@ public final class TagMenu {
         37,38,39,40,41,42,43);
     private static final int PAGE_SIZE = CONTENT_SLOTS.size();
     private static final String ALL = "all";
-    private static final String CATALOG = "catalog";
+    static final String CATALOG = "catalog";
     private static final String LEGACY = "legacy";
     private static final String SUPPORTER = "supporter";
     private static final String ADVANCEMENT_EVENT = "advancement_event";
@@ -84,7 +84,7 @@ public final class TagMenu {
         inventory.setItem(4, header(player, data, tags.size(), normalizedFilter, adminPreview));
         populateFilters(player, inventory, normalizedFilter, adminPreview);
         populateTags(player, inventory, holder, data, tags, page, adminPreview);
-        populateFooter(player, inventory, data, tags.size(), page, pageCount);
+        populateFooter(player, inventory, data, tags.size(), page, pageCount, holder.samplesOnly());
         return inventory;
     }
 
@@ -115,7 +115,7 @@ public final class TagMenu {
             int slot = CONTENT_SLOTS.get(i - from);
             boolean sample = tagService.canSample(player, definition);
             if (sample) holder.bindSample(slot, definition);
-            inventory.setItem(slot, tagItem(data, definition, adminPreview, sample));
+            inventory.setItem(slot, tagItem(data, definition, adminPreview, sample, holder.samplesOnly()));
         }
         if (tags.isEmpty()) {
             inventory.setItem(31, plain(Material.PAPER, "&fNo tags in this view",
@@ -124,7 +124,7 @@ public final class TagMenu {
 
     }
 
-    private void populateFooter(Player player, Inventory inventory, PlayerTagData data, int tagCount, int page, int pageCount) {
+    private void populateFooter(Player player, Inventory inventory, PlayerTagData data, int tagCount, int page, int pageCount, boolean samplesOnly) {
         inventory.setItem(45, action(Material.CHEST, "&6Rewards",
             List.of("&7Open your reward browser.", "&eClick to open"), rewardsKey));
         if (page > 0) inventory.setItem(46, action(Material.ARROW, "&fPrevious Page", List.of("&eClick"), prevKey));
@@ -132,7 +132,12 @@ public final class TagMenu {
             List.of("&7Open the cosmetics browser.", "&eClick to open"), cosmeticsKey));
         inventory.setItem(49, plain(Material.PAPER, "&fPage " + (page + 1) + " &8/ &f" + pageCount,
             "&7Showing " + tagCount + (tagCount == 1 ? " tag" : " tags") + "."));
-        inventory.setItem(51, clearItem(player, data));
+        if (samplesOnly) {
+            inventory.setItem(51, plain(Material.SPYGLASS, "&ePreview only", "&7Tap a tag to try it.",
+                "&7Choose All Tags to equip or clear."));
+        } else {
+            inventory.setItem(51, clearItem(player, data));
+        }
         if (page + 1 < pageCount) inventory.setItem(52, action(Material.ARROW, "&fNext Page", List.of("&eClick"), nextKey));
         inventory.setItem(53, action(Material.BARRIER, "&cClose", List.of("&7Close this menu."), closeKey));
     }
@@ -172,13 +177,13 @@ public final class TagMenu {
         return plain(Material.NAME_TAG, preview ? "&eTag Catalog Preview" : "&6Your Tags", lore.toArray(String[]::new));
     }
 
-    private ItemStack tagItem(PlayerTagData data, TagDefinition tag, boolean preview, boolean sample) {
+    private ItemStack tagItem(PlayerTagData data, TagDefinition tag, boolean preview, boolean sample, boolean samplesOnly) {
         boolean owned = data.getOwnedTags().contains(tag.getId().toLowerCase(Locale.ROOT));
         boolean selected = tag.getId().equalsIgnoreCase(data.getSelectedTag());
         List<String> lore = new ArrayList<>(tag.getDescription());
         addTagSources(lore, tag);
-        addTagStatus(lore, selected, owned, preview);
-        if (sample) lore.add("&eRight-click to preview");
+        addTagStatus(lore, selected, owned, preview || samplesOnly);
+        if (sample) lore.add(samplesOnly ? "&eTap to preview" : "&eRight-click to preview");
         ItemStack item = plain(tag.getIcon(), tag.getDisplayName(), lore.toArray(String[]::new));
         ItemMeta meta = item.getItemMeta();
         meta.setEnchantmentGlintOverride(selected);
@@ -230,9 +235,11 @@ public final class TagMenu {
 
     private void putFilter(Inventory inventory, int slot, String id, Material material, String name, String selected) {
         boolean active = id.equals(selected);
-        ItemStack item = action(material, (active ? "&6" : "&f") + strip(name), List.of(
+        var hint = CATALOG.equals(id) ? List.of("&7Tap any visible tag to preview it.", "&7Nothing will be equipped.")
+            : List.of(
             active ? "&6Selected filter" : "&7Show " + filterName(id) + " tags.",
-            active ? "" : "&eClick to filter"), filterKey);
+            active ? "" : "&eClick to filter");
+        ItemStack item = action(material, (active ? "&6" : "&f") + strip(name), hint, filterKey);
         ItemMeta meta = item.getItemMeta();
         meta.setEnchantmentGlintOverride(active);
         meta.getPersistentDataContainer().set(filterKey, PersistentDataType.STRING, id);
@@ -254,8 +261,8 @@ public final class TagMenu {
         Set<String> owned = tagService.getPlayerData(player.getUniqueId()).getOwnedTags();
         return tagService.getRegistry().getAll().stream()
             .filter(tag -> canReveal(player, tag))
-            .filter(tag -> owned.contains(tag.getId().toLowerCase(Locale.ROOT))
-                || ((preview || CATALOG.equals(filter)) && tagService.canSample(player, tag)))
+            .filter(tag -> CATALOG.equals(filter) ? tagService.canSample(player, tag)
+                : owned.contains(tag.getId().toLowerCase(Locale.ROOT)) || (preview && tagService.canSample(player, tag)))
             .filter(tag -> matchesFilter(tag, filter))
             .sorted(Comparator.comparing(TagDefinition::getId, String.CASE_INSENSITIVE_ORDER))
             .toList();

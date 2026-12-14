@@ -3,6 +3,7 @@ package org.enthusia.tags;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.enthusia.tags.rewards.CosmeticMilestoneMigration;
 
 import java.io.File;
 import java.io.IOException;
@@ -110,7 +111,7 @@ public final class ConfigMigrator {
                 changed |= RetiredChickenRewardMigration.migrate(config, report);
             }
             if (existingVersion < 11) {
-                int added = org.enthusia.tags.rewards.CosmeticMilestoneMigration.addMissing(config, defaults);
+                int added = CosmeticMilestoneMigration.addMissing(config, defaults);
                 if (added > 0) {
                     report.added("rewards.yml: added " + added + " cosmetic milestones");
                     changed = true;

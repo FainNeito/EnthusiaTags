@@ -46,9 +46,24 @@ class RewardConfigV5MigrationTest {
 
         ConfigurationSection rewards = existing.getConfigurationSection("rewards");
         assertNotNull(rewards);
-        assertEquals(140, rewards.getKeys(false).size()); // 123 bundled + 1 custom
+        assertEquals(140, rewards.getKeys(false).size()); // 139 bundled + 1 custom
         assertTrue(existing.contains("rewards.first_light_2027"));
         assertTrue(existing.contains("rewards.ultimate_survivor"));
+    }
+
+    @Test
+    void legacyCatchUpCannotShadowOrDuplicateCustomMilestoneGrants() throws Exception {
+        var saved = new YamlConfiguration();
+        saved.set("rewards.COSMETIC_MILESTONE_TOTEM.name", "Custom");
+        saved.set("rewards.ULTIMATE_SURVIVOR.name", "Custom base");
+        saved.set("rewards.old.rewards.perk.type", "COMMAND");
+        saved.set("rewards.old.rewards.perk.id",
+            "lp user %player% permission set enthusia.cosmetics.join_bold true");
+        RewardConfigV5Migration.migrateRewards(saved, bundledRewards(), new ConfigMigrator.MigrationReport());
+        assertFalse(saved.contains("rewards.cosmetic_milestone_totem"));
+        assertFalse(saved.contains("rewards.ultimate_survivor"));
+        assertFalse(saved.contains("rewards.cosmetic_milestone_first_steps.rewards.join_bold"));
+        assertTrue(saved.contains("rewards.cosmetic_milestone_first_steps.rewards.trail_spark.id"));
     }
 
     private YamlConfiguration bundledRewards() throws Exception {

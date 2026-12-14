@@ -119,6 +119,11 @@ class HolidayMenuTest {
             assertEquals(Material.MUSIC_DISC_11,slots.get(20).getType());
             verify(slots.get(20).getItemMeta()).setItemModel(NamespacedKey.fromString("enthusia:silent_snow_disc"));
             assertNull(held[0].action(21));
+            assertEquals(RewardMenuAction.Type.PREVIEW, held[0].action(13).type());
+            held[0].toggleSamples();
+            menu.refresh(player, held[0], true);
+            assertNull(held[0].action(20));
+            assertEquals(Material.MUSIC_DISC_11, slots.get(20).getType());
             verify(service,never()).claimAsync(any(),any());
         }
     }

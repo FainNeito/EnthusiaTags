@@ -1,8 +1,11 @@
 package org.enthusia.tags;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.enthusia.tags.rewards.CosmeticMilestoneMigration;
 
 final class RewardConfigV5Migration {
     private static final List<MoneyMigration> MONEY_MIGRATIONS = List.of(
@@ -126,17 +129,22 @@ final class RewardConfigV5Migration {
         if (bundledRewards == null) {
             return false;
         }
+        var existing = config.getConfigurationSection("rewards");
+        if (existing == null && config.contains("rewards")) return false;
+        var ids = new HashSet<String>();
+        if (existing != null) existing.getKeys(false).forEach(id -> ids.add(id.toLowerCase(Locale.ROOT)));
         boolean changed = false;
         for (String rewardId : bundledRewards.getKeys(false)) {
+            if (CosmeticMilestoneMigration.isMilestone(rewardId) || !ids.add(rewardId.toLowerCase(Locale.ROOT))) continue;
             String path = "rewards." + rewardId;
-            if (config.contains(path)) {
-                continue;
-            }
             config.set(path, defaults.get(path));
             report.added("rewards.yml: added missing bundled reward " + rewardId);
             changed = true;
         }
-        return changed;
+        // A legacy upgrade must not bypass the milestone grant de-duplication pass.
+        int added = CosmeticMilestoneMigration.addMissing(config, defaults);
+        if (added > 0) report.added("rewards.yml: added " + added + " cosmetic milestones");
+        return changed || added > 0;
     }
 
     @SuppressWarnings("PMD.NullAssignment")

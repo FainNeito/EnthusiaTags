@@ -33,6 +33,18 @@ class FirstLightRewardMigrationTest {
         assertFalse(config.contains("rewards.first_light_2027"));
     }
 
+    @Test void legacyAndDatedMigrationTogetherCannotAddAShadowCard() {
+        var defaults = new YamlConfiguration();
+        defaults.set("rewards.first_light_2027.name", "Bundled");
+        var config = new YamlConfiguration();
+        config.set("rewards.FIRST_LIGHT_2027.name", "Custom");
+        var report = new ConfigMigrator.MigrationReport();
+        RewardConfigV5Migration.migrateRewards(config, defaults, report);
+        assertFalse(FirstLightRewardMigration.addIfMissing(config, defaults, report));
+        assertEquals("Custom", config.getString("rewards.FIRST_LIGHT_2027.name"));
+        assertFalse(config.contains("rewards.first_light_2027"));
+    }
+
     @Test void nonSectionRewardsAreNotReplaced() {
         var defaults = new YamlConfiguration();
         defaults.set("rewards.first_light_2027.name", "Bundled");

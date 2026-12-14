@@ -63,6 +63,14 @@ class RewardBrowserInventoryTest {
             var menu = new RewardMenu(service, tags);
             assertSame(inventory, menu.createFocused(player, rewards.get("goal23")));
             var holder = captured[0];
+            assertEquals(RewardMenuAction.Type.PREVIEW, holder.action(13).type());
+            var previewsBefore = holder.visibleRewards();
+            holder.toggleSamples();
+            menu.refresh(player, holder, true);
+            assertNull(holder.action(19));
+            assertEquals(previewsBefore, holder.visibleRewards());
+            holder.toggleSamples();
+            menu.refresh(player, holder, true);
             assertEquals(1, holder.getPage());
             assertEquals("goal23", holder.state().focusedReward());
             assertEquals(List.of("goal21", "goal22", "goal23", "goal24"), holder.visibleRewards());

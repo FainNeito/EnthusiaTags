@@ -111,8 +111,9 @@ public final class TagListener implements Listener {
 
         Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.tags.use") || player.getOpenInventory().getTopInventory()!=top) return;
-            if (sampleClick) {
-                if (sample != null && holder.sampleAt(slot) == sample && sample.getId().equalsIgnoreCase(
+            if (sampleClick || (holder.samplesOnly() && TagMenu.CONTENT_SLOTS.contains(slot))) {
+                if (sample != null && holder.sampleAt(slot) == sample && clicked.equals(top.getItem(slot))
+                        && sample.getId().equalsIgnoreCase(
                         data.get(tagMenu.getTagIdKey(), PersistentDataType.STRING))) {
                     tagService.previewTags(player, java.util.List.of(sample));
                 }
@@ -146,17 +147,20 @@ public final class TagListener implements Listener {
             }
             String filter = data.get(tagMenu.getFilterKey(), PersistentDataType.STRING);
             if (filter != null) {
-                player.openInventory(tagMenu.create(player, filter, 0, holder.isPreview()));
+                var next = tagMenu.create(player, filter, 0, holder.isPreview());
+                if (TagMenu.CATALOG.equals(filter) || holder.samplesOnly()) PrivatePreview.open(player, next);
+                else player.openInventory(next);
                 return;
             }
             if (data.has(tagMenu.getPrevKey(), PersistentDataType.BYTE)) {
-                player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage() - 1, holder.isPreview()));
+                openPage(player, holder, -1);
                 return;
             }
             if (data.has(tagMenu.getNextKey(), PersistentDataType.BYTE)) {
-                player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage() + 1, holder.isPreview()));
+                openPage(player, holder, 1);
                 return;
             }
+            if (holder.samplesOnly()) return;
             if (data.has(tagMenu.getClearKey(), PersistentDataType.BYTE)) {
                 if (holder.isPreview()) {
                     player.sendMessage(message("admin-preview-readonly"));
@@ -178,6 +182,12 @@ public final class TagListener implements Listener {
             player.sendMessage(updated ? message("tag-selected-self") : message("tag-not-owned-self"));
             player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage(), false));
         });
+    }
+
+    private void openPage(Player player, TagMenuHolder holder, int delta) {
+        var next = tagMenu.create(player, holder.getFilter(), holder.getPage() + delta, holder.isPreview());
+        if (holder.samplesOnly()) PrivatePreview.open(player, next);
+        else player.openInventory(next);
     }
 
     @EventHandler public void onInventoryDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
