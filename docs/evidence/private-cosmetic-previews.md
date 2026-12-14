@@ -1,6 +1,6 @@
 # Private cosmetic previews
 
-T-1159, T-1161 · REQ-1159 through REQ-1163 · 14 December 2026
+T-1159, T-1161 · REQ-1159, REQ-1162 through REQ-1165 · 14 December 2026
 
 ## What changed
 
