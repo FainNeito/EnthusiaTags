@@ -195,3 +195,10 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1163: WHEN upgrading the reward catalogue THE SYSTEM SHALL preserve case-insensitive reward IDs and existing grants, and SHALL advertise only public cosmetic unlocks whose full claim configuration is available.
 - REQ-1164: WHEN a player enters a public preview view THE SYSTEM SHALL let ordinary taps sample eligible cards without selecting, clearing, claiming or retrying them and SHALL reject stale callbacks.
 - REQ-1165: WHEN displaying a parent reward summary THE SYSTEM SHALL count each visible reward in its subtree once without changing list filters or claim eligibility.
+
+## First Light 2027
+
+- REQ-2027: WHEN the enabled Holidays provider reports settled attendance for any one 2027 midnight show THE SYSTEM SHALL project one First Light goal in the existing Enthusia tab and make both permanent event tags claimable via /rewards.
+- REQ-2028: WHILE a player lacks settled ownership THE SYSTEM SHALL prevent use of the corresponding optional join and leave cosmetics, including by wildcard permission alone.
+- REQ-2029: WHEN an administrator customizes a New Year reward ID or presence style THE SYSTEM SHALL preserve their entry regardless of ID case, register unaffected styles independently and show only the installed event bonuses.
+- REQ-2030: WHEN a New Year tag has a custom mixed-case key THE SYSTEM SHALL load and edit that same configuration entry while retaining the canonical ID for persisted ownership.

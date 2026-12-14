@@ -308,6 +308,10 @@ public final class CosmeticsMenu {
             lore.add("&7Use the server's normal message/effect.");
         }
 
+        if (FirstLightPresence.matches(cosmetic)) {
+            lore.addAll(FirstLightPresence.source(plugin.getRewardService()));
+            return;
+        }
         String required = cosmeticsService.requiredTitle(cosmetic);
         if (required != null) {
             lore.add("&7Source: &fKOTH - " + required);

@@ -47,7 +47,9 @@ class RewardConfigPolicyTest {
         assertEquals(11, config.getInt("config-version"));
         ConfigurationSection rewards = config.getConfigurationSection("rewards");
         assertNotNull(rewards);
-        assertEquals(138, rewards.getKeys(false).size()); // 122 existing + 16 cosmetic milestones
+        assertEquals(139, rewards.getKeys(false).size()); // 114 existing + 7 voting + NameMC + First Light
+        assertEquals(Set.of("light", "dawn"), config.getConfigurationSection(
+            "rewards.first_light_2027.rewards").getKeys(false));
 
         int moneyActions = 0;
         int maximumActions = 0;

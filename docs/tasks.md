@@ -498,3 +498,25 @@ Evidence: On 86554c2 a differently cased custom reward can collide with a bundle
 - [x] Hide unavailable claim guidance, including a broken companion action.
 - [x] Add a public tap-only route alongside right-click sampling and guard selection, claims and stale clicks.
 - [x] Count visible seasonal descendants without routing parent claims. See the [verification notes](evidence/private-cosmetic-previews.md).
+
+## NY-2027 First Light (REQ-2027, REQ-2028)
+
+Plan: Native reward, one guarded provider signal, two persistent tags, and two independently available optional presence cosmetics.
+Baseline: NativeAdvancementController registered the enthusia projection; existing holiday rows were 37 and 39, with persisted TAG claims in RewardService. New Year did not yet have a reward or cosmetics.
+
+- [x] Project a single First Light goal on the existing tab at (1,41) and let ordinary users claim through the existing Holidays rewards menu. Neither tag nor either style is equipped automatically.
+- [x] Guard the event signal, prevent duplicate claims and preserve opt-in presence lines on reconnect. A regression test caught and confirmed the correction for quit cleanup running before rendering.
+- [x] Local watch: 407 Tags tests and 12 tooling checks passed. Two non-operator protocol accounts on isolated Leaf 26.3-39 tested fixed-time receipts for all four shows, a preview/countdown-only negative control, progression before claim, repeated clicks, rejoin, and the elected join and quit lines. The first receipt, single claim, two tags and selections were confirmed in SQLite.
+- [ ] Before release, verify exact merge parity, the live whitelist and catalog, overhead rendering, RoseChat integration, native clients and the real stage independently. No rollout is implied.
+
+## T-2029 [TDD] Preserve custom First Light entries (REQ-2029)
+
+Evidence: Reward loading normalizes IDs but the dated migration checks one spelling. A missing presence category or a custom ID prevents both messages from loading while the default reward still promises both.
+
+- [x] Checked migration, independent registration and displayed bonuses. Four failing regressions passed after the fix. Clean verification passed 433 Java tests, 12 SPEAR checks, 11 companion checks and the shaded SQLite probe. Claims, ownership checks and animation remain unchanged.
+
+## T-2030 [TDD] New Year tag key compatibility (REQ-2030)
+
+Evidence: The registry normalizes keys but the catalog installer creates a second lowercase YAML entry. A regression with custom Harbor and Beacon titles failed when installation shadowed First Light.
+
+- [x] Verified both title IDs against a mixed-case catalog. The same fixture now retains custom text, loads the two canonical ownership IDs and writes a staff edit to the original YAML key.

@@ -110,7 +110,8 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
                     reward.getId(), fallbackParentId, index + 1, row * 4 + 1);
                 String parent = placement.parentId() == null ? null : key(placement.parentId());
                 nodes.add(new ProjectionService.Node(key(reward.getId()), parent, color(reward.getName()),
-                    description(reward), reward.getIcon(), null, reward.getIconModel(), frame, placement.x(), placement.y()));
+                    description(reward, rewards.displayDescription(reward)), reward.getIcon(), null,
+                    reward.getIconModel(), frame, placement.x(), placement.y()));
                 fallbackParentId = reward.getId();
             }
             row++;
@@ -156,8 +157,12 @@ public final class NativeAdvancementController implements Listener, AutoCloseabl
     }
 
     static List<String> description(RewardDefinition reward) {
+        return description(reward, reward.getDescription());
+    }
+
+    static List<String> description(RewardDefinition reward, List<String> details) {
         List<String> lines = new ArrayList<>();
-        reward.getDescription().forEach(line -> lines.add(color(line)));
+        details.forEach(line -> lines.add(color(line)));
         lines.add("§7Requirements:");
         reward.getCriteria().forEach(criterion -> lines.add("§f" + color(criterion.getLabel()) + ": " + criterion.getAmount()));
         lines.add("§7Rewards:");

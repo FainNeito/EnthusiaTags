@@ -30,6 +30,11 @@ categories:
     icon: SPRUCE_SAPLING
     parent: holidays
     tags: [present_seeker, home_for_the_holidays, peppermint_royalty, advent_keeper, secret_santa]
+  new_year_2027:
+    name: "&6&lNew Year 2027"
+    icon: FIREWORK_STAR
+    parent: holidays
+    tags: [first_light_2027, dawn_2027]
   playtime:
     name: "&bPlaytime"
     icon: "CLOCK"
@@ -1731,6 +1736,30 @@ rewards:
         type: COMMAND
         id: 'give %player% minecraft:music_disc_11[minecraft:item_model="enthusia:silent_snow_disc",minecraft:jukebox_playable="enthusia:silent_snow",minecraft:item_name={"text":"Music Disc"},minecraft:rarity="epic"] 1'
 
+  first_light_2027:
+    name: "&6First Light &f2027"
+    description:
+      - "&7Watch any one New Year 2027 fireworks show"
+      - "&7within 64 blocks of the stage at spawn."
+    icon: FIREWORK_ROCKET
+    category: new_year_2027
+    announce-completion: false
+    criteria:
+      show:
+        type: CUSTOM_COUNTER
+        key: "holidays:first_light_2027"
+        amount: 1
+        label: "Witness a New Year 2027 show"
+    rewards:
+      light:
+        type: TAG
+        id: first_light_2027
+        label: "First Light 2027"
+      dawn:
+        type: TAG
+        id: dawn_2027
+        label: "Dawn of '27"
+
   last_watch_remembered_2026:
     name: "&7Remembered"
     description:
@@ -2059,6 +2088,7 @@ rewards:
       tag:
         type: TAG
         id: vote_1000
+
   cosmetic_milestone_first_steps:
     name: '&6First Footsteps'
     description: ['Walk 1,000 blocks on foot.']

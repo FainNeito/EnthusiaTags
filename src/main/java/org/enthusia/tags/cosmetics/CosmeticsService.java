@@ -23,8 +23,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -94,8 +96,10 @@ public final class CosmeticsService {
         ensureDefaults();
         categories.clear();
         cosmetics.clear();
-        loadConfig();
+        Set<String> configured = loadConfig();
         loadKothCollection();
+        FirstLightPresence.install(cosmetics, categories.keySet(), configured)
+            .forEach(warning -> plugin.getLogger().warning(warning));
         reloadPerformanceConfig();
         startTrailTask();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -156,6 +160,10 @@ public final class CosmeticsService {
         return cosmetics;
     }
 
+    public List<String> firstLightBonuses() {
+        return FirstLightPresence.bonuses(cosmetics);
+    }
+
     void loadKothCollection() {
         if (!(plugin instanceof EnthusiaTagsPlugin tags)) return;
         if (!koth.isEmpty()) {
@@ -184,6 +192,9 @@ public final class CosmeticsService {
 
     boolean canUse(Player player, CosmeticDefinition effect) {
         if (!player.hasPermission(effect.getPermission())) return false;
+        if (FirstLightPresence.matches(effect)) return cosmetics.get(effect.getId()) == effect
+            && plugin instanceof EnthusiaTagsPlugin tags && FirstLightPresence.owns(tags, player.getUniqueId())
+            && tags.getTagService().canShowCosmetic(player);
         KothCollection.Bundle bundle = koth.get(effect.getId());
         if (bundle == null) return true;
         return cosmetics.get(effect.getId()) == effect && plugin instanceof EnthusiaTagsPlugin tags
@@ -224,7 +235,8 @@ public final class CosmeticsService {
     }
 
     public boolean setSelection(Player player, String category, String cosmeticId) {
-        if (cosmeticId != null && koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))) {
+        if (cosmeticId != null && (koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))
+            || FirstLightPresence.matches(cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT))))) {
             CosmeticDefinition effect = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
             if (effect == null || !effect.getCategory().equals(category) || !canUse(player, effect)) return false;
         }
@@ -366,10 +378,10 @@ public final class CosmeticsService {
             return null;
         }
         String message = cosmetic.getMessage();
-        boolean kothPresence = koth.containsKey(cosmetic.getId());
+        boolean seasonalPresence = koth.containsKey(cosmetic.getId()) || FirstLightPresence.matches(cosmetic);
         // RoseChat resolves the subject's prefix and display name in the original viewer context.
-        if (kothPresence && roseChat) return message;
-        return presenceLine(message, player.getName(), kothPresence);
+        if (seasonalPresence && roseChat) return message;
+        return presenceLine(message, player.getName(), seasonalPresence);
     }
 
     private static String presenceLine(String template, String playerName, boolean stripPrefix) {
@@ -583,7 +595,7 @@ public final class CosmeticsService {
         }
     }
 
-    private void loadConfig() {
+    private Set<String> loadConfig() {
         File file = new File(plugin.getDataFolder(), "cosmetics.yml");
         var config = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection categorySection = config.getConfigurationSection("categories");
@@ -598,9 +610,10 @@ public final class CosmeticsService {
 
         ConfigurationSection cosmeticSection = config.getConfigurationSection("cosmetics");
         if (cosmeticSection == null) {
-            return;
+            return Set.of();
         }
-        for (String id : cosmeticSection.getKeys(false)) {
+        Set<String> configured = cosmeticSection.getKeys(false);
+        for (String id : configured) {
             ConfigurationSection entry = cosmeticSection.getConfigurationSection(id);
             if (entry == null) {
                 continue;
@@ -626,6 +639,7 @@ public final class CosmeticsService {
                 normalizedId, name, category, type, icon == null ? Material.PAPER : icon, particle, item, sound,
                 message, permission, count, spread, speed, radius));
         }
+        return configured;
     }
 
     private CosmeticType parseCosmeticType(String value, String path) {

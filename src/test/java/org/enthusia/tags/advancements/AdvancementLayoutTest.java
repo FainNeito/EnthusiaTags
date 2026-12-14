@@ -25,6 +25,21 @@ class AdvancementLayoutTest {
         assertTrue(christmas.y() > halloween.y());
     }
 
+    @Test void firstLightIsOneStandaloneCardUnderTheOtherHolidays() throws Exception {
+        var placement = AdvancementLayout.placement("first_light_2027", null, 99, 99);
+        assertEquals(1, placement.x());
+        assertEquals(41, placement.y());
+        assertNull(placement.parentId());
+        var section = BundledRewardFixture.rewards().getConfigurationSection("first_light_2027");
+        assertNotNull(section);
+        assertEquals("holidays:first_light_2027", section.getString("criteria.show.key"));
+        assertEquals(1, section.getInt("criteria.show.amount"));
+        assertEquals(2, section.getConfigurationSection("rewards").getKeys(false).size());
+        assertEquals("first_light_2027", section.getString("rewards.light.id"));
+        assertEquals("dawn_2027", section.getString("rewards.dawn.id"));
+        assertFalse(section.getBoolean("announce-completion", true));
+    }
+
     @Test void everyBundledRewardHasAnIntentionalPlacement() throws Exception {
         var rewards = BundledRewardFixture.rewards();
         for (String id : rewards.getKeys(false)) {
