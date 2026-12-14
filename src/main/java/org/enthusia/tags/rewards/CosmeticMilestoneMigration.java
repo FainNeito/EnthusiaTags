@@ -1,6 +1,7 @@
 package org.enthusia.tags.rewards;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -22,7 +23,9 @@ public final class CosmeticMilestoneMigration {
         }
 
         Set<String> assigned = new HashSet<>();
+        Set<String> existingIds = new HashSet<>();
         for (String id : existing.getKeys(false)) {
+            existingIds.add(id.toLowerCase(Locale.ROOT));
             var actions = existing.getConfigurationSection(id + ".rewards");
             if (actions != null) {
                 for (String key : actions.getKeys(false)) {
@@ -34,7 +37,7 @@ public final class CosmeticMilestoneMigration {
 
         int added = 0;
         for (String id : bundled.getKeys(false)) {
-            if (!id.startsWith(PREFIX) || existing.contains(id)) continue;
+            if (!id.startsWith(PREFIX) || existingIds.contains(id.toLowerCase(Locale.ROOT))) continue;
             var template = bundled.getConfigurationSection(id);
             if (template == null || !CATEGORY.equals(template.getString("category"))) continue;
             var actions = template.getConfigurationSection("rewards");

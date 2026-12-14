@@ -30,6 +30,14 @@ public final class PrivatePreview {
     }
 
     public void play(JavaPlugin plugin, Player viewer, int frames, IntPredicate sample) {
+        play(plugin, viewer, Math.clamp(frames, 1, 30), 2L, sample);
+    }
+
+    public void playPerTick(JavaPlugin plugin, Player viewer, int frames, IntPredicate sample) {
+        play(plugin, viewer, Math.clamp(frames, 1, 120), 1L, sample);
+    }
+
+    private void play(JavaPlugin plugin, Player viewer, int frames, long period, IntPredicate sample) {
         UUID id = viewer.getUniqueId();
         stop(id);
         var world = viewer.getWorld();
@@ -40,12 +48,12 @@ public final class PrivatePreview {
                 try {
                     keep = plugin.isEnabled() && viewer.isOnline() && viewer.getWorld() == world
                         && plugin.getServer().getPlayer(id) == viewer
-                        && sample.test(frame) && ++frame < Math.clamp(frames, 1, 30);
+                        && sample.test(frame) && ++frame < frames;
                 } finally {
                     if (!keep) stop(id);
                 }
             }
-        }, 1L, 2L));
+        }, 1L, period));
     }
 
     public void stop(UUID viewer) {

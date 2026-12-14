@@ -294,6 +294,12 @@ public final class CosmeticsMenu {
             lore.add("&7Use the server's normal message/effect.");
         }
 
+        if (FirstLightPresence.matches(cosmetic)) {
+            lore.add("&7Source: &fFirst Light 2027");
+            lore.add("&7Watch any New Year show near the stage.");
+            lore.add("&7Claim: &f/rewards &7> Holidays > New Year 2027");
+            return;
+        }
         String required = cosmeticsService.requiredTitle(cosmetic);
         if (required != null) {
             lore.add("&7Source: &fKOTH - " + required);
@@ -310,7 +316,7 @@ public final class CosmeticsMenu {
             lore.add("cosmetic_milestones".equals(card.getCategory())
                 ? "&7Claim: &f/rewards > Cosmetic Milestones" : "&7Claim in &f/rewards");
         }
-        if ("ny2027_daybreak".equals(cosmetic.getId()) || "ny2027_afterglow".equals(cosmetic.getId())) {
+        if (FirstLightPresence.matches(cosmetic)) {
             lore.add("&7Source: &fFirst Light 2027");
             lore.add("&7Attend a scheduled New Year fireworks show.");
             lore.add("&7Claim: &f/rewards > Holidays > New Year 2027");

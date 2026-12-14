@@ -1199,7 +1199,23 @@ public final class RewardService {
         return placeholderApiHook.apply(player, placeholder);
     }
 
+    /** Main-thread projection of a committed, unique Holidays receipt. No payout or direct grants. */
+    public boolean acceptFirstLight2027(org.bukkit.plugin.Plugin source, UUID playerId) {
+        if (!isAvailable() || !plugin.getServer().isPrimaryThread()
+            || !FirstLight2027.owner(source, plugin.getServer().getPluginManager())
+            || !rewards.containsKey(FirstLight2027.ID)) return false;
+        RewardPlayerState state = getLoadedState(playerId);
+        if (state == null || !state.isLoaded()) return false;
+        if (state.getCounter(FirstLight2027.COUNTER) < 1) {
+            state.raiseCounter(FirstLight2027.COUNTER, 1L);
+            invalidateProgress(playerId);
+            queueUnlockCheck(playerId);
+        }
+        return true;
+    }
+
     public long incrementCounter(UUID playerId, String key, long delta) {
+        if (FirstLight2027.COUNTER.equalsIgnoreCase(key)) return getCounter(playerId, FirstLight2027.COUNTER);
         if (!isAvailable()) return 0L;
         RewardPlayerState state = getLoadedState(playerId);
         if (state == null || !state.isLoaded()) {
@@ -1231,6 +1247,7 @@ public final class RewardService {
     }
 
     public void setCounter(UUID playerId, String key, long value) {
+        if (FirstLight2027.COUNTER.equalsIgnoreCase(key)) return;
         if (!isAvailable()) return;
         RewardPlayerState state = getLoadedState(playerId);
         if (state == null || !state.isLoaded()) {
@@ -2969,6 +2986,10 @@ public final class RewardService {
             Material icon = parseMaterial(section.getString(id + ".icon", "NAME_TAG"), "rewards." + id + ".icon", true);
             List<RewardCriterion> criteria = loadCriteria(section.getConfigurationSection(id + ".criteria"));
             List<RewardAction> actions = loadActions(section.getConfigurationSection(id + ".rewards"), id);
+            if (FirstLight2027.ID.equalsIgnoreCase(id) && !FirstLight2027.valid(criteria, actions)) {
+                plugin.getLogger().warning("First Light 2027 reward configuration is invalid; keeping it unavailable");
+                continue;
+            }
             if ("last_watch_remembered_2026".equalsIgnoreCase(id) && !validRememberedReward(criteria, actions)) {
                 plugin.getLogger().warning("Last Watch reward configuration is invalid; keeping it unavailable");
                 continue;

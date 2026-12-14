@@ -6,6 +6,11 @@ koth-collection:
   # Use matched Java pack fonts only after validating all three resources on clients.
   pack-fonts: false
 
+# First Light / Dawn use the optional Java face only if the matching pack is loaded.
+# False restores the original two gradient titles. No entitlements are affected.
+new-year-2027:
+  pack-fonts: true
+
 # Display-only native advancement pilot. Claims still use /rewards.
 advancements:
   enabled: true
@@ -34,6 +39,7 @@ advancements:
   diary-icon-item-model: nexo:diary_book
   # Optional per-existing-reward frame overrides: TASK, GOAL or CHALLENGE.
   frames:
+    first_light_2027: GOAL
     # Guild prestige tiers (REQ-1153).
     prestige_1: TASK
     prestige_2: TASK

@@ -7,11 +7,16 @@ import java.util.Map;
 
 /**
  * Seasonal event and staff-recognition tags granted with {@code tag give <player> <id>} (REQ-910).
- * Ids are year-agnostic so next year's events reuse them. Missing values are installed
+ * Repeatable event ids are year-agnostic; commemorative editions are explicitly dated. Missing values are installed
  * without overwriting administrator edits, like {@link FrontierPortableTagCatalog}.
  */
 final class HolidayTagCatalog {
     private static final List<HolidayTag> DEFINITIONS = List.of(
+        // Unlike repeatable holiday hunts, these two looks commemorate one specific turn of the year.
+        tag("first_light_2027", "<bold><gradient:#EA504D:#FFCF59:#FFF2D7>First Light</gradient></bold> <#FFE7A5>2027", "FIREWORK_ROCKET",
+            "&7Attend any New Year 2027 show near the stage. Claim in /rewards."),
+        tag("dawn_2027", "<gradient:#FFF1DF:#FFC45D:#EF6752>Dawn of '27</gradient>", "SUNFLOWER",
+            "&7Attend any New Year 2027 show near the stage. Claim in /rewards."),
         tag("pumpkin_patcher", "\uA0A1<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>\uA0A1", "NAME_TAG",
             "&7Staff recognition for placing all 31 pumpkins around spawn"),
         tag("pumpkin_hunter", "<bold><gradient:#ff7b00:#ffb347>Pumpkin Hunter</gradient></bold>", "PUMPKIN",

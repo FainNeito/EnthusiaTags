@@ -218,7 +218,7 @@ public final class TagService implements TagVisibilityService {
         plugin.getConfig().set("tags." + key + ".tag-text", canonicalText);
         plugin.saveConfig();
         registerTag(new TagDefinition(key, existing.getDisplayName(), canonicalText,
-            existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward(), existing.animation()));
+            existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward(), NewYearLettering.afterEdit(existing)));
         return true;
     }
 
@@ -345,11 +345,17 @@ public final class TagService implements TagVisibilityService {
         PrivatePreview.close(viewer);
         viewer.sendActionBar(sampleFrame(viewer, choices, 0L));
         if (choices.stream().noneMatch(tag -> tag.animation() != null)) return;
-        samples.play(plugin, viewer, 24, frame -> {
+        int smoothFrames = choices.stream().map(TagDefinition::animation)
+            .filter(java.util.Objects::nonNull)
+            .mapToInt(animation -> animation.frames().size()).max().orElse(0);
+        long step = smoothFrames == 0 ? 100L : EquippedTagAnimation.NEW_YEAR_FRAME_MILLIS;
+        java.util.function.IntPredicate advance = frame -> {
             if (!choices.stream().allMatch(tag -> canSample(viewer, tag))) return false;
-            viewer.sendActionBar(sampleFrame(viewer, choices, (frame + 1) * 100L));
+            viewer.sendActionBar(sampleFrame(viewer, choices, (frame + 1) * step));
             return true;
-        });
+        };
+        if (smoothFrames == 0) samples.play(plugin, viewer, 24, advance);
+        else samples.playPerTick(plugin, viewer, smoothFrames, advance);
     }
 
     private net.kyori.adventure.text.Component sampleFrame(Player viewer, List<TagDefinition> choices, long elapsed) {
@@ -584,9 +590,11 @@ public final class TagService implements TagVisibilityService {
             String iconName = section.getString(id + ".icon", "NAME_TAG");
             Material icon = Material.matchMaterial(iconName);
             List<String> description = section.getStringList(id + ".description");
-            registerTag(new TagDefinition(id, displayName, tagText,
+            TagDefinition definition = new TagDefinition(id, displayName, tagText,
                 icon == null ? Material.NAME_TAG : icon, description, privateRewardReference(section, id),
-                EquippedTagAnimation.from(section.getString(id + ".animation-text"))));
+                EquippedTagAnimation.from(section.getString(id + ".animation-text")));
+            registerTag(NewYearLettering.present(definition, !section.contains(id + ".animation-text")
+                && plugin.getConfig().getBoolean("new-year-2027.pack-fonts", true)));
         }
     }
 

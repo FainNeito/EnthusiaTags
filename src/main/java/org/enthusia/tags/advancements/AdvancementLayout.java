@@ -156,6 +156,7 @@ final class AdvancementLayout {
         root(map, "watcher_melody", 1, 37);
         put(map, "last_watch_remembered_2026", "watcher_melody", 2, 37);
         root(map, "silent_snow_disc", 1, 39);
+        root(map, "first_light_2027", 1, 41);
 
         // Cosmetic milestones: dedicated right-hand column in the existing Enthusia tab.
         root(map, "cosmetic_milestone_first_steps", 16, 1);

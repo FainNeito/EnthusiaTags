@@ -67,6 +67,7 @@ public final class ConfigMigrator {
             changed |= copyMissing(defaults, config, "", resourceName, report);
             if (REWARDS_RESOURCE.equals(resourceName)) {
                 changed |= RememberedRewardMigration.addIfMissing(config, defaults, report);
+                changed |= FirstLightRewardMigration.addIfMissing(config, defaults, report);
             }
             if (REWARDS_RESOURCE.equals(resourceName)
                 && ActivePlaytimeRewardMigration.needsUpdate(config, defaults)) {

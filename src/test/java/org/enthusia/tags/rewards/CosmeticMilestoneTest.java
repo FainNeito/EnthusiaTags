@@ -92,12 +92,12 @@ class CosmeticMilestoneTest {
                   grant:
                     type: COMMAND
                     id: "lp user %player% permission set enthusia.cosmetics.join_bold true"
-              cosmetic_milestone_totem:
+              COSMETIC_MILESTONE_TOTEM:
                 name: Install-specific collision
             """);
         var bundled = resource("rewards.yml");
         assertEquals(15, CosmeticMilestoneMigration.addMissing(target, bundled));
-        assertEquals("Install-specific collision", target.getString("rewards.cosmetic_milestone_totem.name"));
+        assertEquals("Install-specific collision", target.getString("rewards.COSMETIC_MILESTONE_TOTEM.name"));
         assertEquals("Custom", target.getString("rewards.server_custom.name"));
         String saved = target.saveToString();
         target.loadFromString(saved);

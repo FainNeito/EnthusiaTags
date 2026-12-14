@@ -27,7 +27,7 @@ class HolidayTagCatalogTest {
         }
         // Event reward ids plus the staff-awarded seasonal builder recognition.
         assertEquals(Set.of("pumpkin_hunter", "no_pumpkin_left_behind", "present_seeker",
-            "home_for_the_holidays", "advent_keeper", "secret_santa", "seen_the_watcher", "pumpkin_king", "peppermint_royalty", "pumpkin_patcher", "remembered"), ids);
+            "home_for_the_holidays", "advent_keeper", "secret_santa", "seen_the_watcher", "pumpkin_king", "peppermint_royalty", "pumpkin_patcher", "remembered", "first_light_2027", "dawn_2027"), ids);
     }
 
     @Test

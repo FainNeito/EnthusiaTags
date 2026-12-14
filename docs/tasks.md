@@ -484,8 +484,11 @@ uses the loaded catalogue and no longer places either card.
 
 - [x] Restore inherited KOTH shadows and append the lethal item to cosmetic messages. See [test evidence and remaining client checks](evidence/koth-title-shadows-and-kill-items.md).
 
-## T-1159 [TDD] Private samples for public cosmetic and tag entries (REQ-1159, REQ-1160)
+## NY-2027 First Light (REQ-2027, REQ-2028)
+Plan: Native reward, one guarded provider signal, two persistent tags, and a matched pair of optional presence cosmetics.
+Baseline: NativeAdvancementController registered the enthusia projection; existing holiday rows were 37 and 39, with persisted TAG claims in RewardService. New Year did not yet have a reward or cosmetics.
 
-Evidence: On a78d5932 CosmeticsService.canPreview accepts KOTH and nonempty kill lines only. Ordinary join, quit, particle, trail, rain and TNT entries cannot play. The 98 bundled entries include three Original delegations. TagListener rejects right-click, TagMenu hides every locked tag except in the staff view, and RewardListener deliberately blocks right-click claims. A preview must never route through a claim or live event.
-
-- [x] Route ordinary private samples through slot-bound current definitions, preserve equip and claim paths, and check the bundled catalog plus opt-in and archived styles. See [private preview evidence](evidence/private-cosmetic-previews.md).
+- [x] Project a single First Light goal on the existing tab at (1,41) and let ordinary users claim through the existing Holidays rewards menu. Neither tag nor either style is equipped automatically.
+- [x] Guard the event signal, prevent duplicate claims and preserve opt-in presence lines on reconnect. A regression test caught and confirmed the correction for quit cleanup running before rendering.
+- [x] Local watch: 407 Tags tests and 12 tooling checks passed. Two non-operator protocol accounts on isolated Leaf 26.3-39 tested fixed-time receipts for all four shows, a preview/countdown-only negative control, progression before claim, repeated clicks, rejoin, and the elected join and quit lines. The first receipt, single claim, two tags and selections were confirmed in SQLite.
+- [ ] Before release, verify exact merge parity, the live whitelist and catalog, overhead rendering, RoseChat integration, native clients and the real stage independently. No rollout is implied.

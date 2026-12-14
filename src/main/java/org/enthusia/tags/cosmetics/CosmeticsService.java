@@ -96,6 +96,7 @@ public final class CosmeticsService {
         cosmetics.clear();
         loadConfig();
         loadKothCollection();
+        FirstLightPresence.install(cosmetics, categories.keySet());
         reloadPerformanceConfig();
         startTrailTask();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -184,6 +185,9 @@ public final class CosmeticsService {
 
     boolean canUse(Player player, CosmeticDefinition effect) {
         if (!player.hasPermission(effect.getPermission())) return false;
+        if (FirstLightPresence.matches(effect)) return cosmetics.get(effect.getId()) == effect
+            && plugin instanceof EnthusiaTagsPlugin tags && FirstLightPresence.owns(tags, player.getUniqueId())
+            && tags.getTagService().canShowCosmetic(player);
         KothCollection.Bundle bundle = koth.get(effect.getId());
         if (bundle == null) return true;
         return cosmetics.get(effect.getId()) == effect && plugin instanceof EnthusiaTagsPlugin tags
@@ -224,7 +228,8 @@ public final class CosmeticsService {
     }
 
     public boolean setSelection(Player player, String category, String cosmeticId) {
-        if (cosmeticId != null && koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))) {
+        if (cosmeticId != null && (koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))
+            || FirstLightPresence.matches(cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT))))) {
             CosmeticDefinition effect = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
             if (effect == null || !effect.getCategory().equals(category) || !canUse(player, effect)) return false;
         }
@@ -366,10 +371,10 @@ public final class CosmeticsService {
             return null;
         }
         String message = cosmetic.getMessage();
-        boolean kothPresence = koth.containsKey(cosmetic.getId());
+        boolean seasonalPresence = koth.containsKey(cosmetic.getId()) || FirstLightPresence.matches(cosmetic);
         // RoseChat resolves the subject's prefix and display name in the original viewer context.
-        if (kothPresence && roseChat) return message;
-        return presenceLine(message, player.getName(), kothPresence);
+        if (seasonalPresence && roseChat) return message;
+        return presenceLine(message, player.getName(), seasonalPresence);
     }
 
     private static String presenceLine(String template, String playerName, boolean stripPrefix) {
