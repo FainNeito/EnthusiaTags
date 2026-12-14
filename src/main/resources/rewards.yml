@@ -1,4 +1,4 @@
-config-version: 10
+config-version: 11
 
 placeholders:
   # Placeholder fallback values. These are only used if
@@ -69,6 +69,9 @@ categories:
   voting:
     name: '&6Voting'
     icon: GOLD_INGOT
+  cosmetic_milestones:
+    name: '&6Cosmetic Milestones'
+    icon: FIREWORK_STAR
 underground-max-y: 56
 rewards:
   first_hour:
@@ -2056,3 +2059,443 @@ rewards:
       tag:
         type: TAG
         id: vote_1000
+  cosmetic_milestone_first_steps:
+    name: '&6First Footsteps'
+    description: ['Walk 1,000 blocks on foot.']
+    icon: LEATHER_BOOTS
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: STEPS_WALKED
+        amount: 1000
+    rewards:
+      join_bold:
+        type: COMMAND
+        label: 'Arrival'
+        id: "lp user %player% permission set enthusia.cosmetics.join_bold true"
+      trail_spark:
+        type: COMMAND
+        label: 'Spark Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_spark true"
+      trail_heart:
+        type: COMMAND
+        label: 'Heart Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_heart true"
+  cosmetic_milestone_wandering:
+    name: '&6Wandering Roads'
+    description: ['Walk 10,000 blocks on foot.']
+    icon: COMPASS
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: STEPS_WALKED
+        amount: 10000
+    rewards:
+      trail_ember:
+        type: COMMAND
+        label: 'Ember Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_ember true"
+      trail_smoke:
+        type: COMMAND
+        label: 'Smoke Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_smoke true"
+      quit_peace:
+        type: COMMAND
+        label: 'Peace Out'
+        id: "lp user %player% permission set enthusia.cosmetics.quit_peace true"
+  cosmetic_milestone_long_road:
+    name: '&6The Long Road'
+    description: ['Walk 50,000 blocks on foot.']
+    icon: RECOVERY_COMPASS
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: STEPS_WALKED
+        amount: 50000
+    rewards:
+      trail_note:
+        type: COMMAND
+        label: 'Note Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_note true"
+      trail_snow:
+        type: COMMAND
+        label: 'Snow Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_snow true"
+      trail_endrod:
+        type: COMMAND
+        label: 'End Rod Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_endrod true"
+      heartbeat:
+        type: COMMAND
+        label: 'Heartbeat'
+        id: "lp user %player% permission set enthusia.cosmetics.heartbeat true"
+  cosmetic_milestone_stone_and_ash:
+    name: '&6Stone and Ash'
+    description: ['Mine 512 stone blocks.']
+    icon: STONE_PICKAXE
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: BLOCK_MINED
+        amount: 512
+        material: STONE
+    rewards:
+      death_ash:
+        type: COMMAND
+        label: 'Ash Rise'
+        id: "lp user %player% permission set enthusia.cosmetics.death_ash true"
+      trail_ash:
+        type: COMMAND
+        label: 'Ash Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_ash true"
+      death_glow:
+        type: COMMAND
+        label: 'Glow Pop'
+        id: "lp user %player% permission set enthusia.cosmetics.death_glow true"
+  cosmetic_milestone_deep_dark:
+    name: '&6Below the Surface'
+    description: ['Mine 1,024 deepslate blocks.']
+    icon: DEEPSLATE
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: BLOCK_MINED
+        amount: 1024
+        material: DEEPSLATE
+    rewards:
+      death_soul:
+        type: COMMAND
+        label: 'Soul Drift'
+        id: "lp user %player% permission set enthusia.cosmetics.death_soul true"
+      death_witch:
+        type: COMMAND
+        label: 'Hex Fade'
+        id: "lp user %player% permission set enthusia.cosmetics.death_witch true"
+      trail_soul:
+        type: COMMAND
+        label: 'Soul Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_soul true"
+  cosmetic_milestone_hot_foot:
+    name: '&6Forged in Heat'
+    description: ['Mine 512 netherrack blocks.']
+    icon: NETHERRACK
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: BLOCK_MINED
+        amount: 512
+        material: NETHERRACK
+    rewards:
+      death_flame:
+        type: COMMAND
+        label: 'Flame Up'
+        id: "lp user %player% permission set enthusia.cosmetics.death_flame true"
+      death_lava:
+        type: COMMAND
+        label: 'Lava Burst'
+        id: "lp user %player% permission set enthusia.cosmetics.death_lava true"
+      trail_soulfire:
+        type: COMMAND
+        label: 'Soulfire Trail'
+        id: "lp user %player% permission set enthusia.cosmetics.trail_soulfire true"
+  cosmetic_milestone_far_end:
+    name: '&6Beyond the Void'
+    description: ['Mine 256 end stone blocks.']
+    icon: END_STONE
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: BLOCK_MINED
+        amount: 256
+        material: END_STONE
+    rewards:
+      death_dragon:
+        type: COMMAND
+        label: 'Dragon Breath'
+        id: "lp user %player% permission set enthusia.cosmetics.death_dragon true"
+      death_endrod:
+        type: COMMAND
+        label: 'End Rod'
+        id: "lp user %player% permission set enthusia.cosmetics.death_endrod true"
+      death_portal:
+        type: COMMAND
+        label: 'Portal Snap'
+        id: "lp user %player% permission set enthusia.cosmetics.death_portal true"
+  cosmetic_milestone_totem:
+    name: '&6Second Chance'
+    description: ['Survive a lethal hit with a Totem of Undying.']
+    icon: TOTEM_OF_UNDYING
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: CUSTOM_COUNTER
+        amount: 1
+        source: BUKKIT_STAT_MATERIAL
+        statistic: USE_ITEM
+        material: TOTEM_OF_UNDYING
+        label: Totems used
+    rewards:
+      death_totem:
+        type: COMMAND
+        label: 'Totem Fade'
+        id: "lp user %player% permission set enthusia.cosmetics.death_totem true"
+  cosmetic_milestone_archery_starter:
+    name: '&6First Volley'
+    description: ['Land 25 projectile hits on entities.']
+    icon: ARROW
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: PROJECTILE_HITS
+        amount: 25
+    rewards:
+      proj_impact:
+        type: COMMAND
+        label: 'Impact Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_impact true"
+      proj_smoke:
+        type: COMMAND
+        label: 'Smoke Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_smoke true"
+      proj_ash:
+        type: COMMAND
+        label: 'Ash Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_ash true"
+      proj_cloud:
+        type: COMMAND
+        label: 'Cloud Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_cloud true"
+  cosmetic_milestone_archery_regular:
+    name: '&6Steady Aim'
+    description: ['Land 100 projectile hits on entities.']
+    icon: BOW
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: PROJECTILE_HITS
+        amount: 100
+    rewards:
+      proj_soul:
+        type: COMMAND
+        label: 'Soul Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_soul true"
+      proj_soulfire:
+        type: COMMAND
+        label: 'Soulfire Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_soulfire true"
+      proj_glow:
+        type: COMMAND
+        label: 'Glow Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_glow true"
+      proj_snow:
+        type: COMMAND
+        label: 'Snow Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_snow true"
+  cosmetic_milestone_archery_vet:
+    name: '&6Master Fletcher'
+    description: ['Land 500 projectile hits on entities.']
+    icon: CROSSBOW
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: PROJECTILE_HITS
+        amount: 500
+    rewards:
+      proj_endrod:
+        type: COMMAND
+        label: 'End Rod Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_endrod true"
+      proj_note:
+        type: COMMAND
+        label: 'Note Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_note true"
+      proj_happy:
+        type: COMMAND
+        label: 'Vibe Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_happy true"
+      proj_totem:
+        type: COMMAND
+        label: 'Totem Shot'
+        id: "lp user %player% permission set enthusia.cosmetics.proj_totem true"
+  cosmetic_milestone_combat_first:
+    name: '&6Opening Bout'
+    description: ['Defeat 5 players in PvP.']
+    icon: WOODEN_SWORD
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: KILLS_TOTAL
+        amount: 5
+    rewards:
+      kill_smoke:
+        type: COMMAND
+        label: 'Smoke Puff'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_smoke true"
+      kill_happy:
+        type: COMMAND
+        label: 'Good Vibes'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_happy true"
+      km_ko:
+        type: COMMAND
+        label: 'KO'
+        id: "lp user %player% permission set enthusia.cosmetics.km_ko true"
+      km_boink:
+        type: COMMAND
+        label: 'Boink'
+        id: "lp user %player% permission set enthusia.cosmetics.km_boink true"
+      km_nope:
+        type: COMMAND
+        label: 'Nope'
+        id: "lp user %player% permission set enthusia.cosmetics.km_nope true"
+  cosmetic_milestone_combat_rank:
+    name: '&6Battle Rhythm'
+    description: ['Defeat 15 players in PvP.']
+    icon: IRON_SWORD
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: KILLS_TOTAL
+        amount: 15
+    rewards:
+      kill_ash:
+        type: COMMAND
+        label: 'Ash Drift'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_ash true"
+      kill_note:
+        type: COMMAND
+        label: 'Jam'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_note true"
+      kill_leaf_rain:
+        type: COMMAND
+        label: 'Leaf Rain'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_leaf_rain true"
+      km_crushed:
+        type: COMMAND
+        label: 'Crushed'
+        id: "lp user %player% permission set enthusia.cosmetics.km_crushed true"
+      km_took_l:
+        type: COMMAND
+        label: 'Took the L'
+        id: "lp user %player% permission set enthusia.cosmetics.km_took_l true"
+      km_toast:
+        type: COMMAND
+        label: 'Toast'
+        id: "lp user %player% permission set enthusia.cosmetics.km_toast true"
+  cosmetic_milestone_combat_vet:
+    name: '&6Warzone Regular'
+    description: ['Defeat 35 players in PvP.']
+    icon: GOLDEN_SWORD
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: KILLS_TOTAL
+        amount: 35
+    rewards:
+      kill_witch:
+        type: COMMAND
+        label: 'Hex'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_witch true"
+      kill_glow:
+        type: COMMAND
+        label: 'Glow Burst'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_glow true"
+      kill_ember_rain:
+        type: COMMAND
+        label: 'Ember Rain'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_ember_rain true"
+      km_outplayed:
+        type: COMMAND
+        label: 'Outplayed'
+        id: "lp user %player% permission set enthusia.cosmetics.km_outplayed true"
+      km_sent:
+        type: COMMAND
+        label: 'Sent'
+        id: "lp user %player% permission set enthusia.cosmetics.km_sent true"
+      km_folded:
+        type: COMMAND
+        label: 'Folded'
+        id: "lp user %player% permission set enthusia.cosmetics.km_folded true"
+  cosmetic_milestone_combat_elite:
+    name: '&6Field Commander'
+    description: ['Defeat 75 players in PvP.']
+    icon: DIAMOND_SWORD
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: KILLS_TOTAL
+        amount: 75
+    rewards:
+      kill_soulfire:
+        type: COMMAND
+        label: 'Soulfire'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_soulfire true"
+      kill_lava:
+        type: COMMAND
+        label: 'Lava Snap'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_lava true"
+      kill_endrod:
+        type: COMMAND
+        label: 'End Rod'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_endrod true"
+      km_shadowed:
+        type: COMMAND
+        label: 'Shadowed'
+        id: "lp user %player% permission set enthusia.cosmetics.km_shadowed true"
+      km_1tapped:
+        type: COMMAND
+        label: '1-Tapped'
+        id: "lp user %player% permission set enthusia.cosmetics.km_1tapped true"
+      km_delete:
+        type: COMMAND
+        label: 'Delete Key'
+        id: "lp user %player% permission set enthusia.cosmetics.km_delete true"
+  cosmetic_milestone_combat_master:
+    name: '&6The Final Word'
+    description: ['Defeat 150 players in PvP.']
+    icon: NETHERITE_SWORD
+    category: cosmetic_milestones
+    announce-completion: false
+    criteria:
+      milestone:
+        type: KILLS_TOTAL
+        amount: 150
+    rewards:
+      kill_coin_rain:
+        type: COMMAND
+        label: 'Coin Rain'
+        id: "lp user %player% permission set enthusia.cosmetics.kill_coin_rain true"
+      km_skill_issue:
+        type: COMMAND
+        label: 'Skill Issue'
+        id: "lp user %player% permission set enthusia.cosmetics.km_skill_issue true"
+      km_ratio:
+        type: COMMAND
+        label: 'Ratio'
+        id: "lp user %player% permission set enthusia.cosmetics.km_ratio true"
+      km_batteries:
+        type: COMMAND
+        label: 'Low Battery'
+        id: "lp user %player% permission set enthusia.cosmetics.km_batteries true"
+      km_budget:
+        type: COMMAND
+        label: 'Budget Cut'
+        id: "lp user %player% permission set enthusia.cosmetics.km_budget true"
+      km_invoice:
+        type: COMMAND
+        label: 'Invoice'
+        id: "lp user %player% permission set enthusia.cosmetics.km_invoice true"

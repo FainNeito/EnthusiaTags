@@ -102,6 +102,62 @@ class RewardMenuInteractionTest {
         f.listener.onInventoryClose(close);
         verify(f.service).retryQueuedItems(f.player);
     }
+    @Test void rightClickIsAnIndependentPreviewNeverAClaimEvenWhenClaimable() {
+        Fixture f = new Fixture();
+        var tag = new org.enthusia.tags.TagDefinition("a", "A", "&6A", org.bukkit.Material.NAME_TAG, List.of());
+        var sample = new RewardMenuHolder.Sample(f.service.getRewards().get("goal"), List.of(tag));
+        when(f.event.getClick()).thenReturn(ClickType.RIGHT);
+        f.holder.bindSample(19, sample);
+        f.listener.onInventoryClick(f.event);
+        f.callbacks.removeFirst().run();
+        verify(f.menu).sample(f.player, sample);
+        f.listener.onInventoryClick(f.event);
+        f.holder.clearActions();
+        f.callbacks.removeFirst().run();
+        verify(f.menu, times(1)).sample(any(), any());
+        verify(f.service, never()).claimAsync(any(Player.class),any(RewardDefinition.class));
+        verify(f.menu, never()).beginClaim(any(),any());
+    }
+
+    @Test void previewCloseSkipsRetryButTheNextRegularCloseStillRetries() {
+        Fixture f = new Fixture();
+        var event = mock(org.bukkit.event.inventory.InventoryCloseEvent.class);
+        when(event.getPlayer()).thenReturn(f.player);
+        doAnswer(c -> { f.listener.onInventoryClose(event); return null; }).when(f.player).closeInventory();
+        org.enthusia.tags.PrivatePreview.close(f.player);
+        verify(f.service, never()).retryQueuedItems(any());
+        f.listener.onInventoryClose(event);
+        verify(f.service).retryQueuedItems(f.player);
+    }
+
+    @Test void hiddenRewardsRestrictTheirTagEvenWithoutAnExplicitTagGate() {
+        var grant = new RewardAction(RewardActionType.TAG, "First_Crowned", 1, "First");
+        var reward = new RewardDefinition("prestige_first_6", "First", List.of(), null, List.of(), List.of(grant), "prestige");
+        var privateSource = reward.withHiddenUntilEarned(true);
+        var indexed = RewardService.previewGates(List.of(reward, privateSource));
+        org.junit.jupiter.api.Assertions.assertEquals(Map.of("first_crowned", List.of(privateSource)), indexed);
+    }
+
+    @Test void literalPermissionSamplesCannotRunACommandOrInferUnrelatedDefinitions() {
+        var catalog = mock(org.enthusia.tags.cosmetics.CosmeticsService.class);
+        var effect = mock(org.enthusia.tags.cosmetics.CosmeticDefinition.class);
+        when(catalog.getCosmetics()).thenReturn(Map.of("kill_sparks", effect));
+        when(catalog.canPreview(effect)).thenReturn(true);
+        when(effect.getPermission()).thenReturn("enthusia.cosmetics.kill_sparks");
+        String template = "lp user %player% permission set enthusia.cosmetics.kill_sparks true";
+        java.util.function.Function<String,RewardDefinition> row = command -> new RewardDefinition("a", "A", List.of(),
+            null, List.of(), List.of(new RewardAction(RewardActionType.COMMAND, command, 1, "A")), "misc");
+        org.junit.jupiter.api.Assertions.assertSame(effect, RewardMenu.cosmeticFor(row.apply(template), catalog));
+        for (String invalid : List.of(template + " extra", template.replace("true", "false"),
+            template.replace("kill_sparks","unknown"), template.replace("%player%", "other"), "give %player% stone")) {
+            org.junit.jupiter.api.Assertions.assertNull(RewardMenu.cosmeticFor(row.apply(invalid), catalog));
+        }
+        when(effect.getPermission()).thenReturn("different.permission");
+        org.junit.jupiter.api.Assertions.assertNull(RewardMenu.cosmeticFor(row.apply(template), catalog));
+        verify(catalog, never()).preview(any(),any());
+        verify(catalog, never()).toggleCosmetic(any(),any());
+    }
+
     private static class Fixture {
         final RewardService service = mock(RewardService.class);
         final RewardMenu menu = mock(RewardMenu.class);

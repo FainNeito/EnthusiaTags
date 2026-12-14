@@ -30,6 +30,13 @@ class CollectionInventoryTest {
    assertEquals(Material.BLACK_STAINED_GLASS_PANE,slots.get(0).getType());assertEquals(Material.ORANGE_STAINED_GLASS_PANE,slots.get(3).getType());
    assertNotNull(slots.get(10),"production All Tags filter");assertEquals(Material.NAME_TAG,slots.get(10).getType());
    assertEquals(Material.CHEST,slots.get(45).getType());assertEquals(Material.BARRIER,slots.get(51).getType());assertEquals(Material.ARROW,slots.get(52).getType());
+   assertEquals(Material.SPYGLASS, slots.get(13).getType());
+   when(tags.canSample(eq(player),any())).thenReturn(true);
+   var locked = new TagDefinition("aaa_public", "Public", "Public", Material.GOLD_BLOCK, List.of());
+   registry.register(locked);
+   var catalog = (TagMenuHolder) menu.create(player, "catalog", 0, false).getHolder();
+   assertSame(locked, catalog.sampleAt(19));
+   assertFalse(catalog.isPreview());
    menu.create(player,1);assertEquals(4,CollectionMenuLayout.SLOTS.stream().filter(i->slots.get(i)!=null).count());assertEquals(Material.ARROW,slots.get(46).getType());
    when(player.hasPermission("enthusia.tags.admin")).thenReturn(true);
    var preview=menu.create(player,true);assertTrue(((TagMenuHolder)preview.getHolder()).isPreview());assertEquals(Material.SPYGLASS,slots.get(17).getType());

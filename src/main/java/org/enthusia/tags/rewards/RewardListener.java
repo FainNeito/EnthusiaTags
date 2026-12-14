@@ -22,7 +22,9 @@ public final class RewardListener implements Listener {
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
         // Retain the established retry mechanism for already-claimed queued items.
-        if(event.getPlayer() instanceof Player player) service.retryQueuedItems(player);
+        if (event.getPlayer() instanceof Player player && !org.enthusia.tags.PrivatePreview.isClosing(player)) {
+            service.retryQueuedItems(player);
+        }
     }
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
@@ -38,16 +40,22 @@ public final class RewardListener implements Listener {
         // Never interpret a player's own item, a shift-transfer, an offhand swap or a double-click as a GUI button.
         if(event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
         if(event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) return;
-        RewardMenuAction action = holder.action(event.getRawSlot());
-        if(action == null || (action.type() == RewardMenuAction.Type.CLAIM && event.getClick() != ClickType.LEFT)) return;
-        if(!holder.schedule()) return;
+        int slot = event.getRawSlot();
+        RewardMenuAction action = holder.action(slot);
         boolean reverse = event.getClick() == ClickType.RIGHT;
+        var sample = reverse ? holder.sampleAt(slot) : null;
+        if (sample == null && (action == null || (action.type() == RewardMenuAction.Type.CLAIM && reverse))) return;
+        if (!holder.schedule()) return;
         try {
             menu.nextTick(() -> {
                 holder.unschedule();
-                if(!allowed(player) || player.getServer().getPlayer(player.getUniqueId()) != player
-                    || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(event.getRawSlot()), action)) return;
-                handle(player,holder,action,reverse);
+                if (!allowed(player) || player.getServer().getPlayer(player.getUniqueId()) != player
+                    || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(slot), action)) return;
+                if (sample != null) {
+                    if (sample.equals(holder.sampleAt(slot))) menu.sample(player, sample);
+                    return;
+                }
+                handle(player, holder, action, reverse);
             });
         } catch(RuntimeException error) { holder.unschedule(); throw error; }
     }

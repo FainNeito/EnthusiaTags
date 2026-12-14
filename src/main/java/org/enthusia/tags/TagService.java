@@ -23,6 +23,7 @@ public final class TagService implements TagVisibilityService {
     private final Messages messages;
     private final PerformanceMonitor performanceMonitor;
     private final TagRegistry registry = new TagRegistry();
+    private final PrivatePreview samples = new PrivatePreview();
     private final PlaceholderRegistry placeholderRegistry = new PlaceholderRegistry();
     private final PlaceholderApiHook placeholderApiHook = new PlaceholderApiHook();
     private final VanishHook vanishHook = new VanishHook();
@@ -63,6 +64,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void disable() {
+        samples.stopAll();
         stopVanishWatcher();
         closePlaceholderExpansion();
         if (refreshCoordinator != null) {
@@ -104,6 +106,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void unloadPlayer(Player player) {
+        samples.stop(player.getUniqueId());
         CompletableFuture<PlayerTagData> pending;
         synchronized (loadLock) {
             cache.remove(player.getUniqueId());
@@ -113,6 +116,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void reloadAll() {
+        samples.stopAll();
         ensureConfigDefaults();
         reloadConfigValues();
         registry.clear();
@@ -315,6 +319,49 @@ public final class TagService implements TagVisibilityService {
             revokeTag(player.getUniqueId(), lowered);
             return TagAdminResult.SUCCESS;
         });
+    }
+
+    /** Resolves only current public styles, independently of the equipped tag and provider output. */
+    public boolean canSample(Player viewer, TagDefinition tag) {
+        if (tag == null || registry.get(tag.getId()) != tag || !viewer.hasPermission("enthusia.tags.use")) return false;
+        try {
+            var rewards = plugin.getRewardService();
+            if (rewards == null || !rewards.isAvailable() || rewards.blocksSample(viewer, tag)) return false;
+            if ("first_crowned".equalsIgnoreCase(tag.getId())) {
+                // The early catalog shipped this title without linking its private reward.
+                var source = rewards.getRewards().get("prestige_first_6");
+                if (source == null || !source.isHiddenUntilEarned() || !rewards.canReveal(viewer, source)) return false;
+            }
+            return tag.getHiddenUntilReward() == null || rewards.canRevealTag(viewer, tag);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    public void previewTags(Player viewer, List<TagDefinition> definitions) {
+        var choices = List.copyOf(definitions);
+        if (!viewer.isOnline() || choices.isEmpty() || !choices.stream().allMatch(tag -> canSample(viewer, tag))) return;
+        samples.stop(viewer.getUniqueId());
+        PrivatePreview.close(viewer);
+        viewer.sendActionBar(sampleFrame(viewer, choices, 0L));
+        if (choices.stream().noneMatch(tag -> tag.animation() != null)) return;
+        samples.play(plugin, viewer, 24, frame -> {
+            if (!choices.stream().allMatch(tag -> canSample(viewer, tag))) return false;
+            viewer.sendActionBar(sampleFrame(viewer, choices, (frame + 1) * 100L));
+            return true;
+        });
+    }
+
+    private net.kyori.adventure.text.Component sampleFrame(Player viewer, List<TagDefinition> choices, long elapsed) {
+        String template = lineFormat == null ? "<gray>[{tag}<gray>]" : lineFormat;
+        var result = net.kyori.adventure.text.Component.text();
+        for (TagDefinition tag : choices) {
+            var rendered = TagPlaceholderRenderer.render(template, tag, viewer.getName(),
+                java.util.function.UnaryOperator.identity(), elapsed);
+            result.append(TagTextFormat.deserializeCompat(rendered.miniMessage())).appendSpace();
+        }
+        if (!template.contains("{player}")) result.append(net.kyori.adventure.text.Component.text(viewer.getName()));
+        return result.build();
     }
 
     public boolean setSelectedTag(Player player, String tagId) {

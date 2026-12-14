@@ -17,6 +17,7 @@ final class RewardMenuItems {
         java.util.Map.entry("legacy", "Historical rewards permanently tied to your account."),
         java.util.Map.entry("events", "Champion and special event rewards."),
         java.util.Map.entry("mining", "Gather resources and reach mining milestones."),
+        java.util.Map.entry("cosmetic_milestones", "Earn cosmetics by exploring, mining and fighting."),
         java.util.Map.entry("combat", "Complete combat challenges."),
         java.util.Map.entry("deaths", "Milestones from your less fortunate moments."),
         java.util.Map.entry("economy", "Build your wealth and economic progress."),

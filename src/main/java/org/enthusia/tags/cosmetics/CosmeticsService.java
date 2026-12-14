@@ -16,6 +16,7 @@ import org.enthusia.tags.EnthusiaTagsPlugin;
 import org.enthusia.tags.KothCollection;
 import org.enthusia.tags.Messages;
 import org.enthusia.tags.PerformanceMonitor;
+import org.enthusia.tags.PrivatePreview;
 
 import java.io.File;
 import java.io.InputStreamReader;
@@ -46,6 +47,7 @@ public final class CosmeticsService {
     private CosmeticsStorage storage;
     private BukkitTask trailTask;
     private final KothKillAnimations finishers;
+    private final PrivatePreview samples = new PrivatePreview();
     private int maxTrackedProjectiles = 300;
     private int maxProjectileParticlesPerTick = 600;
     private long projectileTrailMaxAgeTicks = 200L;
@@ -71,6 +73,7 @@ public final class CosmeticsService {
     }
 
     public void disable() {
+        samples.stopAll();
         finishers.stop();
         stopTrailTask();
         pendingLoads.clear();
@@ -86,6 +89,7 @@ public final class CosmeticsService {
     }
 
     public void reload() {
+        samples.stopAll();
         finishers.stop();
         ensureDefaults();
         categories.clear();
@@ -135,6 +139,7 @@ public final class CosmeticsService {
     }
 
     public void unloadPlayer(Player player) {
+        samples.stop(player.getUniqueId());
         finishers.forget(player.getUniqueId());
         selections.remove(player.getUniqueId());
         pendingLoads.remove(player.getUniqueId());
@@ -322,13 +327,13 @@ public final class CosmeticsService {
         };
     }
 
-    boolean canPreview(CosmeticDefinition cosmetic) {
-        return requiredTitle(cosmetic) != null || cosmetic.getType() == CosmeticType.KILL_MESSAGE
-            && cosmetic.getMessage() != null && !cosmetic.getMessage().isBlank();
+    public boolean canPreview(CosmeticDefinition cosmetic) {
+        return CosmeticSample.supported(cosmetic);
     }
 
-    void preview(Player player, CosmeticDefinition cosmetic) {
-        if (!canPreview(cosmetic)) return;
+    public void preview(Player player, CosmeticDefinition cosmetic) {
+        if (!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use")
+            || !canPreview(cosmetic) || cosmetics.get(cosmetic.getId()) != cosmetic) return;
         playPreview(player, cosmetic);
     }
 
@@ -336,29 +341,11 @@ public final class CosmeticsService {
         if (!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use")) return false;
         var cosmetic = KothCollection.previewEffect(tagId, index);
         if (cosmetic == null) return false;
-        playPreview(player, cosmetic);
-        return true;
+        return playPreview(player, cosmetic);
     }
 
-    private void playPreview(Player player, CosmeticDefinition cosmetic) {
-        String message = messageExample(cosmetic, player.getName());
-        if (message != null) {
-            player.closeInventory();
-            player.sendMessage(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacyAmpersand()
-                .deserialize(message));
-            return;
-        }
-        if (cosmetic.getParticle() == null) return;
-        var eye = player.getEyeLocation();
-        var site = eye.clone().add(eye.getDirection().multiply(3)).subtract(0, 0.8, 0);
-        player.closeInventory();
-        if (KothKillAnimations.supports(cosmetic)) {
-            finishers.preview(player, site, cosmetic);
-        } else {
-            double spread = cosmetic.getSpread();
-            player.spawnParticle(cosmetic.getParticle(), site.add(0, 1, 0), Math.max(1, cosmetic.getCount()),
-                spread, spread, spread, cosmetic.getSpeed());
-        }
+    private boolean playPreview(Player player, CosmeticDefinition cosmetic) {
+        return CosmeticSample.play(plugin, samples, finishers, player, cosmetic);
     }
 
     public String getJoinMessage(Player player) {
@@ -490,11 +477,7 @@ public final class CosmeticsService {
                         break;
                     }
                     emitted += count;
-                    projectile.getWorld().spawnParticle(cosmetic.getParticle(),
-                        projectile.getLocation(),
-                        count,
-                        cosmetic.getSpread(), cosmetic.getSpread(), cosmetic.getSpread(),
-                        cosmetic.getSpeed());
+                    emitWorldParticle(projectile.getWorld(), projectile.getLocation(), cosmetic, count, cosmetic.getSpread(), cosmetic.getSpeed());
                 }
             }
         }, interval, interval);
@@ -511,11 +494,18 @@ public final class CosmeticsService {
         if (cosmetic.getParticle() == null) {
             return;
         }
-        player.getWorld().spawnParticle(cosmetic.getParticle(),
-            player.getLocation().add(0, 1.0, 0),
-            Math.max(1, count),
-            cosmetic.getSpread(), cosmetic.getSpread(), cosmetic.getSpread(),
-            cosmetic.getSpeed());
+        emitWorldParticle(player.getWorld(), player.getLocation().add(0, 1.0, 0), cosmetic,
+            Math.max(1, count), cosmetic.getSpread(), cosmetic.getSpeed());
+    }
+
+    // Paper's dragon particle requires a Float payload in both the real and private renderers.
+    private static void emitWorldParticle(org.bukkit.World world, org.bukkit.Location site,
+                                          CosmeticDefinition cosmetic, int count, double spread, double speed) {
+        if (cosmetic.getParticle() == Particle.DRAGON_BREATH) {
+            world.spawnParticle(Particle.DRAGON_BREATH, site, count, spread, spread, spread, speed, 1.0f);
+        } else {
+            world.spawnParticle(cosmetic.getParticle(), site, count, spread, spread, spread, speed);
+        }
     }
 
     private void spawnItemRain(Player victim, CosmeticDefinition cosmetic) {
@@ -542,9 +532,7 @@ public final class CosmeticsService {
         for (int i = 0; i < 2; i++) {
             double x = Math.cos(angle + (i * Math.PI)) * radius;
             double z = Math.sin(angle + (i * Math.PI)) * radius;
-            player.getWorld().spawnParticle(cosmetic.getParticle(),
-                player.getLocation().add(x, 1.0, z),
-                1, 0.0, 0.0, 0.0, 0.0);
+            emitWorldParticle(player.getWorld(), player.getLocation().add(x, 1.0, z), cosmetic, 1, 0, 0);
         }
         spiralAngles.put(player.getUniqueId(), angle + 0.4D);
     }
@@ -660,12 +648,13 @@ public final class CosmeticsService {
         return material;
     }
 
-    private Particle parseParticle(String value, String path) {
+    Particle parseParticle(String value, String path) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
-            return Particle.valueOf(value.toUpperCase(Locale.ROOT));
+            // Older built-in and installed catalogs used the pre-1.20.5 key.
+            return "TOTEM".equalsIgnoreCase(value) ? Particle.TOTEM_OF_UNDYING : Particle.valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
             plugin.getLogger().warning("Invalid particle at " + path + ": " + value);
             performanceMonitor.increment("config.validation.bad-particle");

@@ -98,16 +98,26 @@ public final class TagListener implements Listener {
         if (!(rawHolder instanceof TagMenuHolder holder) || holder.getTagService() != tagService) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || !player.hasPermission("enthusia.tags.use")) return;
-        if (event.getClick()!=org.bukkit.event.inventory.ClickType.LEFT) return;
+        boolean sampleClick = event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT;
+        if (event.getClick() != org.bukkit.event.inventory.ClickType.LEFT && !sampleClick) return;
         if (event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
 
-        ItemStack clicked = top.getItem(event.getRawSlot());
+        int slot = event.getRawSlot();
+        TagDefinition sample = holder.sampleAt(slot);
+        ItemStack clicked = top.getItem(slot);
         if (clicked == null || !clicked.hasItemMeta()) return;
         ItemMeta meta = clicked.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
 
         Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.tags.use") || player.getOpenInventory().getTopInventory()!=top) return;
+            if (sampleClick) {
+                if (sample != null && holder.sampleAt(slot) == sample && sample.getId().equalsIgnoreCase(
+                        data.get(tagMenu.getTagIdKey(), PersistentDataType.STRING))) {
+                    tagService.previewTags(player, java.util.List.of(sample));
+                }
+                return;
+            }
             if (data.has(tagMenu.getRewardsKey(), PersistentDataType.BYTE)) {
                 if (!rewardService.isAvailable()) {
                     player.sendMessage(message("rewards-service-unavailable"));

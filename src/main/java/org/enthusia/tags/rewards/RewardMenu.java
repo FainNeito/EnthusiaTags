@@ -18,6 +18,8 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.enthusia.tags.TagService;
+import org.enthusia.tags.cosmetics.CosmeticDefinition;
+import org.enthusia.tags.cosmetics.CosmeticsService;
 import static org.enthusia.tags.rewards.RewardMenuAction.Type.*;
 
 public final class RewardMenu implements AutoCloseable {
@@ -217,17 +219,23 @@ public final class RewardMenu implements AutoCloseable {
     }
     /** Seasonal entries use the production browser frame and its existing item grid. */
     private void holidayCatalog(Player player, RewardMenuHolder holder, Snapshot snapshot, RewardCategory current) {
-        var entries = new ArrayList<java.util.function.Supplier<ItemStack>>();
+        var entries = new ArrayList<java.util.function.IntFunction<ItemStack>>();
         var actions = new ArrayList<RewardMenuAction>();
         for (RewardCategory child : snapshot.categories()) {
             if (!current.id().equals(child.parent())) continue;
-            entries.add(() -> items.category(child, summaryFor(snapshot, child.id()), false));
+            entries.add(slot -> items.category(child, summaryFor(snapshot, child.id()), false));
             actions.add(new RewardMenuAction(CATEGORY, child.id()));
         }
         for (String id : current.tags()) {
             var tag = tags.getRegistry().get(id);
-            if (tag == null || (tag.getHiddenUntilReward() != null && !service.canRevealTag(player, tag))) continue;
-            entries.add(() -> holidayTag(player, tag));
+            if (tag == null || service.blocksSample(player, tag)
+                || (tag.getHiddenUntilReward() != null && !service.canRevealTag(player, tag))) continue;
+            entries.add(slot -> {
+                ItemStack item = holidayTag(player, tag);
+                if (tags.canSample(player, tag)) addSample(holder, slot, item,
+                    new RewardMenuHolder.Sample(null, List.of(tag)));
+                return item;
+            });
             actions.add(null);
         }
         // Rewards filed under this holiday (such as a music disc) are listed after its tags,
@@ -236,7 +244,7 @@ public final class RewardMenu implements AutoCloseable {
         for (RewardMenuModel.Entry row : current.tags().isEmpty() ? List.<RewardMenuModel.Entry>of() : snapshot.entries()) {
             if (!row.reward().getCategory().equalsIgnoreCase(current.id())) continue;
             String id = row.id();
-            entries.add(() -> rewardItem(player, holder, row, id));
+            entries.add(slot -> rewardItem(player, holder, row, id, slot));
             actions.add(new RewardMenuAction(CLAIM, id));
         }
         var page = RewardMenuModel.page(entries, holder.getPage(), RewardMenuModel.REWARD_SLOTS.size());
@@ -246,7 +254,7 @@ public final class RewardMenu implements AutoCloseable {
         int start = page.index() * RewardMenuModel.REWARD_SLOTS.size();
         for (int i = 0; i < page.entries().size(); i++) {
             int slot = RewardMenuModel.REWARD_SLOTS.get(i);
-            holder.getInventory().setItem(slot, page.entries().get(i).get());
+            holder.getInventory().setItem(slot, page.entries().get(i).apply(slot));
             RewardMenuAction action = actions.get(start + i);
             if (action != null) holder.action(slot, action);
         }
@@ -300,13 +308,70 @@ public final class RewardMenu implements AutoCloseable {
         }
     }
     private void renderReward(Player player, RewardMenuHolder holder, RewardMenuModel.Entry row, String id, int slot) {
-        put(holder,slot,rewardItem(player,holder,row,id),new RewardMenuAction(CLAIM,id));
+        put(holder,slot,rewardItem(player,holder,row,id,slot),new RewardMenuAction(CLAIM,id));
     }
-    private ItemStack rewardItem(Player player, RewardMenuHolder holder, RewardMenuModel.Entry row, String id) {
+    private ItemStack rewardItem(Player player, RewardMenuHolder holder, RewardMenuModel.Entry row, String id, int slot) {
         ItemStack item=items.reward(row,claiming(player.getUniqueId(),id),id.equalsIgnoreCase(holder.state().focusedReward()),holder.notice(id));
         var meta=item.getItemMeta(); meta.getPersistentDataContainer().set(rewardKey,PersistentDataType.STRING,id); item.setItemMeta(meta);
+        if (player.hasPermission("enthusia.tags.use")) {
+            var styles = row.reward().getActions().stream()
+                .filter(a -> a.isValid() && a.getType() == RewardActionType.TAG && a.getValue() != null)
+                .map(a -> tags.getRegistry().get(a.getValue())).filter(t -> tags.canSample(player, t))
+                .distinct().toList();
+            if (!styles.isEmpty()) addSample(holder, slot, item, new RewardMenuHolder.Sample(row.reward(), styles));
+        }
+        if (holder.sampleAt(slot) == null && player.hasPermission("enthusia.cosmetics.use")) {
+            var effect = cosmeticFor(row.reward(), tags.getPlugin().getCosmeticsService());
+            if (effect != null) addSample(holder, slot, item, new RewardMenuHolder.Sample(row.reward(), List.of(), effect));
+        }
         return item;
     }
+
+    /** Match an exact literal node to its registered definition. Never dispatch a command or grant a permission. */
+    static CosmeticDefinition cosmeticFor(RewardDefinition reward, CosmeticsService catalog) {
+        if (catalog == null) return null;
+        String prefix = "enthusia.cosmetics.";
+        for (var action : reward.getActions()) {
+            if (!action.isValid() || action.getType() != RewardActionType.COMMAND || action.getValue() == null) continue;
+            String node = RewardCommandDelivery.findLiteralGrant(action.getValue());
+            if (node == null || !node.startsWith(prefix)) continue;
+            var entry = catalog.getCosmetics().get(node.substring(prefix.length()));
+            if (entry != null && node.equalsIgnoreCase(entry.getPermission()) && catalog.canPreview(entry)) return entry;
+        }
+        return null;
+    }
+
+    private void addSample(RewardMenuHolder holder, int slot, ItemStack item, RewardMenuHolder.Sample sample) {
+        var meta = item.getItemMeta();
+        var existing = meta.lore();
+        var lore = new ArrayList<net.kyori.adventure.text.Component>();
+        if (existing != null) lore.addAll(existing);
+        String label = sample.cosmetic() != null ? "&eRight-click to preview a cosmetic"
+            : sample.tags().size() == 1 ? "&eRight-click to preview tag" : "&eRight-click to preview tags";
+        lore.add(org.enthusia.tags.TagTextFormat.deserializeCompat(label));
+        if (sample.cosmetic() != null && "cosmetic_milestones".equals(sample.reward().getCategory())
+            && sample.reward().getActions().size() > 1) {
+            lore.add(org.enthusia.tags.TagTextFormat.deserializeCompat("&7Preview the full set in &f/cosmetics"));
+        }
+        meta.lore(lore);
+        item.setItemMeta(meta);
+        holder.bindSample(slot, sample);
+    }
+
+    void sample(Player viewer, RewardMenuHolder.Sample sample) {
+        var reward = sample.reward();
+        if (closed || !service.isAvailable() || !viewer.hasPermission("enthusia.tags.rewards")) return;
+        if (reward != null && (service.getRewards().get(reward.getId().toLowerCase(Locale.ROOT)) != reward
+            || !service.canReveal(viewer, reward))) return;
+        if (sample.cosmetic() != null) {
+            var catalog = tags.getPlugin().getCosmeticsService();
+            if (reward != null && viewer.hasPermission("enthusia.cosmetics.use")
+                && cosmeticFor(reward, catalog) == sample.cosmetic()) catalog.preview(viewer, sample.cosmetic());
+        } else if (viewer.hasPermission("enthusia.tags.use")) {
+            tags.previewTags(viewer, sample.tags());
+        }
+    }
+
     private void browserFooter(RewardMenuHolder holder) {
         RewardMenuState state = holder.state();
         if(holder.visibleRewards().isEmpty()) holder.getInventory().setItem(31,RewardMenuItems.item(Material.PAPER,

@@ -25,7 +25,7 @@ class RetiredChickenRewardMigrationTest {
 
     @Test void freshCatalogueOmitsTheImpossibleCardsButKeepsTheOldTagDefinition() throws Exception {
         var rewards = bundled(REWARDS);
-        assertEquals(10, rewards.getInt("config-version"));
+        assertEquals(11, rewards.getInt("config-version"));
         for (String id : RETIRED) assertFalse(rewards.contains("rewards." + id));
         assertTrue(bundled("config.yml").isConfigurationSection("tags.died_to_chicken"));
     }
@@ -58,7 +58,7 @@ class RetiredChickenRewardMigrationTest {
         }
 
         var upgraded = YamlConfiguration.loadConfiguration(file.toFile());
-        assertEquals(10, upgraded.getInt("config-version"));
+        assertEquals(11, upgraded.getInt("config-version"));
         var expected = new java.util.HashSet<>(originalIds);
         expected.removeAll(RETIRED);
         assertEquals(expected, upgraded.getConfigurationSection("rewards").getKeys(false));

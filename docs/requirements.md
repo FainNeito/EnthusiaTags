@@ -184,3 +184,7 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1156: WHEN a player previews a KOTH cosmetic THE SYSTEM SHALL play or display the sample privately without requiring ownership or changing the equipped choice.
 - REQ-1157: WHEN a named KOTH title is displayed THE SYSTEM SHALL inherit the normal shadow in static and animated text.
 - REQ-1158: WHEN a cosmetic kill message has an identifiable lethal item THE SYSTEM SHALL append its bracketed name before terminal punctuation and use [Sword] in previews.
+
+## Private cosmetic catalog
+- REQ-1159: WHEN a player with normal menu access right-clicks an available or locked cosmetic THE SYSTEM SHALL show a private bounded effect or message sample, label the server-managed Original options honestly and keep public effects, equipment, permissions, ownership and rewards unchanged.
+- REQ-1160: WHEN a player browses public tag previews or a tag reward THE SYSTEM SHALL display only revealable registered styles, use their actual text and animation, retain the owned collection, reject stale or hidden choices and keep preview separate from claims.

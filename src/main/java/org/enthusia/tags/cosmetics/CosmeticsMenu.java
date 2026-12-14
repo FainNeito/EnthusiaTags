@@ -18,6 +18,7 @@ import org.enthusia.tags.TagService;
 import org.enthusia.tags.TagTextFormat;
 import org.enthusia.tags.CollectionSources.Source;
 import org.enthusia.tags.CollectionSources;
+import org.enthusia.tags.rewards.RewardDefinition;
 
 public final class CosmeticsMenu {
     public static final List<Integer> CONTENT_SLOTS = List.of(
@@ -167,7 +168,7 @@ public final class CosmeticsMenu {
 
         populateCategoryHeader(player, inventory, categoryId, category, choices, adminPreview);
         populateCategoryNavigation(player, inventory, adminPreview);
-        populateChoices(player, inventory, choices, page, adminPreview);
+        populateChoices(player, inventory, holder, choices, page, adminPreview);
         populateCategoryFooter(inventory, choices.size(), page, pageCount);
         return inventory;
     }
@@ -181,7 +182,7 @@ public final class CosmeticsMenu {
             category == null ? "&fCosmetics" : category.name(),
             "&7Unlocked: &f" + unlocked + COUNT_SEPARATOR + choices.size(),
             "&7Selected: " + (selected == null ? "&fNone" : selected.getName()),
-            adminPreview ? "&eADMIN PREVIEW &7- read-only" : "&7Click an available cosmetic to equip it."));
+            adminPreview ? "&eADMIN PREVIEW &7- read-only" : "&7Left-click to equip. Right-click to preview."));
 
     }
 
@@ -202,11 +203,13 @@ public final class CosmeticsMenu {
 
     }
 
-    private void populateChoices(Player player, Inventory inventory, List<CosmeticDefinition> choices, int page, boolean adminPreview) {
+    private void populateChoices(Player player, Inventory inventory, CosmeticsMenuHolder holder, List<CosmeticDefinition> choices, int page, boolean adminPreview) {
         int from = page * PAGE_SIZE;
         int to = Math.min(choices.size(), from + PAGE_SIZE);
         for (int i = from; i < to; i++) {
-            inventory.setItem(CONTENT_SLOTS.get(i - from), createCosmeticItem(player, choices.get(i), adminPreview));
+            int slot = CONTENT_SLOTS.get(i - from);
+            holder.bindSample(slot, choices.get(i));
+            inventory.setItem(slot, createCosmeticItem(player, choices.get(i), adminPreview));
         }
         if (choices.isEmpty()) {
             inventory.setItem(31, plain(Material.PAPER, "&fNo cosmetics configured",
@@ -272,7 +275,10 @@ public final class CosmeticsMenu {
         if (example != null) lore.add("&7Example: &r" + example);
         addCosmeticStatus(lore, active, has, preview);
         if (cosmeticsService.canPreview(cosmetic)) {
-            lore.add("&eRight-click to preview");
+            lore.add(cosmetic.getType() == CosmeticType.ORIGINAL
+                ? "&eRight-click for vanilla example" : "&eRight-click to preview");
+        } else {
+            lore.add("&7Preview unavailable for this configuration.");
         }
 
         ItemStack stack = plain(cosmetic.getIcon(), cosmetic.getName(), lore.toArray(String[]::new));
@@ -296,12 +302,25 @@ public final class CosmeticsMenu {
             return;
         }
         List<Source> sources = entitlements.definitionsForCosmetic(cosmetic.getId());
+        var rewards = plugin.getRewardService();
+        List<RewardDefinition> cards = rewards == null ? List.of() : rewards.publicCosmeticSources(cosmetic.getPermission());
+        for (RewardDefinition card : cards) {
+            lore.add("&7Earn: &f" + card.getName());
+            card.getDescription().stream().findFirst().ifPresent(line -> lore.add("&7" + line));
+            lore.add("cosmetic_milestones".equals(card.getCategory())
+                ? "&7Claim: &f/rewards > Cosmetic Milestones" : "&7Claim in &f/rewards");
+        }
+        if ("ny2027_daybreak".equals(cosmetic.getId()) || "ny2027_afterglow".equals(cosmetic.getId())) {
+            lore.add("&7Source: &fFirst Light 2027");
+            lore.add("&7Attend a scheduled New Year fireworks show.");
+            lore.add("&7Claim: &f/rewards > Holidays > New Year 2027");
+        }
         if (!sources.isEmpty()) {
             lore.add("");
             lore.add("&7Source:");
             for (Source source : sources) lore.add("&8• &f" + source.source());
             if (entitlements.isActiveOnlyCosmetic(cosmetic.getId())) {
-                lore.add("&6Active-rank-only cosmetic");
+                lore.add(cards.isEmpty() ? "&6Active-rank-only cosmetic" : "&6Supporter access lasts while the rank is active.");
             } else {
                 lore.add("&aPermanent unlock once earned");
             }

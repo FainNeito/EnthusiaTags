@@ -483,3 +483,9 @@ uses the loaded catalogue and no longer places either card.
   Evidence: `KothCosmeticServiceTest.previewUsesTheRuntimeKillTemplate` failed before the renderer existed. The full package build then passed 393 tests, including private playback of all nine cosmetics, with no change to selections. Review found no preview calls to the ownership store or world-wide particle broadcaster. Minecraft client and production checks remain pending.
 
 - [x] Restore inherited KOTH shadows and append the lethal item to cosmetic messages. See [test evidence and remaining client checks](evidence/koth-title-shadows-and-kill-items.md).
+
+## T-1159 [TDD] Private samples for public cosmetic and tag entries (REQ-1159, REQ-1160)
+
+Evidence: On a78d5932 CosmeticsService.canPreview accepts KOTH and nonempty kill lines only. Ordinary join, quit, particle, trail, rain and TNT entries cannot play. The 98 bundled entries include three Original delegations. TagListener rejects right-click, TagMenu hides every locked tag except in the staff view, and RewardListener deliberately blocks right-click claims. A preview must never route through a claim or live event.
+
+- [x] Route ordinary private samples through slot-bound current definitions, preserve equip and claim paths, and check the bundled catalog plus opt-in and archived styles. See [private preview evidence](evidence/private-cosmetic-previews.md).

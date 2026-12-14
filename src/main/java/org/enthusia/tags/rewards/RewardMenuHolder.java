@@ -32,7 +32,18 @@ public final class RewardMenuHolder implements InventoryHolder {
     public void page(List<String> ids, int pages, int selectedPage) {
         visibleIds = List.copyOf(ids); totalPages = Math.max(1, pages); browserState = browserState.withPage(selectedPage);
     }
-    public void clearActions() { actions.clear(); }
+    record Sample(RewardDefinition reward, List<org.enthusia.tags.TagDefinition> tags,
+                  org.enthusia.tags.cosmetics.CosmeticDefinition cosmetic) {
+        Sample(RewardDefinition reward, List<org.enthusia.tags.TagDefinition> tags) {
+            this(reward, tags, null);
+        }
+        Sample { tags = List.copyOf(tags); }
+    }
+
+    private final Map<Integer, Sample> samples = new LinkedHashMap<>();
+    void bindSample(int slot, Sample sample) { samples.put(slot, sample); }
+    Sample sampleAt(int slot) { return samples.get(slot); }
+    public void clearActions() { actions.clear(); samples.clear(); }
     public void action(int slot, RewardMenuAction action) { actions.put(slot, action); }
     public RewardMenuAction action(int slot) { return actions.get(slot); }
     public boolean schedule() { if (scheduled) return false; scheduled = true; return true; }

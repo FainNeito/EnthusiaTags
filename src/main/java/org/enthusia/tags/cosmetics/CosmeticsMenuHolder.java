@@ -9,6 +9,10 @@ public final class CosmeticsMenuHolder implements InventoryHolder {
     private final int page;
     private final boolean preview;
     private Inventory inventory;
+    private final java.util.Map<Integer, CosmeticDefinition> samples = new java.util.HashMap<>();
+
+    void bindSample(int slot, CosmeticDefinition definition) { samples.put(slot, definition); }
+    CosmeticDefinition sampleAt(int slot) { return samples.get(slot); }
 
     public CosmeticsMenuHolder(CosmeticsService service,String category) { this(service,category,0,false); }
     public CosmeticsMenuHolder(CosmeticsService cosmeticsService, String category, int page, boolean preview) {

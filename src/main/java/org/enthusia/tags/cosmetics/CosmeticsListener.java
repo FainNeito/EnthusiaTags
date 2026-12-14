@@ -145,7 +145,9 @@ public final class CosmeticsListener implements Listener {
         if (event.getClick() != ClickType.LEFT && !previewClick) return;
         if (event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
 
-        ItemStack clicked = top.getItem(event.getRawSlot());
+        int slot = event.getRawSlot();
+        CosmeticDefinition sample = holder.sampleAt(slot);
+        ItemStack clicked = top.getItem(slot);
         if (clicked == null || !clicked.hasItemMeta()) return;
         ItemMeta meta = clicked.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
@@ -153,9 +155,10 @@ public final class CosmeticsListener implements Listener {
         org.bukkit.Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use") || player.getOpenInventory().getTopInventory()!=top) return;
             if (previewClick) {
-                String id = data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING);
-                CosmeticDefinition cosmetic = id == null ? null : cosmeticsService.getCosmetics().get(id);
-                if (cosmetic != null) cosmeticsService.preview(player, cosmetic);
+                if (sample != null && holder.sampleAt(slot) == sample && sample.getId().equals(
+                        data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING))) {
+                    cosmeticsService.preview(player, sample);
+                }
                 return;
             }
             if (data.has(cosmeticsMenu.getCloseKey(), PersistentDataType.BYTE)) {
