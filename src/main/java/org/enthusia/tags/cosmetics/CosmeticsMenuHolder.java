@@ -8,6 +8,7 @@ public final class CosmeticsMenuHolder implements InventoryHolder {
     private final String category;
     private final int page;
     private final boolean preview;
+    private final boolean samplesOnly;
     private Inventory inventory;
     private final java.util.Map<Integer, CosmeticDefinition> samples = new java.util.HashMap<>();
 
@@ -16,6 +17,11 @@ public final class CosmeticsMenuHolder implements InventoryHolder {
 
     public CosmeticsMenuHolder(CosmeticsService service,String category) { this(service,category,0,false); }
     public CosmeticsMenuHolder(CosmeticsService cosmeticsService, String category, int page, boolean preview) {
+        this(cosmeticsService, category, page, preview, false);
+    }
+    CosmeticsMenuHolder(CosmeticsService cosmeticsService, String category, int page,
+                        boolean preview, boolean samplesOnly) {
+        this.samplesOnly = samplesOnly;
         this.cosmeticsService = cosmeticsService;
         this.category = category;
         this.page = Math.max(0, page);
@@ -26,6 +32,7 @@ public final class CosmeticsMenuHolder implements InventoryHolder {
     public String getCategory() { return category; }
     public int getPage() { return page; }
     public boolean isPreview() { return preview; }
+    boolean samplesOnly() { return samplesOnly; }
     public void setInventory(Inventory inventory) { this.inventory = inventory; }
 
     @Override

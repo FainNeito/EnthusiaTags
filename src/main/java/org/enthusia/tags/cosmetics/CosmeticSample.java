@@ -64,8 +64,7 @@ final class CosmeticSample {
 
     static boolean play(JavaPlugin plugin, PrivatePreview samples, KothKillAnimations finishers,
                      Player player, CosmeticDefinition effect) {
-        if (effect.getType() == CosmeticType.KILL_ITEM_RAIN && effect.getItem() != null
-            && (effect.getItem().isAir() || !effect.getItem().isItem())) {
+        if (effect.getType() == CosmeticType.KILL_ITEM_RAIN && invalidItem(effect.getItem())) {
             player.sendMessage(Component.text("Preview unavailable for this item.", NamedTextColor.GRAY));
             return false;
         }
@@ -80,6 +79,15 @@ final class CosmeticSample {
             player.sendMessage(message(line));
             return true;
         }
+        return playVisual(plugin, samples, finishers, player, effect);
+    }
+
+    private static boolean invalidItem(Material item) {
+        return item != null && (item.isAir() || !item.isItem());
+    }
+
+    private static boolean playVisual(JavaPlugin plugin, PrivatePreview samples, KothKillAnimations finishers,
+                                      Player player, CosmeticDefinition effect) {
         Location eye = player.getEyeLocation();
         Location site = eye.clone().add(eye.getDirection().multiply(3)).subtract(0, 0.8, 0);
         if (KothKillAnimations.supports(effect)) {
@@ -95,19 +103,23 @@ final class CosmeticSample {
             case KILL_ITEM_RAIN -> player.spawnParticle(Particle.ITEM, site.add(0, 1.2, 0),
                 Math.clamp(effect.getCount(), 1, 64), .4, .4, .4, .05,
                 new ItemStack(effect.getItem() == null ? Material.GOLD_NUGGET : effect.getItem()));
-            case TRAIL_PARTICLE, TRAIL_SPIRAL, PROJECTILE_TRAIL -> {
-                double yaw = Math.toRadians(eye.getYaw());
-                Vector across = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
-                samples.play(plugin, player, 16, frame -> {
-                    if (!player.hasPermission("enthusia.cosmetics.use") || player.getLocation().distanceSquared(site) > 100) return false;
-                    trailFrame(player, effect, site, across, frame);
-                    return true;
-                });
-            }
+            case TRAIL_PARTICLE, TRAIL_SPIRAL, PROJECTILE_TRAIL ->
+                playTrail(plugin, samples, player, effect, site);
             case DEATH_PARTICLE, KILL_PARTICLE -> burst(player, effect, site.add(0, 1, 0), 64);
             default -> throw new IllegalArgumentException("Unexpected sample type");
         }
         return true;
+    }
+
+    private static void playTrail(JavaPlugin plugin, PrivatePreview samples, Player player,
+                                  CosmeticDefinition effect, Location site) {
+        double yaw = Math.toRadians(site.getYaw());
+        Vector across = new Vector(-Math.cos(yaw), 0, -Math.sin(yaw));
+        samples.play(plugin, player, 16, frame -> {
+            if (!player.hasPermission("enthusia.cosmetics.use") || player.getLocation().distanceSquared(site) > 100) return false;
+            trailFrame(player, effect, site, across, frame);
+            return true;
+        });
     }
 
     static void trailFrame(Player player, CosmeticDefinition effect, Location site, Vector across, int frame) {

@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.function.IntPredicate;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -15,10 +16,18 @@ public final class PrivatePreview {
     private final Map<UUID, BukkitTask> active = new HashMap<>();
 
     public static void close(Player player) {
+        transition(player, player::closeInventory);
+    }
+
+    public static void open(Player player, Inventory inventory) {
+        transition(player, () -> player.openInventory(inventory));
+    }
+
+    private static void transition(Player player, Runnable changeView) {
         Player previous = CLOSING.get();
         try {
             CLOSING.set(player);
-            player.closeInventory();
+            changeView.run();
         } finally {
             if (previous == null) CLOSING.remove();
             else CLOSING.set(previous);

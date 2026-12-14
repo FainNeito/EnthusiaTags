@@ -26,6 +26,7 @@ public final class TagMenuHolder implements InventoryHolder {
     public String getFilter() { return filter; }
     public int getPage() { return page; }
     public boolean isPreview() { return preview; }
+    boolean samplesOnly() { return TagMenu.CATALOG.equals(filter); }
     public void setInventory(Inventory inventory) { this.inventory = inventory; }
 
     @Override

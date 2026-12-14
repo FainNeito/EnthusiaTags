@@ -92,12 +92,12 @@ class CosmeticMilestoneTest {
                   grant:
                     type: COMMAND
                     id: "lp user %player% permission set enthusia.cosmetics.join_bold true"
-              cosmetic_milestone_totem:
+              COSMETIC_MILESTONE_TOTEM:
                 name: Install-specific collision
             """);
         var bundled = resource("rewards.yml");
         assertEquals(15, CosmeticMilestoneMigration.addMissing(target, bundled));
-        assertEquals("Install-specific collision", target.getString("rewards.cosmetic_milestone_totem.name"));
+        assertEquals("Install-specific collision", target.getString("rewards.COSMETIC_MILESTONE_TOTEM.name"));
         assertEquals("Custom", target.getString("rewards.server_custom.name"));
         String saved = target.saveToString();
         target.loadFromString(saved);
@@ -105,6 +105,30 @@ class CosmeticMilestoneTest {
         assertTrue(target.contains("rewards.cosmetic_milestone_first_steps.rewards.trail_spark.id"));
         assertEquals(0, CosmeticMilestoneMigration.addMissing(target, bundled));
         assertEquals(saved, target.saveToString());
+    }
+
+    @Test void onlyCompletePublicClaimsAreAdvertised() {
+        var service = spy(new RewardService(mock(JavaPlugin.class), null, null, new PerformanceMonitor(null)));
+        doReturn(true).when(service).isAvailable();
+        String node = "enthusia.cosmetics.join_bold";
+        var grant = new RewardAction(RewardActionType.COMMAND,
+            "lp user %player% permission set " + node + " true", 1, "Bold");
+        var invalid = new RewardAction(RewardActionType.MONEY, "", -1, "Broken");
+        var missingVault = new RewardAction(RewardActionType.MONEY, "", 2, "Gold");
+        var working = source("working", grant);
+        doReturn(java.util.Map.of("working", working,
+            "broken", source("broken", grant, invalid),
+            "private", source("private", grant).withHiddenUntilEarned(true),
+            "offline", source("offline", grant, missingVault))).when(service).getRewards();
+        assertEquals(java.util.List.of(working), service.publicCosmeticSources(node));
+        doReturn(false).when(service).isAvailable();
+        assertTrue(service.publicCosmeticSources(node).isEmpty());
+    }
+
+    private static RewardDefinition source(String id, RewardAction... actions) {
+        var criterion = new RewardCriterion(RewardCriterionType.KILLS_TOTAL, 35, null, "", 0, "PvP");
+        return new RewardDefinition(id, id, java.util.List.of(), null, java.util.List.of(criterion),
+            java.util.List.of(actions), "cosmetic_milestones");
     }
 
     private YamlConfiguration resource(String name) {

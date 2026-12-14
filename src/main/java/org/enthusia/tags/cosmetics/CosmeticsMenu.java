@@ -42,6 +42,7 @@ public final class CosmeticsMenu {
     private final NamespacedKey tagsKey;
     private final NamespacedKey rewardsKey;
     private final NamespacedKey previewKey;
+    private final NamespacedKey sampleModeKey;
     private final NamespacedKey prevKey;
     private final NamespacedKey nextKey;
     private final NamespacedKey closeKey;
@@ -57,6 +58,7 @@ public final class CosmeticsMenu {
         this.tagsKey = key("cosmetics_tags");
         this.rewardsKey = key("cosmetics_rewards");
         this.previewKey = key("cosmetics_preview");
+        this.sampleModeKey = key("cosmetics_sample_mode");
         this.prevKey = key("cosmetics_prev");
         this.nextKey = key("cosmetics_next");
         this.closeKey = key("cosmetics_close");
@@ -124,7 +126,7 @@ public final class CosmeticsMenu {
             "&7Legacy and supporter cosmetics explain their source.",
             "&7Active-rank cosmetics require the rank to remain active.",
             "",
-            "&7Admin preview is read-only."));
+            "&7Use the spyglass in a category to preview."));
         inventory.setItem(53, action(Material.BARRIER, "&cClose", List.of("&7Close this menu."), closeKey));
         if(page>0) inventory.setItem(46,action(Material.ARROW,"&fPrevious Page",List.of(CLICK),prevKey));
         if(page+1<pageCount) inventory.setItem(52,action(Material.ARROW,"&fNext Page",List.of(CLICK),nextKey));
@@ -153,28 +155,37 @@ public final class CosmeticsMenu {
 
     public Inventory createCategory(Player player, String categoryId, int page) { return createCategory(player,categoryId,page,false); }
     public Inventory createCategory(Player player, String categoryId, int requestedPage, boolean preview) {
+        return createCategory(player, categoryId, requestedPage, preview, false);
+    }
+
+    Inventory createCategory(Player player, String categoryId, int requestedPage, boolean preview, boolean samplesOnly) {
         boolean adminPreview = preview && player.hasPermission(ADMIN_PERMISSION);
         CosmeticsCategory category = cosmeticsService.getCategories().get(categoryId);
         List<CosmeticDefinition> choices = categoryChoices(cosmeticsService.getCosmetics().values(), categoryId);
         int pageCount = Math.max(1, (choices.size() + PAGE_SIZE - 1) / PAGE_SIZE);
         int page = Math.max(0, Math.min(requestedPage, pageCount - 1));
 
-        CosmeticsMenuHolder holder = new CosmeticsMenuHolder(cosmeticsService, categoryId, page, adminPreview);
+        CosmeticsMenuHolder holder = new CosmeticsMenuHolder(cosmeticsService, categoryId, page, adminPreview, samplesOnly);
         String titleText = category == null ? "&6Enthusia &8• &fCosmetics"
             : "&6Enthusia &8• &f" + plainName(category.name());
+        if (samplesOnly) titleText = "&6Enthusia &8• &ePreview Only";
         Inventory inventory = Bukkit.createInventory(holder, 54, TagTextFormat.deserializeCompat(titleText));
         holder.setInventory(inventory);
         frame(inventory);
 
-        populateCategoryHeader(player, inventory, categoryId, category, choices, adminPreview);
+        populateCategoryHeader(player, inventory, categoryId, category, choices, holder);
         populateCategoryNavigation(player, inventory, adminPreview);
+        inventory.setItem(13, action(Material.SPYGLASS,
+            samplesOnly ? "&ePreview Only: &aON" : "&ePreview Only: &cOFF",
+            samplesOnly ? List.of("&7Tap a style to try it privately.", "&eTap here to return to equipping.")
+                : List.of("&7Try styles without equipping them.", "&eTap here to enter preview mode."), sampleModeKey));
         populateChoices(player, inventory, holder, choices, page, adminPreview);
         populateCategoryFooter(inventory, choices.size(), page, pageCount);
         return inventory;
     }
 
     private void populateCategoryHeader(Player player, Inventory inventory, String categoryId,
-                                        CosmeticsCategory category, List<CosmeticDefinition> choices, boolean adminPreview) {
+                                        CosmeticsCategory category, List<CosmeticDefinition> choices, CosmeticsMenuHolder holder) {
         int unlocked = (int) choices.stream().filter(cosmetic -> canUse(player, cosmetic)).count();
         String selectedId = cosmeticsService.getActiveSelection(player.getUniqueId(), categoryId, player);
         CosmeticDefinition selected = selectedId == null ? null : cosmeticsService.getCosmetics().get(selectedId.toLowerCase(Locale.ROOT));
@@ -182,7 +193,8 @@ public final class CosmeticsMenu {
             category == null ? "&fCosmetics" : category.name(),
             "&7Unlocked: &f" + unlocked + COUNT_SEPARATOR + choices.size(),
             "&7Selected: " + (selected == null ? "&fNone" : selected.getName()),
-            adminPreview ? "&eADMIN PREVIEW &7- read-only" : "&7Left-click to equip. Right-click to preview."));
+            holder.samplesOnly() ? "&eTap to preview. Nothing will be equipped."
+                : holder.isPreview() ? "&eADMIN PREVIEW &7- read-only" : "&7Left-click to equip. Right-click to preview."));
 
     }
 
@@ -209,7 +221,7 @@ public final class CosmeticsMenu {
         for (int i = from; i < to; i++) {
             int slot = CONTENT_SLOTS.get(i - from);
             holder.bindSample(slot, choices.get(i));
-            inventory.setItem(slot, createCosmeticItem(player, choices.get(i), adminPreview));
+            inventory.setItem(slot, createCosmeticItem(player, choices.get(i), adminPreview, holder.samplesOnly()));
         }
         if (choices.isEmpty()) {
             inventory.setItem(31, plain(Material.PAPER, "&fNo cosmetics configured",
@@ -234,6 +246,7 @@ public final class CosmeticsMenu {
     public NamespacedKey getTagsKey() { return tagsKey; }
     public NamespacedKey getRewardsKey() { return rewardsKey; }
     public NamespacedKey getPreviewKey() { return previewKey; }
+    NamespacedKey getSampleModeKey() { return sampleModeKey; }
     public NamespacedKey getPrevKey() { return prevKey; }
     public NamespacedKey getNextKey() { return nextKey; }
     public NamespacedKey getCloseKey() { return closeKey; }
@@ -264,7 +277,7 @@ public final class CosmeticsMenu {
         return stack;
     }
 
-    private ItemStack createCosmeticItem(Player player, CosmeticDefinition cosmetic, boolean preview) {
+    private ItemStack createCosmeticItem(Player player, CosmeticDefinition cosmetic, boolean preview, boolean samplesOnly) {
         boolean has = canUse(player, cosmetic);
         String selected = cosmeticsService.getSelection(player.getUniqueId(), cosmetic.getCategory());
         boolean active = has && selected != null && selected.equalsIgnoreCase(cosmetic.getId());
@@ -273,10 +286,11 @@ public final class CosmeticsMenu {
         addCosmeticSources(lore, cosmetic);
         String example = CosmeticsService.messageExample(cosmetic, player.getName());
         if (example != null) lore.add("&7Example: &r" + example);
-        addCosmeticStatus(lore, active, has, preview);
+        addCosmeticStatus(lore, active, has, preview || samplesOnly);
         if (cosmeticsService.canPreview(cosmetic)) {
-            lore.add(cosmetic.getType() == CosmeticType.ORIGINAL
-                ? "&eRight-click for vanilla example" : "&eRight-click to preview");
+            String gesture = samplesOnly ? "&eTap" : "&eRight-click";
+            lore.add(gesture + (cosmetic.getType() == CosmeticType.ORIGINAL
+                ? " for vanilla example" : " to preview"));
         } else {
             lore.add("&7Preview unavailable for this configuration.");
         }
@@ -309,11 +323,6 @@ public final class CosmeticsMenu {
             card.getDescription().stream().findFirst().ifPresent(line -> lore.add("&7" + line));
             lore.add("cosmetic_milestones".equals(card.getCategory())
                 ? "&7Claim: &f/rewards > Cosmetic Milestones" : "&7Claim in &f/rewards");
-        }
-        if ("ny2027_daybreak".equals(cosmetic.getId()) || "ny2027_afterglow".equals(cosmetic.getId())) {
-            lore.add("&7Source: &fFirst Light 2027");
-            lore.add("&7Attend a scheduled New Year fireworks show.");
-            lore.add("&7Claim: &f/rewards > Holidays > New Year 2027");
         }
         if (!sources.isEmpty()) {
             lore.add("");

@@ -1,6 +1,9 @@
 package org.enthusia.tags.rewards;
 
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import org.bukkit.configuration.ConfigurationSection;
 
@@ -12,6 +15,10 @@ public final class CosmeticMilestoneMigration {
 
     private CosmeticMilestoneMigration() { }
 
+    public static boolean isMilestone(String id) {
+        return id.toLowerCase(Locale.ROOT).startsWith(PREFIX);
+    }
+
     public static int addMissing(ConfigurationSection target, ConfigurationSection defaults) {
         var bundled = defaults.getConfigurationSection("rewards");
         if (bundled == null) return 0;
@@ -21,44 +28,61 @@ public final class CosmeticMilestoneMigration {
             existing = target.createSection("rewards");
         }
 
+        Set<String> assigned = existingGrants(existing);
+        Set<String> existingIds = new HashSet<>();
+        for (String id : existing.getKeys(false)) {
+            existingIds.add(id.toLowerCase(Locale.ROOT));
+        }
+        int added = 0;
+        for (String id : bundled.getKeys(false)) {
+            if (!isMilestone(id) || !existingIds.add(id.toLowerCase(Locale.ROOT))) continue;
+            if (copyCard(existing, id, bundled.getConfigurationSection(id), assigned)) added++;
+        }
+        return added;
+    }
+
+    // Reserve administrator-owned grants even when their card is hidden or currently unavailable.
+    // An unavailable claim is not permission to introduce a second path to the same entitlement.
+    private static Set<String> existingGrants(ConfigurationSection existing) {
         Set<String> assigned = new HashSet<>();
         for (String id : existing.getKeys(false)) {
             var actions = existing.getConfigurationSection(id + ".rewards");
-            if (actions != null) {
-                for (String key : actions.getKeys(false)) {
-                    String node = literalCosmeticGrant(actions.getConfigurationSection(key));
-                    if (node != null) assigned.add(node);
-                }
-            }
-        }
-
-        int added = 0;
-        for (String id : bundled.getKeys(false)) {
-            if (!id.startsWith(PREFIX) || existing.contains(id)) continue;
-            var template = bundled.getConfigurationSection(id);
-            if (template == null || !CATEGORY.equals(template.getString("category"))) continue;
-            var actions = template.getConfigurationSection("rewards");
             if (actions == null) continue;
-            var eligible = new java.util.LinkedHashMap<String, Object>();
             for (String key : actions.getKeys(false)) {
-                var action = actions.getConfigurationSection(key);
-                String node = literalCosmeticGrant(action);
-                if (node != null && node.equals(NODE_PREFIX + key) && assigned.add(node)) {
-                    eligible.put(key, action.getValues(false));
-                }
+                String node = literalCosmeticGrant(actions.getConfigurationSection(key));
+                if (node != null) assigned.add(node);
             }
-            if (eligible.isEmpty()) continue;
-            var card = existing.createSection(id);
-            for (String key : template.getKeys(false)) {
-                if ("rewards".equals(key)) continue;
-                var section = template.getConfigurationSection(key);
-                if (section == null) card.set(key, template.get(key));
-                else copySection(section, card.createSection(key));
-            }
-            card.createSection("rewards", eligible);
-            added++;
         }
-        return added;
+        return assigned;
+    }
+
+    private static boolean copyCard(ConfigurationSection existing, String id,
+                                    ConfigurationSection template, Set<String> assigned) {
+        if (template == null || !CATEGORY.equals(template.getString("category"))) return false;
+        var eligible = unassignedActions(template.getConfigurationSection("rewards"), assigned);
+        if (eligible.isEmpty()) return false;
+        var card = existing.createSection(id);
+        for (String key : template.getKeys(false)) {
+            if ("rewards".equals(key)) continue;
+            var section = template.getConfigurationSection(key);
+            if (section == null) card.set(key, template.get(key));
+            else copySection(section, card.createSection(key));
+        }
+        card.createSection("rewards", eligible);
+        return true;
+    }
+
+    private static Map<String, Object> unassignedActions(ConfigurationSection actions, Set<String> assigned) {
+        if (actions == null) return Map.of();
+        var eligible = new LinkedHashMap<String, Object>();
+        for (String key : actions.getKeys(false)) {
+            var action = actions.getConfigurationSection(key);
+            String node = literalCosmeticGrant(action);
+            if (node != null && node.equals(NODE_PREFIX + key) && assigned.add(node)) {
+                eligible.put(key, action.getValues(false));
+            }
+        }
+        return eligible;
     }
 
     private static String literalCosmeticGrant(ConfigurationSection action) {

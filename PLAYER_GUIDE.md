@@ -20,7 +20,7 @@ All four are ordinary player commands on Enthusia.
 `/tags` opens **Your Tags**, a 54-slot menu containing the tags the player has actually unlocked/been granted.
 
 - Left-click an owned tag to equip it. Right-click a tag with a preview hint to try it on your action bar without changing your selection.
-- Use the **Preview Tags** spyglass to browse public styles, including locked ones. This does not grant them. Some event styles stay hidden until earned.
+- Open **Preview Tags** with the spyglass and tap any listed style to try it. This catalog includes locked styles but never equips or grants one. Some event styles stay hidden until earned.
 - Only **one tag is selected at a time**.
 - The Clear Tag item removes the currently selected tag.
 - If the player owns no tags, the menu shows that state rather than listing tags they cannot use.
@@ -32,7 +32,7 @@ The live tag collection includes progression/achievement tags such as **Block Ga
 
 ## Achievements and rewards
 
-Right-click a reward card with a preview hint to see its listed tag, set of tags, or cosmetic. This never claims a reward. Use the normal left-click action when you actually want to claim an eligible reward.
+In a reward list, switch the **Preview Only** spyglass on and tap a marked card to try its tag, set of tags, or cosmetic. Unmarked cards do nothing in this mode. Turn the spyglass off before claiming. Right-click remains a preview shortcut in either mode.
 
 `/rewards` opens the progression/reward menu. The current reward catalog is split into these player-facing categories:
 
@@ -149,7 +149,7 @@ Locked cosmetics remain visible in the menu but cannot be enabled until the play
 
 ### Private previews
 
-Right-click a supported cosmetic, even a locked one. Messages appear in your chat; visual effects play briefly in front of you. Look toward open space before trying an effect. Only you see or hear the sample. Try it again by reopening the menu.
+Open a cosmetic category and turn on the **Preview Only** spyglass. Tap a supported cosmetic, even a locked one, or use right-click as a shortcut. Turn the spyglass off to equip items again. Messages appear in your chat; visual effects play briefly in front of you. Look toward open space before trying an effect. Only you see or hear the sample. Try it again by reopening the menu.
 
 **Original** shows a vanilla example. The server's chat formatter can add things such as rank prefixes that aren't part of the sample. A preview doesn't unlock, equip, fire a projectile, drop an item or start a live trail. If the animation is busy, wait a moment before retrying.
 

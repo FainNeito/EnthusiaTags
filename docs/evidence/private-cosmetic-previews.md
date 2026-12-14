@@ -1,17 +1,17 @@
 # Private cosmetic previews
 
-T-1159 · REQ-1159, REQ-1160 · 14 December 2026
+T-1159, T-1161 · REQ-1159 through REQ-1163 · 14 December 2026
 
 ## What changed
 
-- In `/cosmetics`, right-click a supported card to see a private sample. Left-click still selects or clears an available style. Locked samples never grant access.
-- `/tags` still starts in the owned collection. Its **Preview Tags** spyglass opens a separate public catalog. Right-click a tagged card for a sample in the action bar, using the normal style and animation renderer. This is not a nametag change.
-- In `/rewards`, look for the preview hint. A listed tag (including a multi-tag reward), direct holiday tag or unambiguous registered cosmetic can be sampled without claiming. An exact literal grant is read as data, never executed. No inference from arbitrary commands, unrelated providers or descriptions. The external KOTH guide retains its own controls.
+- In `/cosmetics`, turn on **Preview Only** in a category and tap a card, or right-click a supported card in either mode. With the spyglass off, left-click still selects or clears an available style. Locked samples never grant access.
+- `/tags` still starts in the owned collection. Its **Preview Tags** spyglass opens a separate public catalog. Tap or right-click a tagged card in that catalog for a sample in the action bar, using the normal style and animation renderer. This is not a nametag change.
+- In `/rewards`, turn on **Preview Only** in the list and tap a marked card, or use right-click. With the spyglass on, claim and retry actions are inactive, including on unmarked cards. A listed tag (including a multi-tag reward), direct holiday tag or unambiguous registered cosmetic can be sampled without claiming. An exact literal grant is read as data, never executed. No inference from arbitrary commands, unrelated providers or descriptions. The external KOTH guide retains its own controls.
 - Existing public command roots and permission nodes are unchanged. No new player or staff commands. No claim, equipment, entitlement, currency, active-trail, provider or database migration is required.
 
 ## Boundaries
 
-Samples are bound to the server-side holder and slot. The listener rechecks the player, menu, permission, registered object and visibility before playback. A private reward-to-tag index protects older tag definitions that lack a direct visibility field. Unavailable reward evidence never widens the public gallery. Right-click is not routed through a claim. Closing a preview also skips the normal queued-item retry for that close only.
+Samples are bound to the server-side holder and slot. The listener rechecks the player, menu, permission, registered object and visibility before playback. A private reward-to-tag index protects older tag definitions that lack a direct visibility field. Unavailable reward evidence never widens the public gallery. Right-click is not routed through a claim. Moving between preview pages and closing for playback skip the normal queued-item retry for that transition only.
 
 Effects use viewer-only particle and sound methods. A short moving path stands in for a live projectile or player trail. No projectile, dropped item, TNT entity, public death or join event is created. The explosion is visual/audio only. KOTH retains its separate cap, and a busy sample reports that it could not start. Trails have 16 frames and animated tags have 24 scheduled frames; neither becomes an ambient effect. Private timers stop on replacement, logout or disable.
 
@@ -19,7 +19,11 @@ The four bundled legacy totem entries use the current particle name; installed `
 
 Original join, quit and death lines are explicitly marked vanilla examples. Native style text and the local viewer's name are shown where possible; external rank prefixes, third-party chat processing and overhead nametag output are not simulated. The menu does not represent a previewable style as proof it is currently earnable.
 
-## Verification
+## T-1161 verification
+
+The first regression pass reproduced the mixed-case collision on both upgrade paths and the invalid action hint. After correction, the isolated Java 25 build passed 422 tests with the pinned RoseChat contract, plus the shaded SQLite read-only probe. EARS validation, 12 SPEAR tests and 11 companion tooling tests passed. Tests cover claimable and unmarked taps, mode and page changes, re-bound samples, Java shortcuts, public filters, disabled or private grants, and parent summary de-duplication. These are not native Bedrock or production results.
+
+## Earlier T-1159 verification
 
 Fork: `FainNeito/enthusiatags` main `a78d593273c322584a4d40ce6d91f3c324c8148e`. No parent repository changes. This is a review candidate, not a release.
 

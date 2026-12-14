@@ -2395,7 +2395,7 @@ rewards:
         label: 'Toast'
         id: "lp user %player% permission set enthusia.cosmetics.km_toast true"
   cosmetic_milestone_combat_vet:
-    name: '&6Warzone Regular'
+    name: '&6Battle Tested'
     description: ['Defeat 35 players in PvP.']
     icon: GOLDEN_SWORD
     category: cosmetic_milestones

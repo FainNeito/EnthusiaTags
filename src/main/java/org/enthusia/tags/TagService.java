@@ -7,6 +7,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import org.enthusia.tags.api.TagVisibilityService;
+import org.enthusia.tags.rewards.RewardService;
 
 import java.io.File;
 import java.sql.SQLException;
@@ -327,15 +328,19 @@ public final class TagService implements TagVisibilityService {
         try {
             var rewards = plugin.getRewardService();
             if (rewards == null || !rewards.isAvailable() || rewards.blocksSample(viewer, tag)) return false;
-            if ("first_crowned".equalsIgnoreCase(tag.getId())) {
-                // The early catalog shipped this title without linking its private reward.
-                var source = rewards.getRewards().get("prestige_first_6");
-                if (source == null || !source.isHiddenUntilEarned() || !rewards.canReveal(viewer, source)) return false;
-            }
-            return tag.getHiddenUntilReward() == null || rewards.canRevealTag(viewer, tag);
+            return sampleVisible(viewer, tag, rewards);
         } catch (RuntimeException unavailable) {
             return false;
         }
+    }
+
+    private static boolean sampleVisible(Player viewer, TagDefinition tag, RewardService rewards) {
+        if ("first_crowned".equalsIgnoreCase(tag.getId())) {
+            // The early catalog shipped this title without linking its private reward.
+            var source = rewards.getRewards().get("prestige_first_6");
+            if (source == null || !source.isHiddenUntilEarned() || !rewards.canReveal(viewer, source)) return false;
+        }
+        return tag.getHiddenUntilReward() == null || rewards.canRevealTag(viewer, tag);
     }
 
     public void previewTags(Player viewer, List<TagDefinition> definitions) {

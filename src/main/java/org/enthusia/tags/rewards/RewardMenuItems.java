@@ -98,7 +98,8 @@ final class RewardMenuItems {
         lore.add(refresh ? "&eClick to refresh this view" : "&7Completed requirements do not auto-claim.");
         return item(Material.BOOK, "&6" + title, lore, false);
     }
-    ItemStack reward(RewardMenuModel.Entry row, boolean claiming, boolean focused, RewardClaimResult notice) {
+    ItemStack reward(RewardMenuModel.Entry row, boolean claiming, boolean focused, RewardClaimResult notice,
+                     boolean samplesOnly) {
         RewardDefinition definition = row.reward();
         List<String> lore = new ArrayList<>();
         if (row.group() != RewardMenuState.Group.ALL) lore.add("&7" + row.group().label());
@@ -110,8 +111,13 @@ final class RewardMenuItems {
         lore.add("");
         addRewards(lore, definition);
         lore.add("");
-        addStatus(lore, row.displayState(), claiming);
-        addNotice(lore, notice, claiming);
+        if (samplesOnly) {
+            lore.add(STATUS_LINES.get(row.displayState()).getFirst());
+            lore.add("&7Preview only. Claims are off.");
+        } else {
+            addStatus(lore, row.displayState(), claiming);
+            addNotice(lore, notice, claiming);
+        }
         if (focused) lore.add("&7Opened from your selected goal");
         return withModel(item(definition.getIcon(), (row.claimed() ? "&7" : "&f") + RewardMenuText.plain(definition.getName()), lore, row.ready() && !claiming),
             definition.getIconModel());
