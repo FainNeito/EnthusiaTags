@@ -78,3 +78,13 @@ T-1120: presentation-only composition after provider node assembly; scoped item-
 ## Tag ownership loading
 
 T-1140 keeps persisted tag ownership authoritative. Presentation reads return transient empty data while loading, without caching it as verified ownership. Successful snapshots alone enter the cache. Failed reads stay retryable; successful empty snapshots remain cached. A load attempt is installed before attaching its callback, and only the currently registered attempt may publish or remove pending work. Unload and blocking replacement invalidate older attempts. Grant and revoke operations wait for loaded ownership; selection changes reject unavailable ownership without writing a placeholder. Cache publication and pending-load transitions share a short lock; storage operations, future completion and platform refresh run outside it. Existing suppression, private visibility, reward claims, providers, schema and economic rules remain unchanged. Eleven service-boundary regressions and the full 332-test suite pass on hosted CI; production trigger and native client acceptance remain separate. See docs/evidence/tag-loading-recovery.md.
+
+## T-1159: private cosmetic previews
+
+The default Tags filter still lists owned titles. Its Preview Tags spyglass opens the public catalog without granting staff mode. Normal right-click reads an immutable sample bound to a server-side slot; a stale view, missing permission, hidden source or replaced definition stops playback. Only ordinary left-click reaches equip or claim logic. See [scope, verification and limitations](evidence/private-cosmetic-previews.md).
+
+## T-1161: cosmetic milestone upgrades and tap-safe previews
+
+Legacy and current migration paths reserve existing reward IDs using the same case folding as the runtime loader. The milestone importer also reserves literal cosmetic grants, even on private or disabled cards, before copying eligible actions. Runtime source hints require a public card, available criteria and an available complete action list. This does not change who may claim.
+
+The public tag catalog is read-only. Cosmetic and reward lists expose a dedicated spyglass control for ordinary taps, separate from equipment and claim controls. Preview playback rechecks the active holder, player, slot and current definition; the reward list also rechecks mode before running a queued click. Existing right-click sampling remains available. Holiday summary counts use the set of visible descendant categories over the existing snapshot, without expanding the actual list or changing the Ready filter.

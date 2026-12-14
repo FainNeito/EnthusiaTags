@@ -9,6 +9,10 @@ public final class TagMenuHolder implements InventoryHolder {
     private final int page;
     private final boolean preview;
     private Inventory inventory;
+    private final java.util.Map<Integer, TagDefinition> samples = new java.util.HashMap<>();
+
+    void bindSample(int slot, TagDefinition definition) { samples.put(slot, definition); }
+    TagDefinition sampleAt(int slot) { return samples.get(slot); }
 
     public TagMenuHolder(TagService service) { this(service,"all",0,false); }
     public TagMenuHolder(TagService tagService, String filter, int page, boolean preview) {
@@ -22,6 +26,7 @@ public final class TagMenuHolder implements InventoryHolder {
     public String getFilter() { return filter; }
     public int getPage() { return page; }
     public boolean isPreview() { return preview; }
+    boolean samplesOnly() { return TagMenu.CATALOG.equals(filter); }
     public void setInventory(Inventory inventory) { this.inventory = inventory; }
 
     @Override

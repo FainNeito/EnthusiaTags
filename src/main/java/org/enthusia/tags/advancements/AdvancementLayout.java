@@ -157,6 +157,22 @@ final class AdvancementLayout {
         put(map, "last_watch_remembered_2026", "watcher_melody", 2, 37);
         root(map, "silent_snow_disc", 1, 39);
 
+        // Cosmetic milestones: dedicated right-hand column in the existing Enthusia tab.
+        root(map, "cosmetic_milestone_first_steps", 16, 1);
+        chain(map, "cosmetic_milestone_first_steps", 17, 1,
+            "cosmetic_milestone_wandering", "cosmetic_milestone_long_road");
+        root(map, "cosmetic_milestone_stone_and_ash", 16, 3);
+        root(map, "cosmetic_milestone_deep_dark", 17, 3);
+        root(map, "cosmetic_milestone_hot_foot", 18, 3);
+        root(map, "cosmetic_milestone_far_end", 19, 3);
+        root(map, "cosmetic_milestone_totem", 16, 5);
+        root(map, "cosmetic_milestone_archery_starter", 16, 7);
+        chain(map, "cosmetic_milestone_archery_starter", 17, 7,
+            "cosmetic_milestone_archery_regular", "cosmetic_milestone_archery_vet");
+        root(map, "cosmetic_milestone_combat_first", 16, 9);
+        chain(map, "cosmetic_milestone_combat_first", 17, 9,
+            "cosmetic_milestone_combat_rank", "cosmetic_milestone_combat_vet",
+            "cosmetic_milestone_combat_elite", "cosmetic_milestone_combat_master");
         return Map.copyOf(map);
     }
     private static void root(

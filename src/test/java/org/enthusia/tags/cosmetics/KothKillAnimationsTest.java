@@ -111,6 +111,18 @@ class KothKillAnimationsTest {
             eq(1), eq(0d), eq(0d), eq(0d), eq(0d), isNull(), eq(false));
     }
 
+    @Test void privatePreviewRefusesOverlapAndReportsBusyWithoutDisplacingFrames() {
+        when(killer.getName()).thenReturn("Winter");
+        when(killer.getEyeLocation()).thenReturn(new Location(world, 1, 71.6, 0));
+        assertTrue(service.previewKothCosmetic(killer, "koth_first_ascent", 0));
+        assertFalse(service.previewKothCosmetic(killer, "koth_first_ascent", 0));
+        verify(killer).sendActionBar(any(Component.class));
+        assertEquals(1, clocks.size());
+        for (int frame = 0; frame < 8; frame++) clocks.getFirst().run();
+        assertTrue(service.previewKothCosmetic(killer, "koth_first_ascent", 0));
+        verifyNoMoreInteractions(observer);
+    }
+
     @Test void allNineRewardsCanBePreviewedPrivatelyWithoutAnEquippedChoice() {
         when(killer.getName()).thenReturn("Winter");
         when(killer.getEyeLocation()).thenReturn(new Location(world, 1, 71.6, 0));

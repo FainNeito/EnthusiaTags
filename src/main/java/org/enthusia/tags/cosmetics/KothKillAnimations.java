@@ -88,13 +88,15 @@ final class KothKillAnimations {
         enqueue(new Scene(site, killer.getUniqueId(), victim.getUniqueId(), viewers, effect, motion));
     }
 
-    void preview(Player player, Location site, CosmeticDefinition effect) {
+    boolean preview(Player player, Location site, CosmeticDefinition effect) {
         UUID id = player.getUniqueId();
         if (active.stream().filter(scene -> scene.victim == null).count() >= MAX_SCENES
             || !plugin.isEnabled() || !loaded(site.getWorld(), site)
-            || active.stream().anyMatch(scene -> scene.victim == null && scene.killer.equals(id))) return;
+            || active.stream().anyMatch(scene -> scene.victim == null && scene.killer.equals(id))) return false;
         List<List<Point>> frames = motion(effect);
-        if (!frames.isEmpty()) enqueue(new Scene(site, id, null, List.of(id), effect, frames));
+        if (frames.isEmpty()) return false;
+        enqueue(new Scene(site, id, null, List.of(id), effect, frames));
+        return true;
     }
 
     private void enqueue(Scene scene) {

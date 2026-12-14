@@ -20,7 +20,7 @@ final class RewardCommandDelivery {
     @FunctionalInterface interface PermissionGranter { Result grant(UUID id, String node); }
     @FunctionalInterface interface Console { Boolean dispatch(String command) throws Exception; }
 
-    private static String findLiteralGrant(String template) {
+    static String findLiteralGrant(String template) {
         // Preserve the original ASCII grammar; Unicode lowercasing must not turn invalid input into a grant.
         if (template.chars().anyMatch(character -> character > 0x7f)) return null;
         Matcher grant = LITERAL_GRANT.matcher(template.toLowerCase(Locale.ROOT));

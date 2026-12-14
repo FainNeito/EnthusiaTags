@@ -44,10 +44,10 @@ class RewardConfigPolicyTest {
                 new InputStreamReader(stream, StandardCharsets.UTF_8));
         }
 
-        assertEquals(10, config.getInt("config-version"));
+        assertEquals(11, config.getInt("config-version"));
         ConfigurationSection rewards = config.getConfigurationSection("rewards");
         assertNotNull(rewards);
-        assertEquals(122, rewards.getKeys(false).size()); // 114 existing + 7 voting milestones + NameMC
+        assertEquals(138, rewards.getKeys(false).size()); // 122 existing + 16 cosmetic milestones
 
         int moneyActions = 0;
         int maximumActions = 0;

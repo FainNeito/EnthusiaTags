@@ -22,7 +22,9 @@ public final class RewardListener implements Listener {
     @EventHandler
     public void onInventoryClose(InventoryCloseEvent event) {
         // Retain the established retry mechanism for already-claimed queued items.
-        if(event.getPlayer() instanceof Player player) service.retryQueuedItems(player);
+        if (event.getPlayer() instanceof Player player && !org.enthusia.tags.PrivatePreview.isClosing(player)) {
+            service.retryQueuedItems(player);
+        }
     }
     @EventHandler
     public void onInventoryDrag(InventoryDragEvent event) {
@@ -38,16 +40,25 @@ public final class RewardListener implements Listener {
         // Never interpret a player's own item, a shift-transfer, an offhand swap or a double-click as a GUI button.
         if(event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
         if(event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT) return;
-        RewardMenuAction action = holder.action(event.getRawSlot());
-        if(action == null || (action.type() == RewardMenuAction.Type.CLAIM && event.getClick() != ClickType.LEFT)) return;
-        if(!holder.schedule()) return;
+        int slot = event.getRawSlot();
+        RewardMenuAction action = holder.action(slot);
         boolean reverse = event.getClick() == ClickType.RIGHT;
+        var state = holder.state();
+        boolean samplesOnly = holder.samplesOnly();
+        var sample = reverse || samplesOnly ? holder.sampleAt(slot) : null;
+        if (sample == null && (action == null || (action.type() == RewardMenuAction.Type.CLAIM && reverse))) return;
+        if (!holder.schedule()) return;
         try {
             menu.nextTick(() -> {
                 holder.unschedule();
-                if(!allowed(player) || player.getServer().getPlayer(player.getUniqueId()) != player
-                    || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(event.getRawSlot()), action)) return;
-                handle(player,holder,action,reverse);
+                if (!allowed(player) || player.getServer().getPlayer(player.getUniqueId()) != player
+                    || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(slot), action)) return;
+                if (holder.samplesOnly() != samplesOnly || !state.equals(holder.state())) return;
+                if (sample != null) {
+                    if (sample.equals(holder.sampleAt(slot))) menu.sample(player, sample);
+                    return;
+                }
+                handle(player, holder, action, reverse);
             });
         } catch(RuntimeException error) { holder.unschedule(); throw error; }
     }
@@ -73,6 +84,10 @@ public final class RewardListener implements Listener {
             java.util.Map.entry(RewardMenuAction.Type.REFRESH, input -> { input.holder().clearNotices(); menu.refresh(input.player(),input.holder(),false); }),
             java.util.Map.entry(RewardMenuAction.Type.TAGS, input -> { menu.openTags(input.player()); }),
             java.util.Map.entry(RewardMenuAction.Type.COSMETICS, input -> { menu.openCosmetics(input.player()); }),
+            java.util.Map.entry(RewardMenuAction.Type.PREVIEW, input -> {
+                input.holder().toggleSamples();
+                menu.refresh(input.player(), input.holder(), true);
+            }),
             java.util.Map.entry(RewardMenuAction.Type.CLAIM, input -> { claim(input.player(),input.holder(),input.action().value()); })
         );
     }

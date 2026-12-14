@@ -81,6 +81,7 @@ public final class RewardService {
     private final PlayerLookup playerLookup;
     private final LoreItemRewardRuntime loreItemRewardRuntime;
     private volatile Map<String, RewardDefinition> rewards = Map.of();
+    private volatile Map<String, List<RewardDefinition>> privateTagSources = Map.of();
     private final Map<UUID, RewardPlayerState> playerStates = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, Long>> pendingCounterDeltas = new ConcurrentHashMap<>();
@@ -241,6 +242,21 @@ public final class RewardService {
 
     public RewardsConfig getConfig() {
         return config;
+    }
+
+    /** Read-only /cosmetics guidance. Private and invalid cards are never advertised here. */
+    public List<RewardDefinition> publicCosmeticSources(String permission) {
+        if (!isAvailable() || permission == null || !permission.startsWith("enthusia.cosmetics.")) return List.of();
+        return getRewards().values().stream()
+            .filter(reward -> !reward.isHiddenUntilEarned() && !reward.getCriteria().isEmpty())
+            .filter(reward -> reward.getActions().stream().anyMatch(action -> grantsCosmetic(action, permission)))
+            .filter(reward -> areActionsAvailable(reward) && reward.getCriteria().stream().allMatch(this::isCriterionAvailable))
+            .sorted(java.util.Comparator.comparing(RewardDefinition::getId)).toList();
+    }
+
+    private static boolean grantsCosmetic(RewardAction action, String permission) {
+        return action.getType() == RewardActionType.COMMAND && action.getValue() != null
+            && permission.equals(RewardCommandDelivery.findLiteralGrant(action.getValue()));
     }
 
     public Map<String, RewardDefinition> getRewards() {
@@ -833,6 +849,30 @@ public final class RewardService {
         } catch (RuntimeException unavailable) {
             return false;
         }
+    }
+
+    // A hidden reward can own a tag even when an older tag definition has no explicit gate.
+    // Build the reverse index once, never walk every reward on a menu/animation tick.
+    static Map<String, List<RewardDefinition>> previewGates(java.util.Collection<RewardDefinition> rows) {
+        Map<String, List<RewardDefinition>> sources = new LinkedHashMap<>();
+        for (var reward : rows) {
+            if (!reward.isHiddenUntilEarned()) continue;
+            for (var action : reward.getActions()) {
+                if (action.getType() == RewardActionType.TAG && action.getValue() != null) {
+                    sources.computeIfAbsent(action.getValue().toLowerCase(Locale.ROOT), ignored -> new ArrayList<>())
+                        .add(reward);
+                }
+            }
+        }
+        sources.replaceAll((key, value) -> List.copyOf(value));
+        return Map.copyOf(sources);
+    }
+
+    public boolean blocksSample(Player viewer, org.enthusia.tags.TagDefinition tag) {
+        var sources = privateTagSources.get(tag.getId().toLowerCase(Locale.ROOT));
+        if (sources == null) return false;
+        return sources.stream().anyMatch(source -> rewards.get(source.getId().toLowerCase(Locale.ROOT)) != source
+            || !canReveal(viewer, source));
     }
 
     public boolean canRevealTag(Player player, org.enthusia.tags.TagDefinition tag) {
@@ -2951,6 +2991,7 @@ public final class RewardService {
                     .withIconModel(iconModel(section.getString(id + ".icon-model"), id))
                     .withAnnounceCompletion(announceCompletionFlag(section, id)));
         }
+        privateTagSources = previewGates(loadedRewards.values());
         rewards = java.util.Collections.unmodifiableMap(loadedRewards);
     }
 

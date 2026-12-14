@@ -28,7 +28,7 @@ class RewardCommandDeliveryTest {
     @Test void allBundledPermissionCommandsUseUuidNotNameWithoutFingerprintMigration() throws Exception {
         var templates = Files.readAllLines(Path.of("src/main/resources/rewards.yml")).stream().map(String::trim)
             .filter(s -> s.startsWith("id: \"lp user ")).map(s -> s.substring(5,s.length()-1)).toList();
-        assertEquals(6, templates.size());
+        assertEquals(70, templates.size()); // 6 existing grants + 64 cosmetic-only unlocks
         for (String template : templates) {
             assertTrue(RewardCommandDelivery.execute(id,"UntrustedName",template,(uuid, node) -> {
                 assertEquals(id,uuid); assertTrue(template.endsWith(" " + node + " true"));
