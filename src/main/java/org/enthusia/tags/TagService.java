@@ -215,7 +215,8 @@ public final class TagService implements TagVisibilityService {
             return false;
         }
         String canonicalText = TagTextFormat.canonicalMiniMessage(tagText);
-        plugin.getConfig().set("tags." + key + ".tag-text", canonicalText);
+        String configured = HolidayTagCatalog.configuredId(plugin.getConfig(), key);
+        plugin.getConfig().set("tags." + configured + ".tag-text", canonicalText);
         plugin.saveConfig();
         registerTag(new TagDefinition(key, existing.getDisplayName(), canonicalText,
             existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward(), NewYearLettering.afterEdit(existing)));
@@ -590,7 +591,7 @@ public final class TagService implements TagVisibilityService {
             String iconName = section.getString(id + ".icon", "NAME_TAG");
             Material icon = Material.matchMaterial(iconName);
             List<String> description = section.getStringList(id + ".description");
-            TagDefinition definition = new TagDefinition(id, displayName, tagText,
+            TagDefinition definition = new TagDefinition(HolidayTagCatalog.registryId(id), displayName, tagText,
                 icon == null ? Material.NAME_TAG : icon, description, privateRewardReference(section, id),
                 EquippedTagAnimation.from(section.getString(id + ".animation-text")));
             registerTag(NewYearLettering.present(definition, !section.contains(id + ".animation-text")

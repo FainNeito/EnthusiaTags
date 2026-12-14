@@ -505,3 +505,9 @@ Baseline: NativeAdvancementController registered the enthusia projection; existi
 Evidence: Reward loading normalizes IDs but the dated migration checks one spelling. A missing presence category or a custom ID prevents both messages from loading while the default reward still promises both.
 
 - [x] Checked migration, independent registration and displayed bonuses. Four failing regressions passed after the fix. Clean verification passed 433 Java tests, 12 SPEAR checks, 11 companion checks and the shaded SQLite probe. Claims, ownership checks and animation remain unchanged.
+
+## T-2030 [TDD] New Year tag key compatibility (REQ-2030)
+
+Evidence: The registry normalizes keys but the catalog installer creates a second lowercase YAML entry. A regression with custom Harbor and Beacon titles failed when installation shadowed First Light.
+
+- [x] Verified both title IDs against a mixed-case catalog. The same fixture now retains custom text, loads the two canonical ownership IDs and writes a staff edit to the original YAML key.

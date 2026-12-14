@@ -3,7 +3,9 @@ package org.enthusia.tags;
 import org.bukkit.configuration.file.FileConfiguration;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Seasonal event and staff-recognition tags granted with {@code tag give <player> <id>} (REQ-910).
@@ -11,6 +13,7 @@ import java.util.Map;
  * without overwriting administrator edits, like {@link FrontierPortableTagCatalog}.
  */
 final class HolidayTagCatalog {
+    private static final Set<String> NEW_YEAR = Set.of("first_light_2027", "dawn_2027");
     private static final List<HolidayTag> DEFINITIONS = List.of(
         // Unlike repeatable holiday hunts, these two looks commemorate one specific turn of the year.
         tag("first_light_2027", "<bold><gradient:#EA504D:#FFCF59:#FFF2D7>First Light</gradient></bold> <#FFE7A5>2027", "FIREWORK_ROCKET",
@@ -70,7 +73,7 @@ final class HolidayTagCatalog {
         FileConfiguration config = plugin.getConfig();
         boolean changed = false;
         for (HolidayTag tag : DEFINITIONS) {
-            String root = "tags." + tag.id();
+            String root = "tags." + configuredId(config, tag.id());
             changed |= install(config, root + ".display-name", tag.displayName());
             changed |= install(config, root + ".tag-text", tag.displayName());
             changed |= install(config, root + ".icon", tag.icon());
@@ -81,6 +84,19 @@ final class HolidayTagCatalog {
             plugin.getLogger().info("Installed missing holiday reward tag definitions.");
         }
         return changed;
+    }
+
+    /** The claim ledger stores lowercase IDs. YAML edits must still use the original spelling. */
+    static String registryId(String configured) {
+        String canonical = configured.toLowerCase(Locale.ROOT);
+        return NEW_YEAR.contains(canonical) ? canonical : configured;
+    }
+
+    static String configuredId(FileConfiguration config, String canonical) {
+        if (!NEW_YEAR.contains(canonical)) return canonical;
+        var tags = config.getConfigurationSection("tags");
+        if (tags == null || tags.contains(canonical)) return canonical;
+        return tags.getKeys(false).stream().filter(canonical::equalsIgnoreCase).findFirst().orElse(canonical);
     }
 
     static List<HolidayTag> tags() {
