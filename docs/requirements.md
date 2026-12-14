@@ -188,13 +188,13 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 ## Private cosmetic catalog
 
 - REQ-1159: WHEN a player with normal menu access right-clicks an available or locked cosmetic THE SYSTEM SHALL show a private bounded effect or message sample, label the server-managed Original options honestly and keep public effects, equipment, permissions, ownership and rewards unchanged.
-- REQ-1160: WHEN a player browses public tag previews or a tag reward THE SYSTEM SHALL display only revealable registered styles, use their actual text and animation, retain the owned collection, reject stale or hidden choices and keep preview separate from claims.
+- REQ-1162: WHEN a player browses public tag previews or a tag reward THE SYSTEM SHALL display only revealable registered styles, use their actual text and animation, retain the owned collection, reject stale or hidden choices and keep preview separate from claims.
 
 ## Cosmetic milestones and touch previews
 
-- REQ-1161: WHEN upgrading the reward catalogue THE SYSTEM SHALL preserve case-insensitive reward IDs and existing grants, and SHALL advertise only public cosmetic unlocks whose full claim configuration is available.
-- REQ-1162: WHEN a player enters a public preview view THE SYSTEM SHALL let ordinary taps sample eligible cards without selecting, clearing, claiming or retrying them and SHALL reject stale callbacks.
-- REQ-1163: WHEN displaying a parent reward summary THE SYSTEM SHALL count each visible reward in its subtree once without changing list filters or claim eligibility.
+- REQ-1163: WHEN upgrading the reward catalogue THE SYSTEM SHALL preserve case-insensitive reward IDs and existing grants, and SHALL advertise only public cosmetic unlocks whose full claim configuration is available.
+- REQ-1164: WHEN a player enters a public preview view THE SYSTEM SHALL let ordinary taps sample eligible cards without selecting, clearing, claiming or retrying them and SHALL reject stale callbacks.
+- REQ-1165: WHEN displaying a parent reward summary THE SYSTEM SHALL count each visible reward in its subtree once without changing list filters or claim eligibility.
 
 ## First Light 2027
 
