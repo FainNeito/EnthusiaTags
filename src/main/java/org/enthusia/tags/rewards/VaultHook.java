@@ -35,6 +35,20 @@ public final class VaultHook {
         return economy != null;
     }
 
+    /** Main-thread preview only. Do not rebind a provider or change the claim path. */
+    public boolean isCurrentProvider() {
+        if (economy == null || economyClass == null) {
+            return false;
+        }
+        try {
+            var current = Bukkit.getServicesManager().getRegistration(economyClass);
+            return current != null && current.getProvider() == economy && current.getPlugin().isEnabled()
+                && Boolean.TRUE.equals(economyClass.getMethod("isEnabled").invoke(economy));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError unavailable) {
+            return false;
+        }
+    }
+
     public double getBalance(Player player) {
         if (economy == null) {
             return 0.0;
