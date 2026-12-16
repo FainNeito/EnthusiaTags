@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -210,5 +211,52 @@ class RewardGuideTest {
         verify(service, never()).getRewards();
         verify(service, never()).previewGuideGold(any(), any());
         verify(service, never()).claimAsync(any(Player.class), any(RewardDefinition.class));
+    }
+
+    @Test void themedLinksKeepLabelsCommandsAndWarningContrast() {
+        var guide = ready();
+        guide.open(player, null);
+        var plain = PlainTextComponentSerializer.plainText();
+        assertEquals("Enthusia | Choose your next goal", plain.serialize(messages.getFirst()));
+        assertEquals(TextColor.color(0xFFCF1F), messages.getFirst().color());
+        assertEquals(TextColor.color(0xC0261D), messages.getFirst().children().getFirst().color());
+        assertEquals(TextColor.color(0xFFF6E0), messages.getFirst().children().getLast().color());
+        assertLink(messages.get(1), "Build and earn", "/rewards guide build");
+        assertEquals(TextColor.color(0xAD914B), messages.get(2).color());
+        messages.clear();
+        when(service.previewGuideGold(player, goal)).thenReturn(CompletableFuture.completedFuture(GoldEligibility.BLOCKED));
+        guide.open(player, "build");
+        callbacks.getFirst().run();
+        assertLink(messages.getLast(), "Open goal", "/rewards open goal");
+        var warning = messages.stream().filter(m -> plain.serialize(m).contains("Gold is unavailable")).findFirst().orElseThrow();
+        assertEquals(TextColor.color(0xFFD0C6), warning.color());
+        assertTrue(messages.stream().noneMatch(m -> plain.serialize(m).contains("100 Gold")));
+    }
+
+    @Test void rewardAuthorsKeepExplicitColorsAndEmptyDescriptionLines() {
+        var guide = ready();
+        var custom = new RewardDefinition("custom", "&d&lAuthor Title", List.of("&aCustom", "", "Plain"),
+            null, List.of(), goal.getActions(), "mining");
+        config.set("rewards.guide.paths.build", List.of("custom"));
+        when(service.getRewards()).thenReturn(Map.of("custom", custom));
+        when(service.isGuideGoalReady(player, custom)).thenReturn(true);
+        when(service.previewGuideGold(player, custom)).thenReturn(CompletableFuture.completedFuture(GoldEligibility.ALLOWED));
+        guide.open(player, "build");
+        callbacks.getFirst().run();
+        var plain = PlainTextComponentSerializer.plainText();
+        assertEquals("Author Title", plain.serialize(messages.get(1)));
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.LIGHT_PURPLE, messages.get(1).color());
+        assertTrue(messages.get(1).hasDecoration(net.kyori.adventure.text.format.TextDecoration.BOLD));
+        assertEquals(net.kyori.adventure.text.format.NamedTextColor.GREEN, messages.get(2).color());
+        assertEquals("", plain.serialize(messages.get(3)));
+        assertEquals(TextColor.color(0xFFF6E0), messages.get(4).color());
+    }
+
+    private static void assertLink(Component line, String text, String command) {
+        assertEquals("[" + text + "]", PlainTextComponentSerializer.plainText().serialize(line));
+        assertEquals(ClickEvent.runCommand(command), line.clickEvent());
+        assertEquals(TextColor.color(0xC0261D), line.color());
+        assertEquals(TextColor.color(0xFFCF1F), line.children().getFirst().color());
+        assertEquals(text, PlainTextComponentSerializer.plainText().serialize(line.children().getFirst()));
     }
 }

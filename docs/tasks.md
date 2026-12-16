@@ -550,3 +550,9 @@ Status: Reconciled the 4382258 source (447 tests, 12 SPEAR tests, 11 bootstrap t
 References: REQ-928 through REQ-932, REQ-942 through REQ-944 and REQ-1171.
 Evidence: The fork at 5e14a0b includes provider observation, categories, KOTH menus and daily discovery, but not the optional guide at bbe6820. The historical guide branch also carries unrelated monetary defaults which must not be installed.
 Acceptance: When explicitly enabled, use only the current reward catalog and verified evidence. Preserve disabled behavior, hidden entries, existing manual claims, delivery and KOTH routes. Verify normal players can use the guide through the existing public rewards command without exposing staff commands.
+
+## T-1172 - Theme retention messages without changing behavior
+
+References: REQ-1172 and REQ-1173.
+Evidence: At 8ff46d7 the discovery offer is one flat gold line, reset and claim messages use default text, and the guide uses separate named colors. The daily animation and final menu both render the same seven-day track.
+Acceptance: Preserve authorization and visible copy, clickable navigation, administrator-provided reward formatting, claim eligibility, payout, sounds and config. Apply colors only to the daily player experience and optional guide; do not restyle unrelated menus.

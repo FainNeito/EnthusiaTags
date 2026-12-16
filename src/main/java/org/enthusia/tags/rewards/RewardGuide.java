@@ -6,7 +6,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
+import org.enthusia.tags.RetentionPalette;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -35,13 +35,32 @@ final class RewardGuide {
     }
 
     void showUsage(Player player) {
-        String example = allowed(player) ? "/rewards guide build, social or combat." : "/rewards to browse rewards.";
-        player.sendMessage(Component.text("Use " + example, NamedTextColor.GRAY));
+        if (!allowed(player)) {
+            player.sendMessage(browseHint("", "rewards."));
+            return;
+        }
+        player.sendMessage(Component.text("Use ", RetentionPalette.CREAM)
+            .append(Component.text("/rewards guide", RetentionPalette.GOLD))
+            .append(Component.text(" build, social or combat.")));
+    }
+
+    private static Component browseHint(String notice, String destination) {
+        return Component.text(notice, RetentionPalette.WARNING)
+            .append(Component.text("Use ", RetentionPalette.CREAM))
+            .append(Component.text("/rewards", RetentionPalette.GOLD))
+            .append(Component.text(" to browse " + destination, RetentionPalette.CREAM));
+    }
+
+    private static Component link(String label, String command) {
+        return Component.text("[", RetentionPalette.CRIMSON)
+            .append(Component.text(label, RetentionPalette.GOLD))
+            .append(Component.text("]"))
+            .clickEvent(ClickEvent.runCommand(command));
     }
 
     void open(Player player, String path) {
         if (!allowed(player)) {
-            player.sendMessage(Component.text("The reward guide is unavailable. Use /rewards to browse rewards."));
+            player.sendMessage(browseHint("The reward guide is unavailable. ", "rewards."));
             return;
         }
         if (path == null) {
@@ -57,7 +76,7 @@ final class RewardGuide {
         if (pending.size() >= MAX_PENDING || pending.contains(playerId)) return;
         RewardDefinition target = findGoal(player, selected);
         if (target == null) {
-            player.sendMessage(Component.text("No new goal is available for this path right now. Use /rewards to browse your progress."));
+            player.sendMessage(browseHint("No new goal is available for this path right now. ", "your progress."));
             return;
         }
         if (!pending.add(playerId)) return;
@@ -84,27 +103,24 @@ final class RewardGuide {
     }
 
     private void showPaths(Player player) {
-        player.sendMessage(Component.text("Enthusia", NamedTextColor.GOLD)
-            .append(Component.text(" | Choose your next goal", NamedTextColor.WHITE)));
+        player.sendMessage(Component.text("Enthusia", RetentionPalette.GOLD)
+            .append(Component.text(" | ", RetentionPalette.CRIMSON))
+            .append(Component.text("Choose your next goal", RetentionPalette.CREAM)));
         for (String choice : PATHS) {
             String name = switch (choice) {
                 case "build" -> "Build and earn";
                 case "social" -> "Social and explore";
                 default -> "Fight and compete";
             };
-            Component label = Component.text("[" + name + "]", NamedTextColor.GOLD);
-            if (findGoal(player, choice) != null) {
-                label = label.clickEvent(ClickEvent.runCommand("/rewards guide " + choice));
-            } else {
-                label = Component.text(name + ": no new goal available right now", NamedTextColor.GRAY);
-            }
-            player.sendMessage(label);
+            player.sendMessage(findGoal(player, choice) == null
+                ? Component.text(name + ": no new goal available right now", RetentionPalette.COPPER)
+                : link(name, "/rewards guide " + choice));
         }
     }
 
     private void preview(Player player, UUID playerId, RewardDefinition target) {
         long generation = service.getGuideGeneration();
-        player.sendMessage(Component.text("Checking your goal...", NamedTextColor.GRAY));
+        player.sendMessage(Component.text("Checking your goal...", RetentionPalette.PALE_GOLD));
         service.previewGuideGold(player, target).whenComplete((gold, failure) -> {
             try {
                 plugin.getServer().getScheduler().runTask(plugin, () -> {
@@ -126,21 +142,21 @@ final class RewardGuide {
 
     private void render(Player player, RewardDefinition goal, GoldEligibility gold) {
         var legacy = LegacyComponentSerializer.legacyAmpersand();
-        player.sendMessage(legacy.deserialize(goal.getName()));
-        goal.getDescription().forEach(line -> player.sendMessage(legacy.deserialize(line)));
+        player.sendMessage(legacy.deserialize(goal.getName()).colorIfAbsent(RetentionPalette.GOLD));
+        goal.getDescription().forEach(line -> player.sendMessage(legacy.deserialize(line).colorIfAbsent(RetentionPalette.CREAM)));
         for (RewardCriterion criterion : goal.getCriteria()) {
             String label = goal.getCriteria().size() == 1 ? "Progress" : RewardMenuText.criterionLabel(criterion);
-            player.sendMessage(Component.text(label + ": " + service.formatProgress(player, criterion), NamedTextColor.GRAY));
+            player.sendMessage(Component.text(label + ": ", RetentionPalette.CREAM)
+                .append(Component.text(service.formatProgress(player, criterion), RetentionPalette.PALE_GOLD)));
         }
         renderActions(player, goal, gold);
-        player.sendMessage(Component.text("[Open goal]", NamedTextColor.GOLD)
-            .clickEvent(ClickEvent.runCommand("/rewards open " + goal.getId())));
+        player.sendMessage(link("Open goal", "/rewards open " + goal.getId()));
     }
 
     private void renderActions(Player player, RewardDefinition goal, GoldEligibility gold) {
         for (RewardAction action : goal.getActions()) {
             if (!action.isGoldNetworkLimited() || gold == GoldEligibility.ALLOWED) {
-                player.sendMessage(Component.text(presentation.action(action, goal), NamedTextColor.WHITE));
+                player.sendMessage(Component.text(presentation.action(action, goal), RetentionPalette.AMBER));
             }
         }
         if (goal.getActions().stream().anyMatch(RewardAction::isGoldNetworkLimited)) {
@@ -149,7 +165,8 @@ final class RewardGuide {
                 case BLOCKED -> "Gold is unavailable for this goal on this account. Other rewards may still be available.";
                 case UNKNOWN -> "Gold eligibility is unavailable right now. Check the reward screen for details.";
             };
-            player.sendMessage(Component.text(text, NamedTextColor.GRAY));
+            player.sendMessage(Component.text(text, gold == GoldEligibility.ALLOWED
+                ? RetentionPalette.CREAM : RetentionPalette.WARNING));
         }
     }
 }

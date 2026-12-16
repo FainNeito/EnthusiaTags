@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
-import net.kyori.adventure.text.format.NamedTextColor;
+import org.enthusia.tags.RetentionPalette;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
@@ -55,24 +55,24 @@ final class DailyAnimationRenderer {
     Presentation prepare(DailyMenuModel.View view) {
         List<ItemStack> rewardItems = menuRenderer.rewardItems(view);
         ItemStack currentStreak = menuRenderer.statItem(Material.CLOCK, "Current Streak",
-            view.currentStreak(), NamedTextColor.AQUA);
+            view.currentStreak(), RetentionPalette.PALE_GOLD);
         ItemStack bestStreak = menuRenderer.statItem(Material.BEACON, "Best Streak",
-            view.bestStreak(), NamedTextColor.GOLD);
+            view.bestStreak(), RetentionPalette.GOLD);
         DailyMenuModel.Day activeReward = view.activeDay() <= DailyMenuModel.TRACK_LENGTH
             ? view.days().get(view.activeDay() - 1)
             : view.days().get(view.days().size() - 1);
 
         return new Presentation(rewardItems, currentStreak, bestStreak,
             menuRenderer.decorativeItem(Material.CLOCK, "Reading your streak...",
-                NamedTextColor.AQUA, false),
+                RetentionPalette.PALE_GOLD, false),
             menuRenderer.decorativeItem(Material.COMPASS, "Aligning seven-day track...",
-                NamedTextColor.BLUE, false),
+                RetentionPalette.CREAM, false),
             menuRenderer.decorativeItem(Material.GOLD_NUGGET,
-                "Current target: Day " + view.activeDay(), NamedTextColor.YELLOW, false),
+                "Current target: Day " + view.activeDay(), RetentionPalette.AMBER, false),
             menuRenderer.decorativeItem(Material.GOLD_INGOT,
-                menuRenderer.rewardText(activeReward.amount()), NamedTextColor.GOLD, false),
+                menuRenderer.rewardText(activeReward.amount()), RetentionPalette.GOLD, false),
             menuRenderer.decorativeItem(Material.EMERALD, "Daily rewards ready",
-                NamedTextColor.GREEN, true));
+                RetentionPalette.GOLD, true));
     }
 
     void renderFrame(Inventory inventory, Presentation presentation,

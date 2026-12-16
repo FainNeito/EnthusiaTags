@@ -13,6 +13,8 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.event.ClickEvent;
 import org.bukkit.Server;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -64,7 +66,11 @@ class DailyReminderTest {
         var message = ArgumentCaptor.forClass(Component.class);
         verify(f.player).sendMessage(message.capture());
         assertEquals(ClickEvent.runCommand("/daily"), message.getValue().clickEvent());
-        assertTrue(((TextComponent) message.getValue()).content().contains("5 Raw Gold"));
+        assertEquals("Today's daily reward: 5 Raw Gold. Use /daily to open the reward menu.",
+            PlainTextComponentSerializer.plainText().serialize(message.getValue()));
+        assertEquals(TextColor.color(0xFFF6E0), message.getValue().color());
+        assertAccent(message.getValue(), "5 Raw Gold", 0xFFCF1F);
+        assertAccent(message.getValue(), "/daily", 0xFFCF1F);
     }
 
     @Test
@@ -155,8 +161,12 @@ class DailyReminderTest {
         f.reminder.claimed(f.player, TODAY, ZONE);
         var message = ArgumentCaptor.forClass(Component.class);
         verify(f.player).sendMessage(message.capture());
-        assertTrue(((TextComponent) message.getValue()).content().contains(
-            "2026-03-09 00:00 (America/Indiana/Indianapolis)"));
+        String localReset = "2026-03-09 00:00 (America/Indiana/Indianapolis)";
+        assertEquals("Your next daily reward resets at " + localReset + ". Use /daily after the reset.",
+            PlainTextComponentSerializer.plainText().serialize(message.getValue()));
+        assertNull(message.getValue().clickEvent(), "Reset is not a second command action");
+        assertAccent(message.getValue(), localReset, 0xF2D887);
+        assertAccent(message.getValue(), "/daily", 0xFFCF1F);
     }
 
     @Test
@@ -220,5 +230,18 @@ class DailyReminderTest {
             reminder.join(player);
             delays.getFirst().run();
         }
+    }
+
+    @Test void menuRetainsTitleWithoutChangingWeight() {
+        assertEquals("Daily Rewards", PlainTextComponentSerializer.plainText().serialize(DailyMenuRenderer.TITLE));
+        assertEquals(TextColor.color(0x962019), DailyMenuRenderer.TITLE.color(),
+            "Gold is for dark overlays; the light chest title needs a darker color");
+        assertEquals(net.kyori.adventure.text.format.TextDecoration.State.NOT_SET,
+            DailyMenuRenderer.TITLE.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD));
+    }
+
+    private static void assertAccent(Component line, String expected, int rgb) {
+        assertTrue(line.children().stream().anyMatch(c -> c instanceof TextComponent part
+            && expected.equals(part.content()) && TextColor.color(rgb).equals(c.color())), expected);
     }
 }

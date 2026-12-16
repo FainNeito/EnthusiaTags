@@ -14,7 +14,7 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.format.NamedTextColor;
+import org.enthusia.tags.RetentionPalette;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
@@ -73,16 +73,23 @@ final class DailyReminder {
     private void show(Session session, Offer offer) {
         if (!current(session) || !offer.date().equals(today.get())) return;
         session.done = true;
-        session.player.sendMessage(Component.text("Today's daily reward: " + rewardText.apply(offer.amount())
-            + ". Use /daily to open the reward menu.", NamedTextColor.GOLD)
+        session.player.sendMessage(Component.text("Today's daily reward: ", RetentionPalette.CREAM)
+            .append(Component.text(rewardText.apply(offer.amount()), RetentionPalette.GOLD))
+            .append(Component.text(". Use "))
+            .append(Component.text("/daily", RetentionPalette.GOLD))
+            .append(Component.text(" to open the reward menu."))
             .clickEvent(ClickEvent.runCommand("/daily")));
     }
 
     void claimed(Player player, LocalDate claimDate, ZoneId zone) {
         if (!eligible(player) || !claimDate.equals(today.get())) return;
         var reset = claimDate.plusDays(1).atStartOfDay(zone);
-        player.sendMessage(Component.text("Your next daily reward resets at " + reset.toLocalDate()
-            + " " + reset.toLocalTime() + " (" + zone.getId() + "). Use /daily after the reset."));
+        player.sendMessage(Component.text("Your next daily reward resets at ", RetentionPalette.CREAM)
+            .append(Component.text(reset.toLocalDate() + " " + reset.toLocalTime() + " (" + zone.getId() + ")",
+                RetentionPalette.PALE_GOLD))
+            .append(Component.text(". Use "))
+            .append(Component.text("/daily", RetentionPalette.GOLD))
+            .append(Component.text(" after the reset.")));
     }
 
     private boolean current(Session session) {

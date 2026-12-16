@@ -221,3 +221,8 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-944: WHEN a provider guide goal is shown THE SYSTEM SHALL explain its configured description and manual reward navigation without executing provider actions or promising Gold before the existing read-only eligibility preview.
 
 - REQ-1171: WHILE the optional guide is enabled THE SYSTEM SHALL exclude hidden and unsupported goals and preserve KOTH, focused rewards and existing command permissions without installing historical payouts.
+
+## Retention presentation
+
+- REQ-1172: WHEN a player views daily reward or opt-in guide messages THE SYSTEM SHALL use the shared cream body, gold actions, muted copper and warning palette while preserving all visible wording, amount and date substitutions, author-defined styling and click actions.
+- REQ-1173: WHEN the daily menu or animation displays reward details THE SYSTEM SHALL apply the presentation palette to its title, labels and lore without changing slots, materials, timing, sounds, interaction, maintenance handling or payments.
