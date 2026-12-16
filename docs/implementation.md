@@ -102,3 +102,15 @@ First Light migration respects existing reward IDs regardless of case. Both New 
 ExpressStatsReader imports the reviewed canonical PR26 implementation at111154b: distinct case-normalized other correspondents, delivery acknowledgment, return isolation, optional museum-table exclusion and static bound read-only SQL. The fork's existing reward ownership, holiday menu and renderer pins are unchanged. Historical rows may be unavailable after provider retention; no lifetime ledger is invented and already-earned rewards are not revoked. Consumer fixtures cannot establish provider/client staging acceptance.
 
 Express provider cross-check: Enthusia-Express 704682c uses an INTEGER PRIMARY KEY for mail.id, mapart_submissions.mail_id references that key, and confirms delivered packages with delivery_pending=0. Museum claims can rewrite the mailbox owner, so filtering by sender/recipient alone is not sufficient. The reader retains its selected-session query and current evidence boundary; the legacy schema path does not require a museum table.
+
+## Opt-in retention guide (T-1171)
+
+Only the existing public `/rewards` command gains a path selector. `rewards.guide.enabled` defaults to false. The guide reads at most 16 configured IDs per path, skips unavailable, hidden, interrupted, unsupported and in-flight rewards, and supplies current bundled fallback goals when optional social or duel rewards have not been installed. The fork retains its own catalog: no historical provider payouts, tags, schema bumps, automatic grants or new permissions.
+
+A non-monetary choice needs no ledger read. Gold previews use the existing network-ownership lookup on the storage worker, with at most eight queued or active reads, one outstanding recommendation per player and a three-second timeout. They never reserve, retry or pay. Completion checks the same connection, permission, generation, reward identity and evidence before displaying a result. The existing focused menu rechecks its own access and delivery policy.
+
+Release gate: on both proxy and backend, verify the public rewards root permits guide, its three path arguments and focused navigation for ordinary players. The archived Velocity configuration explicitly allows rewards with no subcommand restriction; a fresh isolated CommandWhitelist fixture is not proof of current live configuration. Never add admin or reload entries. Check the live route separately before opting in.
+
+## Retention presentation (T-1172)
+
+Daily and guide messages share a small Adventure palette. Body text is cream (#FFF6E0), commands and available actions bright gold (#FFCF1F), softer emphasis pale and amber gold (#F2D887 and #EDC330), quiet states muted copper (#AD914B) and warnings peach (#FFD0C6). Crimson (#C0261D) is reserved for small ornaments. On the light chest canvas (#C6C6C6), only the daily inventory title uses deep crimson (#962019) for at least 4.5:1 contrast. Dark-backed chat and lore retain their gold highlights. The guide uses fallback colors on configured descriptions and names; explicit author colors and decorations win. No configuration or reward-definition rewrite is required.

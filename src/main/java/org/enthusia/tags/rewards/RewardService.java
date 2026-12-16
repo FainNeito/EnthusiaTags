@@ -1,5 +1,8 @@
 package org.enthusia.tags.rewards;
 
+import org.enthusia.tags.advancements.domain.GoldEligibility;
+import org.enthusia.tags.advancements.domain.GuideGoalPolicy;
+
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -104,6 +107,8 @@ public final class RewardService {
 
     private RewardStorage storage;
     private ExecutorService claimExecutor;
+    private final java.util.concurrent.atomic.AtomicLong guideGeneration = new java.util.concurrent.atomic.AtomicLong();
+    private final java.util.concurrent.Semaphore guideReads = new java.util.concurrent.Semaphore(8);
     private volatile RewardsConfig config = new RewardsConfig("", "", "", "", 56, false, "", Map.of());
     private BukkitTask flushTask;
     private BukkitTask globalScanTask;
@@ -220,6 +225,7 @@ public final class RewardService {
     }
 
     private void reloadNow() {
+        guideGeneration.incrementAndGet();
         if (lifecycle.get() == ServiceLifecycle.STOPPING || lifecycle.get() == ServiceLifecycle.STOPPED) {
             return;
         }
@@ -896,6 +902,75 @@ public final class RewardService {
     public boolean isComplete(Player player, RewardDefinition reward) {
         if (!isAvailable()) return false;
         return evaluate(player, reward).claimable();
+    }
+
+    long getGuideGeneration() { return guideGeneration.get(); }
+
+    /** Only supported source observations; unknown provider counters are not evidence of zero. */
+    boolean isGuideGoalReady(Player player, RewardDefinition reward) {
+        UUID playerId = player.getUniqueId();
+        if (!isAvailable() || !isPlayerStateLoaded(playerId) || reward.isHiddenUntilEarned()
+                || reward.getActions().isEmpty() || !areActionsAvailable(reward)) return false;
+        String id = reward.getId().toLowerCase(Locale.ROOT);
+        RewardPlayerState state = getLoadedState(playerId);
+        if (state == null || state.hasState("reward-delivery:" + id)
+                || inFlightClaims.contains(playerId + ":" + id)) return false;
+        boolean supportedCounters = reward.getCriteria().stream().allMatch(criterion ->
+            criterion.getSourceType() != RewardSourceType.CUSTOM_COUNTER
+                || GuideGoalPolicy.supportsCounter(criterion.getKey()));
+        if (!supportedCounters) return false;
+        ProgressSnapshot snapshot = getProgressSnapshot(player);
+        return GuideGoalPolicy.supports(evaluate(player, reward, snapshot).status().name(),
+            verifiedAdvancementProgress(player, reward, snapshot) >= 0);
+    }
+
+    CompletableFuture<GoldEligibility> previewGuideGold(
+            Player player, RewardDefinition reward) {
+        var unknown = GoldEligibility.UNKNOWN;
+        if (!isAvailable()) return CompletableFuture.completedFuture(unknown);
+        if (reward.getActions().stream().noneMatch(RewardAction::isGoldNetworkLimited)) {
+            return CompletableFuture.completedFuture(GoldEligibility.ALLOWED);
+        }
+        UUID id = player.getUniqueId();
+        String address = getPlayerIpAddress(player);
+        RewardStorage reader = storage;
+        ExecutorService executor = claimExecutor;
+        if (reader == null || executor == null || !guideReads.tryAcquire()) {
+            return CompletableFuture.completedFuture(unknown);
+        }
+        CompletableFuture<GoldEligibility> future = new CompletableFuture<>();
+        try {
+            executor.execute(() -> {
+                try {
+                    if (!future.isDone()) future.complete(readGuideGold(reader, id, address, reward));
+                } catch (RuntimeException unavailable) {
+                    future.complete(unknown);
+                } finally {
+                    guideReads.release();
+                }
+            });
+        } catch (RuntimeException submissionFailure) {
+            guideReads.release();
+            if (submissionFailure instanceof java.util.concurrent.RejectedExecutionException) {
+                return CompletableFuture.completedFuture(unknown);
+            }
+            throw submissionFailure;
+        }
+        return future.completeOnTimeout(unknown, 3, TimeUnit.SECONDS);
+    }
+
+    private GoldEligibility readGuideGold(
+            RewardStorage reader, UUID id, String address, RewardDefinition reward) {
+        var result = GoldEligibility.ALLOWED;
+        try {
+            for (RewardAction action : reward.getActions()) {
+                if (!action.isGoldNetworkLimited()) continue;
+                var next = reader.previewGoldActionNow(id, reward.getId(), action, actionFingerprint(action), address);
+                if (next == GoldEligibility.BLOCKED) return next;
+                if (next == GoldEligibility.UNKNOWN) result = next;
+            }
+            return result;
+        } catch (SQLException unavailable) { return GoldEligibility.UNKNOWN; }
     }
 
     public RewardEvaluation evaluate(Player player, RewardDefinition reward) {

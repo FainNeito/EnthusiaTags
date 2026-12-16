@@ -26,6 +26,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
+import org.enthusia.tags.RetentionPalette;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -502,7 +503,7 @@ public final class DailyService implements CommandExecutor, Listener {
         if (throwable != null) {
             plugin.getLogger().log(Level.WARNING, "Could not load daily menu for " + playerId,
                 unwrapCompletionException(throwable));
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
         if (allowAnimation && animationRenderer.enabled()) {
@@ -611,11 +612,11 @@ public final class DailyService implements CommandExecutor, Listener {
         reminder.dismiss(player);
         UUID playerId = player.getUniqueId();
         if (!accepting.get() || !acceptingClaims.get()) {
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
         if (!claims.add(playerId)) {
-            player.sendMessage(Component.text("Your daily claim is already being processed."));
+            player.sendMessage(Component.text("Your daily claim is already being processed.", RetentionPalette.AMBER));
             return;
         }
 
@@ -639,14 +640,15 @@ public final class DailyService implements CommandExecutor, Listener {
         if (throwable != null) {
             plugin.getLogger().log(Level.WARNING, "Daily claim failed for " + playerId,
                 unwrapCompletionException(throwable));
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
 
-        String message = outcome.claimed()
-            ? "Daily reward claimed: " + menuRenderer.rewardText(outcome.amount())
-            : outcome.message();
-        player.sendMessage(Component.text(message));
+        Component message = outcome.claimed()
+            ? Component.text("Daily reward claimed: ", RetentionPalette.CREAM)
+                .append(Component.text(menuRenderer.rewardText(outcome.amount()), RetentionPalette.GOLD))
+            : Component.text(outcome.message(), RetentionPalette.WARNING);
+        player.sendMessage(message);
         if (outcome.claimed()) {
             animationRenderer.playClaimSound(player);
             reminder.claimed(player, claimDate, zone);
