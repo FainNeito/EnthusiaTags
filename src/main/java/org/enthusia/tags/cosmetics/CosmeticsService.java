@@ -172,14 +172,16 @@ public final class CosmeticsService {
         }
         if (plugin.getConfig().getBoolean("koth-collection.enabled", false)
             && !KothCollection.install(tags.getTagService().getRegistry(), categories.keySet(), cosmetics, koth,
-                plugin.getConfig().getBoolean("koth-collection.pack-fonts", false))) {
+                plugin.getConfig().getBoolean("koth-collection.pack-fonts", false),
+                plugin.getConfig().getBoolean("koth-collection.split-vanilla-rewards", false))) {
             plugin.getLogger().warning("KOTH collection withheld: conflicting IDs or missing cosmetic categories.");
         }
     }
 
     public boolean hasKothBundle(String tagId) {
         if (!(plugin instanceof EnthusiaTagsPlugin tags)) return false;
-        return koth.values().stream().anyMatch(bundle -> bundle.tag().getId().equals(tagId)
+        return KothCollection.installedTitle(tags.getTagService().getRegistry().get(tagId))
+            || koth.values().stream().anyMatch(bundle -> bundle.tag().getId().equals(tagId)
             && tags.getTagService().getRegistry().get(tagId) == bundle.tag()
             && bundle.effects().stream().allMatch(effect -> cosmetics.get(effect.getId()) == effect
                 && koth.get(effect.getId()) == bundle));

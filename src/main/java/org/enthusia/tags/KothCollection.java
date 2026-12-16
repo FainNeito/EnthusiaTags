@@ -61,13 +61,61 @@ public final class KothCollection {
             null, EquippedTagAnimation.kothTitle(animated)), bundle.title(), bundle.effects());
     }).toList();
 
+    private static final List<Bundle> EXTRA = buildExpansion(false);
+    private static final List<Bundle> EXTRA_PACK = buildExpansion(true);
+
+    public static List<Bundle> expansion(boolean fonts) { return fonts ? EXTRA_PACK : EXTRA; }
+
+    private static List<Bundle> buildExpansion(boolean fonts) {
+        return List.of(
+            milestone(fonts,"Hillbreaker","breaker",50,false,"14d6bd","acffff","Volcanic",
+                kill("volcanic","Volcanic",Material.MAGMA_BLOCK,Particle.FLAME)),
+            milestone(fonts,"Sovereign","sovereign",100,false,"af75ff","ffb7f8",""),
+            milestone(fonts,"King of the Hill","victor",200,false,"ffad18","fff593","Golden Victory",
+                kill("golden_victory","Golden Victory",Material.GOLD_INGOT,Particle.FIREWORK)),
+            milestone(fonts,"United","united",1,true,"32ee94","c3ff85","Guild victory announcement"),
+            milestone(fonts,"Vanguard","vanguard",5,true,"3694ff","89ffff","Guild join message"),
+            milestone(fonts,"Warbound","warbound",25,true,"ff4c18","ffbc51","Crimson Slash",
+                kill("crimson_slash","Crimson Slash",Material.REDSTONE,Particle.CRIT)),
+            milestone(fonts,"Conqueror","conqueror",50,true,"ffbc19","ffffac",""),
+            milestone(fonts,"Dominion","dominion",100,true,"cd124b","ff7890",""),
+            milestone(fonts,"Dynasty","dynasty",200,true,"a969ff","ffc2ff","Dynasty Ascension on guild victory"));
+    }
+
+    private static CosmeticDefinition kill(String id,String title,Material icon,Particle particle) {
+        return effect("koth_"+id,title,"kill",CosmeticType.KILL_PARTICLE,icon,particle,null,24);
+    }
+
+    private static Bundle milestone(boolean fonts,String name,String font,int wins,boolean guild,
+                                    String from,String to,String extra,CosmeticDefinition... effects) {
+        String id="koth_"+name.toLowerCase(java.util.Locale.ROOT).replace(' ','_');
+        String label=fonts ? name.toUpperCase(java.util.Locale.ROOT) : name;
+        String text="<gradient:#"+from+":#"+to+">"+label+"</gradient>";
+        if (fonts) {
+            if (font.equals("dominion")) text="<white></white>";
+            text="<font:koth:"+font+">"+text+"</font>";
+        }
+        var lore=new java.util.ArrayList<String>();
+        lore.add("&b"+wins+" qualifying "+(guild?"Guild":"Solo")+" KOTH "+(wins==1?"win":"wins"));
+        if (!extra.isBlank()) lore.add("&7Also unlocks: &f"+extra);
+        lore.add("&7Progress: &f/koth challenges");
+        lore.add("&7Claim: &f/koth claims");
+        return new Bundle(new TagDefinition(id,text,text,Material.NAME_TAG,lore), name,List.of(effects));
+    }
+
+    public static boolean installedTitle(TagDefinition tag) {
+        return tag!=null && java.util.stream.Stream.concat(EXTRA.stream(),EXTRA_PACK.stream())
+            .anyMatch(b->b.effects().isEmpty() && b.tag()==tag);
+    }
+
     private KothCollection() { }
 
     public record Bundle(TagDefinition tag, String title, List<CosmeticDefinition> effects) { }
 
     public static CosmeticDefinition previewEffect(String tagId, int index) {
         if (index < 0 || index >= 3) return null;
-        return BUNDLES.stream().filter(bundle -> bundle.tag().getId().equals(tagId))
+        return java.util.stream.Stream.concat(BUNDLES.stream(), EXTRA.stream())
+            .filter(bundle -> bundle.tag().getId().equals(tagId) && index < bundle.effects().size())
             .findFirst().map(bundle -> bundle.effects().get(index)).orElse(null);
     }
 
@@ -105,7 +153,14 @@ public final class KothCollection {
     public static boolean install(TagRegistry registry, Set<String> categories,
                                   Map<String, CosmeticDefinition> cosmetics, Map<String, Bundle> requirements,
                                   boolean packFonts) {
-        List<Bundle> bundles = packFonts ? PACK : BUNDLES;
+        return install(registry,categories,cosmetics,requirements,packFonts,false);
+    }
+
+    public static boolean install(TagRegistry registry, Set<String> categories,
+                                  Map<String,CosmeticDefinition> cosmetics, Map<String,Bundle> requirements,
+                                  boolean packFonts,boolean extended) {
+        List<Bundle> bundles = new java.util.ArrayList<>(packFonts ? PACK : BUNDLES);
+        if (extended) bundles.addAll(expansion(packFonts));
         for (Bundle bundle : bundles) {
             if (!canInstall(bundle, registry, categories, cosmetics)) return false;
         }
@@ -130,7 +185,7 @@ public final class KothCollection {
     }
 
     public static void unregister(TagRegistry registry) {
-        for (Bundle bundle : java.util.stream.Stream.concat(BUNDLES.stream(), PACK.stream()).toList()) {
+        for (Bundle bundle : java.util.stream.Stream.of(BUNDLES,PACK,EXTRA,EXTRA_PACK).flatMap(List::stream).toList()) {
             String id = bundle.tag().getId();
             if (registry.get(id) == bundle.tag()) registry.unregister(id);
         }
