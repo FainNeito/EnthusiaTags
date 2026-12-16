@@ -544,3 +544,9 @@ Evidence: The four original Express source/test edits from #12 at a38a0c1 match 
 Acceptance: verify the Express schema and original tests, run the current clean suite and shaded probe, and recheck the final merge independently of live data or staff access.
 
 Status: Reconciled the 4382258 source (447 tests, 12 SPEAR tests, 11 bootstrap tests and shaded SQLite probe passed) and then incorporated the non-overlapping daily discovery merge 5e14a0b. Check the final head separately; the first counts are not evidence for the later source.
+
+## T-1171 - Optional retention guide on the release fork
+
+References: REQ-928 through REQ-932, REQ-942 through REQ-944 and REQ-1171.
+Evidence: The fork at 5e14a0b includes provider observation, categories, KOTH menus and daily discovery, but not the optional guide at bbe6820. The historical guide branch also carries unrelated monetary defaults which must not be installed.
+Acceptance: When explicitly enabled, use only the current reward catalog and verified evidence. Preserve disabled behavior, hidden entries, existing manual claims, delivery and KOTH routes. Verify normal players can use the guide through the existing public rewards command without exposing staff commands.
