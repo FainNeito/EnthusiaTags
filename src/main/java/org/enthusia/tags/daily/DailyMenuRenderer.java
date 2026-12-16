@@ -6,7 +6,8 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
+import org.enthusia.tags.RetentionPalette;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.Inventory;
@@ -16,7 +17,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 final class DailyMenuRenderer {
-    static final Component TITLE = Component.text("Daily Rewards", NamedTextColor.GOLD);
+    static final Component TITLE = Component.text("Daily Rewards", RetentionPalette.GOLD);
     private static final String CURRENCY_LABEL_PATH = "daily.currency-label";
     private static final String DEFAULT_CURRENCY_LABEL = "Raw Gold";
     private static final List<Integer> DAY_SLOTS = List.of(10, 11, 12, 13, 14, 15, 16);
@@ -33,9 +34,9 @@ final class DailyMenuRenderer {
         DailyInventoryHolder holder = DailyInventoryHolder.menu(claimSlot(view), TITLE);
         Inventory inventory = holder.getInventory();
         inventory.setItem(3, statItem(Material.CLOCK, "Current Streak", view.currentStreak(),
-            NamedTextColor.AQUA));
+            RetentionPalette.PALE_GOLD));
         inventory.setItem(5, statItem(Material.BEACON, "Best Streak", view.bestStreak(),
-            NamedTextColor.GOLD));
+            RetentionPalette.GOLD));
 
         List<ItemStack> rewardItems = rewardItems(view);
         for (int index = 0; index < rewardItems.size(); index++) {
@@ -52,21 +53,21 @@ final class DailyMenuRenderer {
         return List.copyOf(items);
     }
 
-    ItemStack statItem(Material material, String label, int value, NamedTextColor color) {
+    ItemStack statItem(Material material, String label, int value, TextColor color) {
         String duration = value == 1 ? "1 day" : value + " days";
         return item(material, Component.text(label, color),
-            List.of(Component.text(duration, NamedTextColor.WHITE)), false);
+            List.of(Component.text(duration, RetentionPalette.CREAM)), false);
     }
 
     ItemStack dayItem(DailyMenuModel.Day day) {
         DailyMenuModel.Status status = day.status();
         boolean maintenancePaused = status.claimable() && DailyMaintenancePolicy.claimsPaused();
-        NamedTextColor displayColor = maintenancePaused ? NamedTextColor.YELLOW : statusColor(status);
+        TextColor displayColor = maintenancePaused ? RetentionPalette.WARNING : statusColor(status);
         List<Component> lore = new ArrayList<>(3);
-        lore.add(Component.text("Amount: ", NamedTextColor.GRAY)
-            .append(Component.text(formatAmount(day.amount()) + " " + currencyLabel(), NamedTextColor.GOLD)));
+        lore.add(Component.text("Amount: ", RetentionPalette.CREAM)
+            .append(Component.text(formatAmount(day.amount()) + " " + currencyLabel(), RetentionPalette.GOLD)));
         if (day.rolling()) {
-            lore.add(Component.text("Day 7+ streak reward", NamedTextColor.LIGHT_PURPLE));
+            lore.add(Component.text("Day 7+ streak reward", RetentionPalette.PALE_GOLD));
         }
         lore.add(Component.text(maintenancePaused
             ? "Paused for maintenance — your streak is protected"
@@ -78,7 +79,7 @@ final class DailyMenuRenderer {
             lore, status.claimable() && !maintenancePaused);
     }
 
-    ItemStack decorativeItem(Material material, String name, NamedTextColor color, boolean glowing) {
+    ItemStack decorativeItem(Material material, String name, TextColor color, boolean glowing) {
         return item(material, Component.text(name, color), List.of(), glowing);
     }
 
@@ -114,13 +115,13 @@ final class DailyMenuRenderer {
         };
     }
 
-    private NamedTextColor statusColor(DailyMenuModel.Status status) {
+    private TextColor statusColor(DailyMenuModel.Status status) {
         return switch (status) {
-            case CLAIMED -> NamedTextColor.GREEN;
-            case CLAIMABLE -> NamedTextColor.GOLD;
-            case UPCOMING -> NamedTextColor.GRAY;
-            case RETRY, PROCESSING -> NamedTextColor.YELLOW;
-            case RECONCILIATION -> NamedTextColor.RED;
+            case CLAIMED -> RetentionPalette.PALE_GOLD;
+            case CLAIMABLE -> RetentionPalette.GOLD;
+            case UPCOMING -> RetentionPalette.COPPER;
+            case PROCESSING -> RetentionPalette.AMBER;
+            case RETRY, RECONCILIATION -> RetentionPalette.WARNING;
         };
     }
 
