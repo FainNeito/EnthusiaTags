@@ -17,7 +17,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 final class DailyMenuRenderer {
-    static final Component TITLE = Component.text("Daily Rewards", RetentionPalette.GOLD);
+    static final Component TITLE = Component.text("Daily Rewards", RetentionPalette.INVENTORY_TITLE);
     private static final String CURRENCY_LABEL_PATH = "daily.currency-label";
     private static final String DEFAULT_CURRENCY_LABEL = "Raw Gold";
     private static final List<Integer> DAY_SLOTS = List.of(10, 11, 12, 13, 14, 15, 16);

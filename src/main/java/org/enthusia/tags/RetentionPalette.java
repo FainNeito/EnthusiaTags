@@ -11,6 +11,8 @@ public final class RetentionPalette {
     public static final TextColor COPPER = TextColor.color(0xAD914B);
     public static final TextColor WARNING = TextColor.color(0xFFD0C6);
     public static final TextColor CRIMSON = TextColor.color(0xC0261D);
+    /** Readable on the native light-gray inventory canvas, not for dark chat or item lore. */
+    public static final TextColor INVENTORY_TITLE = TextColor.color(0x962019);
 
     private RetentionPalette() { }
 }

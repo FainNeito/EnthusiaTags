@@ -234,7 +234,8 @@ class DailyReminderTest {
 
     @Test void menuRetainsTitleWithoutChangingWeight() {
         assertEquals("Daily Rewards", PlainTextComponentSerializer.plainText().serialize(DailyMenuRenderer.TITLE));
-        assertEquals(TextColor.color(0xFFCF1F), DailyMenuRenderer.TITLE.color());
+        assertEquals(TextColor.color(0x962019), DailyMenuRenderer.TITLE.color(),
+            "Gold is for dark overlays; the light chest title needs a darker color");
         assertEquals(net.kyori.adventure.text.format.TextDecoration.State.NOT_SET,
             DailyMenuRenderer.TITLE.decoration(net.kyori.adventure.text.format.TextDecoration.BOLD));
     }
