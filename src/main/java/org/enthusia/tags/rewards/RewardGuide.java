@@ -60,7 +60,20 @@ final class RewardGuide {
             player.sendMessage(Component.text("No new goal is available for this path right now. Use /rewards to browse your progress."));
             return;
         }
-        if (pending.add(playerId)) preview(player, playerId, target);
+        if (!pending.add(playerId)) return;
+        try {
+            preview(player, playerId, target);
+        } catch (RuntimeException unavailable) {
+            releaseFailedPreview(playerId, unavailable);
+        }
+    }
+
+    private void releaseFailedPreview(UUID playerId, RuntimeException failure) {
+        pending.remove(playerId);
+        if (plugin.isEnabled()) {
+            plugin.getLogger().warning("Could not schedule a reward guide preview ("
+                + failure.getClass().getSimpleName() + "). The player can retry.");
+        }
     }
 
     private RewardDefinition findGoal(Player player, String path) {
@@ -100,8 +113,8 @@ final class RewardGuide {
                     if (!canRender(current, player, generation, target) || failure != null) return;
                     render(current, target, gold == null ? GoldEligibility.UNKNOWN : gold);
                 });
-            } catch (org.bukkit.plugin.IllegalPluginAccessException stopped) {
-                pending.remove(playerId);
+            } catch (RuntimeException unavailable) {
+                releaseFailedPreview(playerId, unavailable);
             }
         });
     }

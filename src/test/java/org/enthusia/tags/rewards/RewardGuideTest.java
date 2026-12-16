@@ -163,4 +163,52 @@ class RewardGuideTest {
         assertTrue(text.contains("Golden Apple"));
         assertTrue(text.contains("2"));
     }
+
+    @Test void failedSubmissionNeverLocksFutureRecommendations() {
+        var guide = ready();
+        when(service.previewGuideGold(player, goal))
+            .thenThrow(new IllegalStateException("preview unavailable"))
+            .thenReturn(CompletableFuture.completedFuture(GoldEligibility.ALLOWED));
+        guide.open(player, "build");
+        assertTrue(callbacks.isEmpty());
+        guide.open(player, "build");
+        verify(service, times(2)).previewGuideGold(player, goal);
+        assertEquals(1, callbacks.size());
+        callbacks.getFirst().run();
+        assertEquals(ClickEvent.runCommand("/rewards open goal"), messages.getLast().clickEvent());
+        verify(service, never()).claimAsync(any(Player.class), any(RewardDefinition.class));
+    }
+
+    @Test void schedulerRejectionReleasesSingleFlightWithoutShowingTheStaleResult() {
+        var guide = ready();
+        when(service.previewGuideGold(player, goal))
+            .thenReturn(CompletableFuture.completedFuture(GoldEligibility.ALLOWED));
+        doThrow(new java.util.concurrent.RejectedExecutionException("scheduler unavailable"))
+            .doAnswer(call -> { callbacks.add(call.getArgument(1)); return null; })
+            .when(scheduler).runTask(eq(plugin), any(Runnable.class));
+        guide.open(player, "build");
+        assertTrue(messages.stream().noneMatch(m -> m.clickEvent() != null));
+        guide.open(player, "build");
+        verify(service, times(2)).previewGuideGold(player, goal);
+        assertEquals(1, callbacks.size());
+        callbacks.getFirst().run();
+        assertEquals(ClickEvent.runCommand("/rewards open goal"), messages.getLast().clickEvent());
+    }
+
+    @Test void missingOptionOrRevokedPermissionBlocksDirectNavigation() {
+        var guide = ready();
+        config.set("rewards.guide.enabled", null);
+        guide.open(player, null);
+        guide.open(player, "combat");
+        config.set("rewards.guide.enabled", true);
+        when(player.hasPermission(PERMISSION)).thenReturn(false);
+        guide.open(player, null);
+        guide.open(player, "build");
+        assertEquals(4, messages.size());
+        assertTrue(messages.stream().allMatch(m -> m.clickEvent() == null
+            && PlainTextComponentSerializer.plainText().serialize(m).contains("unavailable")));
+        verify(service, never()).getRewards();
+        verify(service, never()).previewGuideGold(any(), any());
+        verify(service, never()).claimAsync(any(Player.class), any(RewardDefinition.class));
+    }
 }

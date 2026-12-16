@@ -949,11 +949,14 @@ public final class RewardService {
                     guideReads.release();
                 }
             });
-            return future.completeOnTimeout(unknown, 3, TimeUnit.SECONDS);
-        } catch (java.util.concurrent.RejectedExecutionException stopped) {
+        } catch (RuntimeException submissionFailure) {
             guideReads.release();
-            return CompletableFuture.completedFuture(unknown);
+            if (submissionFailure instanceof java.util.concurrent.RejectedExecutionException) {
+                return CompletableFuture.completedFuture(unknown);
+            }
+            throw submissionFailure;
         }
+        return future.completeOnTimeout(unknown, 3, TimeUnit.SECONDS);
     }
 
     private GoldEligibility readGuideGold(
