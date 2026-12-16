@@ -2,8 +2,11 @@ package org.enthusia.tags.rewards;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.OptionalLong;
+import java.util.Set;
 
 /** Pure presentation rules; RewardService remains the sole authority for claiming. */
 public final class RewardMenuModel {
@@ -23,7 +26,7 @@ public final class RewardMenuModel {
     public record Entry(RewardDefinition reward, RewardEvaluation evaluation, List<Reading> readings,
                         int order, int categoryOrder) {
         public Entry { readings = List.copyOf(readings); }
-        public String id() { return reward.getId().toLowerCase(java.util.Locale.ROOT); }
+        public String id() { return reward.getId().toLowerCase(Locale.ROOT); }
         public boolean claimed() { return evaluation.status() == RewardStatus.CLAIMED; }
         public boolean ready() { return evaluation.status() == RewardStatus.UNLOCKED && evaluation.claimable(); }
         public boolean progressKnown() {
@@ -62,6 +65,33 @@ public final class RewardMenuModel {
         int start = index * size;
         return new Page<>(index, count, values.subList(start, (int) Math.min(values.size(), start + (long) size)));
     }
+    /** Aggregate only the visible snapshot; the browser and claim filters stay exact. */
+    static Summary categorySummary(List<Entry> rows, List<RewardCategory> categories, String root) {
+        if (root == null) return summary(rows);
+        var subtree = new HashSet<String>();
+        subtree.add(root.toLowerCase(Locale.ROOT));
+        boolean expanded;
+        do {
+            expanded = false;
+            for (var category : categories) {
+                if (category.parent() != null && subtree.contains(category.parent().toLowerCase(Locale.ROOT))) {
+                    expanded |= subtree.add(category.id().toLowerCase(Locale.ROOT));
+                }
+            }
+        } while (expanded);
+        var seen = new HashSet<String>();
+        var visible = new ArrayList<Entry>();
+        for (var row : rows) {
+            if (inCategory(row.reward(), subtree) && seen.add(row.id())) visible.add(row);
+        }
+        return summary(visible);
+    }
+
+    private static boolean inCategory(RewardDefinition reward, Set<String> subtree) {
+        return subtree.contains(reward.getCategory().toLowerCase(Locale.ROOT))
+            || subtree.contains(AdvancementCategories.category(reward).toLowerCase(Locale.ROOT));
+    }
+
     public static Summary summary(List<Entry> rows) {
         int claimed=0;
         int ready=0;

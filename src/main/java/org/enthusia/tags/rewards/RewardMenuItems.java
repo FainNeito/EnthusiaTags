@@ -17,6 +17,7 @@ final class RewardMenuItems {
         java.util.Map.entry("legacy", "Historical rewards permanently tied to your account."),
         java.util.Map.entry("events", "Champion and special event rewards."),
         java.util.Map.entry("mining", "Gather resources and reach mining milestones."),
+        java.util.Map.entry("cosmetic_milestones", "Earn cosmetics by exploring, mining and fighting."),
         java.util.Map.entry("combat", "Complete combat challenges."),
         java.util.Map.entry("deaths", "Milestones from your less fortunate moments."),
         java.util.Map.entry("economy", "Build your wealth and economic progress."),
@@ -46,6 +47,15 @@ final class RewardMenuItems {
         meta.lore(lines.stream().map(RewardMenuText::component).toList());
         meta.setEnchantmentGlintOverride(glint);
         meta.addItemFlags(ItemFlag.HIDE_ATTRIBUTES, ItemFlag.HIDE_ENCHANTS);
+        item.setItemMeta(meta);
+        return item;
+    }
+    static ItemStack withModel(ItemStack item, String model) {
+        if (model == null) return item;
+        var key = org.bukkit.NamespacedKey.fromString(model);
+        if (key == null) return item;
+        var meta = item.getItemMeta();
+        meta.setItemModel(key);
         item.setItemMeta(meta);
         return item;
     }
@@ -88,11 +98,12 @@ final class RewardMenuItems {
         lore.add(refresh ? "&eClick to refresh this view" : "&7Completed requirements do not auto-claim.");
         return item(Material.BOOK, "&6" + title, lore, false);
     }
-    ItemStack reward(RewardMenuModel.Entry row, boolean claiming, boolean focused, RewardClaimResult notice) {
+    ItemStack reward(RewardMenuModel.Entry row, boolean claiming, boolean focused, RewardClaimResult notice,
+                     boolean samplesOnly) {
         RewardDefinition definition = row.reward();
         List<String> lore = new ArrayList<>();
         if (row.group() != RewardMenuState.Group.ALL) lore.add("&7" + row.group().label());
-        for (String line : definition.getDescription()) {
+        for (String line : service.displayDescription(definition)) {
             for (String wrapped : RewardMenuText.wrap(line, 40)) lore.add("&7" + wrapped);
         }
         lore.add("");
@@ -100,10 +111,16 @@ final class RewardMenuItems {
         lore.add("");
         addRewards(lore, definition);
         lore.add("");
-        addStatus(lore, row.displayState(), claiming);
-        addNotice(lore, notice, claiming);
+        if (samplesOnly) {
+            lore.add(STATUS_LINES.get(row.displayState()).getFirst());
+            lore.add("&7Preview only. Claims are off.");
+        } else {
+            addStatus(lore, row.displayState(), claiming);
+            addNotice(lore, notice, claiming);
+        }
         if (focused) lore.add("&7Opened from your selected goal");
-        return item(definition.getIcon(), (row.claimed() ? "&7" : "&f") + RewardMenuText.plain(definition.getName()), lore, row.ready() && !claiming);
+        return withModel(item(definition.getIcon(), (row.claimed() ? "&7" : "&f") + RewardMenuText.plain(definition.getName()), lore, row.ready() && !claiming),
+            definition.getIconModel());
     }
     private void addRewards(List<String> lore, RewardDefinition definition) {
         if (definition.getActions().isEmpty()) lore.add("&7Reward: &fRecognition only");
@@ -153,7 +170,7 @@ final class RewardMenuItems {
         if (claiming) { lore.add("&6Claiming..."); lore.add("&7Please wait; your claim is being processed."); return; }
         lore.addAll(STATUS_LINES.get(state));
     }
-    private String action(RewardAction action, RewardDefinition reward) {
+    String action(RewardAction action, RewardDefinition reward) {
         return switch(action.getType()) {
             case MONEY -> RewardMenuText.money(action.getAmount());
             case ITEM -> action.getItemAmount() + " × " + itemName(action);

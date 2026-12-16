@@ -19,8 +19,14 @@ import static org.mockito.ArgumentMatchers.*;
 
 class ProductionCollectionPreviewTest {
     @Test void tagPreviewClickNeverSelectsOrClears() throws Exception { previewClick(false); }
+    @Test void ordinaryCatalogTapSamplesInsteadOfSelectingOrClearing() throws Exception {
+        previewClick(false, true);
+    }
     @Test void cosmeticPreviewClickNeverEquips() throws Exception { previewClick(true); }
     private void previewClick(boolean cosmetic) throws Exception {
+        previewClick(cosmetic, false);
+    }
+    private void previewClick(boolean cosmetic, boolean publicCatalog) throws Exception {
         var plugin=mock(EnthusiaTagsPlugin.class);
         var tags=mock(TagService.class); when(tags.getPlugin()).thenReturn(plugin);
         var messages=mock(Messages.class); when(messages.get(anyString())).thenReturn("Preview is read-only"); when(tags.getMessages()).thenReturn(messages);
@@ -41,7 +47,13 @@ class ProductionCollectionPreviewTest {
                 field(listener,"tagService",tags);field(listener,"cosmeticsService",cosmetics);field(listener,"cosmeticsMenu",menu);
                 listener.onInventoryClick(event);
             } else {
-                when(top.getHolder()).thenReturn(new TagMenuHolder(tags,"all",0,true));
+                var holder = new TagMenuHolder(tags, publicCatalog ? "catalog" : "all", 0, !publicCatalog);
+                if (publicCatalog) {
+                    when(player.hasPermission("enthusia.tags.admin")).thenReturn(false);
+                    holder.bindSample(19, new TagDefinition("example", "Example", "Example",
+                        org.bukkit.Material.NAME_TAG, java.util.List.of()));
+                }
+                when(top.getHolder()).thenReturn(holder);
                 var listener=mock(TagListener.class,CALLS_REAL_METHODS);
                 var menu=mock(TagMenu.class);var key=new org.bukkit.NamespacedKey("enthusiatags","tag_id");when(menu.getTagIdKey()).thenReturn(key);when(data.get(eq(key),eq(PersistentDataType.STRING))).thenReturn("example");
                 field(listener,"tagService",tags);field(listener,"tagMenu",menu);
@@ -51,7 +63,8 @@ class ProductionCollectionPreviewTest {
         verify(event).setCancelled(true);
         verify(tags,never()).setSelectedTag(any(),any());
         verify(cosmetics,never()).toggleCosmetic(any(),any());
-        verify(player).sendMessage(any(net.kyori.adventure.text.Component.class));
+        if (publicCatalog) verify(tags).previewTags(eq(player), anyList());
+        else verify(player).sendMessage(any(net.kyori.adventure.text.Component.class));
     }
     private static void field(Object object,String name,Object value) throws Exception {
         var field=object.getClass().getDeclaredField(name);field.setAccessible(true);field.set(object,value);

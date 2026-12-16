@@ -17,11 +17,16 @@ public final class RewardMenuHolder implements InventoryHolder {
     private List<String> visibleIds = List.of();
     private int totalPages = 1;
     private boolean scheduled;
+    private boolean samplesOnly;
+    private final Map<Integer, Sample> samples = new LinkedHashMap<>();
+
     public RewardMenuHolder(RewardService service) { this(service, RewardMenuState.dashboard()); }
     public RewardMenuHolder(RewardService service, String category, int page) {
         this(service, category == null ? RewardMenuState.dashboard().withPage(page) : RewardMenuState.category(category).withPage(page));
     }
     public RewardMenuHolder(RewardService service, RewardMenuState state) { this.rewardService = service; this.browserState = state; }
+    boolean samplesOnly() { return samplesOnly; }
+    void toggleSamples() { samplesOnly = !samplesOnly; }
     public RewardService getRewardService() { return rewardService; }
     public String getCategory() { return browserState.category(); }
     public int getPage() { return browserState.page(); }
@@ -32,9 +37,22 @@ public final class RewardMenuHolder implements InventoryHolder {
     public void page(List<String> ids, int pages, int selectedPage) {
         visibleIds = List.copyOf(ids); totalPages = Math.max(1, pages); browserState = browserState.withPage(selectedPage);
     }
-    public void clearActions() { actions.clear(); }
+    record Sample(RewardDefinition reward, List<org.enthusia.tags.TagDefinition> tags,
+                  org.enthusia.tags.cosmetics.CosmeticDefinition cosmetic) {
+        Sample(RewardDefinition reward, List<org.enthusia.tags.TagDefinition> tags) {
+            this(reward, tags, null);
+        }
+        Sample { tags = List.copyOf(tags); }
+    }
+
+    void bindSample(int slot, Sample sample) { samples.put(slot, sample); }
+    Sample sampleAt(int slot) { return samples.get(slot); }
+    public void clearActions() { actions.clear(); samples.clear(); }
     public void action(int slot, RewardMenuAction action) { actions.put(slot, action); }
-    public RewardMenuAction action(int slot) { return actions.get(slot); }
+    public RewardMenuAction action(int slot) {
+        var bound = actions.get(slot);
+        return samplesOnly && bound != null && bound.type() == RewardMenuAction.Type.CLAIM ? null : bound;
+    }
     public boolean schedule() { if (scheduled) return false; scheduled = true; return true; }
     public void unschedule() { scheduled = false; }
     public RewardClaimResult notice(String id) { return notices.get(id); }

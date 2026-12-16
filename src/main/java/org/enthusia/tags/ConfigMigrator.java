@@ -3,6 +3,7 @@ package org.enthusia.tags;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.enthusia.tags.rewards.CosmeticMilestoneMigration;
 
 import java.io.File;
 import java.io.IOException;
@@ -19,7 +20,7 @@ public final class ConfigMigrator {
     private static final String REWARDS_RESOURCE = "rewards.yml";
 
     public static final int CURRENT_CONFIG_VERSION = 7;
-    private static final int REWARDS_CONFIG_VERSION = 7;
+    private static final int REWARDS_CONFIG_VERSION = 11;
     private static final DateTimeFormatter BACKUP_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 
     private final JavaPlugin plugin;
@@ -65,6 +66,10 @@ public final class ConfigMigrator {
                 changed = true;
             }
             changed |= copyMissing(defaults, config, "", resourceName, report);
+            if (REWARDS_RESOURCE.equals(resourceName)) {
+                changed |= RememberedRewardMigration.addIfMissing(config, defaults, report);
+                changed |= FirstLightRewardMigration.addIfMissing(config, defaults, report);
+            }
             if (REWARDS_RESOURCE.equals(resourceName)
                 && ActivePlaytimeRewardMigration.needsUpdate(config, defaults)) {
                 if (existingVersion >= targetVersion) backup(file, resourceName, report);
@@ -99,7 +104,31 @@ public final class ConfigMigrator {
             if (existingVersion < 5) {
                 changed |= RewardConfigV5Migration.migrateRewards(config, defaults, report);
             }
+            if (existingVersion < 9) {
+                changed |= RewardAnnouncementMigration.migrate(config, report);
+            }
+            if (existingVersion < 10) {
+                changed |= RetiredChickenRewardMigration.migrate(config, report);
+            }
+            if (existingVersion < 11) {
+                int added = CosmeticMilestoneMigration.addMissing(config, defaults);
+                if (added > 0) {
+                    report.added("rewards.yml: added " + added + " cosmetic milestones");
+                    changed = true;
+                }
+            }
             return changed;
+        }
+        if ("cosmetics.yml".equals(resourceName) && existingVersion < 4) {
+            var heartbeat = config.getConfigurationSection("cosmetics.heartbeat");
+            if (heartbeat != null && "misc".equalsIgnoreCase(heartbeat.getString("category"))
+                && "TRAIL_PARTICLE".equalsIgnoreCase(heartbeat.getString("type"))
+                && "HEART".equalsIgnoreCase(heartbeat.getString("particle"))
+                && "enthusia.cosmetics.heartbeat".equalsIgnoreCase(heartbeat.getString("permission"))) {
+                heartbeat.set("category", "trail");
+                report.migrated("cosmetics.yml: made the legacy Heartbeat trail equippable");
+                return true;
+            }
         }
         if ("messages.yml".equals(resourceName) && existingVersion < 3) {
             return RewardConfigV5Migration.migrateMessages(config, report);

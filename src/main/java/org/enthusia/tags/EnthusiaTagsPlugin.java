@@ -6,6 +6,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.enthusia.tags.api.TagVisibilityService;
 import org.enthusia.tags.advancements.NativeAdvancementController;
+import org.enthusia.tags.advancements.ProviderRewardTracker;
 import org.enthusia.tags.cosmetics.RoseChatPresenceHook;
 import org.enthusia.tags.cosmetics.CosmeticsCommand;
 import org.enthusia.tags.cosmetics.CosmeticsListener;
@@ -36,6 +37,7 @@ public final class EnthusiaTagsPlugin extends JavaPlugin {
     private LoreItemRewardRuntime loreItemRewardRuntime;
     private LoreItemRewardAdmin loreItemRewardAdmin;
     private NativeAdvancementController nativeAdvancements;
+    private ProviderRewardTracker providerRewards;
     private RewardMenu rewardMenu;
 
     @Override
@@ -61,6 +63,10 @@ public final class EnthusiaTagsPlugin extends JavaPlugin {
         rewardService = new RewardService(this, tagService, messages, performanceMonitor);
         dailyService = new DailyService(this);
 
+        // Reward actions are validated against the tag registry during rewardService.enable().
+        // Install bundled definitions before that registry is loaded, including on first startup.
+        FrontierPortableTagCatalog.ensureInstalled(this);
+        HolidayTagCatalog.ensureInstalled(this);
         tagService.enable();
         cosmeticsService.enable();
         rewardService.enable();
@@ -87,10 +93,11 @@ public final class EnthusiaTagsPlugin extends JavaPlugin {
         Bukkit.getServicesManager().register(TagVisibilityService.class, tagService, this, ServicePriority.Normal);
         registerListeners();
         registerCommands();
+        if (rewardService.isAvailable()) providerRewards = new ProviderRewardTracker(this, rewardService);
         if (getConfig().getBoolean("advancements.enabled", true)
             && Bukkit.getPluginManager().isPluginEnabled("EnthusiaAdvancements")) {
             try {
-                nativeAdvancements = new NativeAdvancementController(this, rewardService);
+                nativeAdvancements = new NativeAdvancementController(this, rewardService, providerRewards);
             } catch (RuntimeException | LinkageError ex) {
                 getLogger().warning("Native advancement track unavailable; rewards remain accessible: " + ex.getMessage());
             }
@@ -104,6 +111,7 @@ public final class EnthusiaTagsPlugin extends JavaPlugin {
     public void onDisable() {
         if (rewardMenu != null) rewardMenu.close();
         if (nativeAdvancements != null) nativeAdvancements.close();
+        if (providerRewards != null) providerRewards.close();
         Bukkit.getServicesManager().unregister(tagService);
         if (rewardTracker != null) {
             rewardTracker.stop();
@@ -163,6 +171,7 @@ public final class EnthusiaTagsPlugin extends JavaPlugin {
         performanceMonitor.reload();
         messages.reload();
         tagService.reloadAll();
+        if (providerRewards != null) providerRewards.resetSessions();
         rewardService.reload();
         if (loreItemRewardRuntime != null) {
             loreItemRewardRuntime.kickRetries();

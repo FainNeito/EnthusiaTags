@@ -1,5 +1,11 @@
 # EnthusiaTags — SMP Player Guide
 
+## Optional goal guide
+
+When enabled by server staff, `/rewards guide` shows clickable building, social/exploration and combat choices in chat. A choice suggests one available goal and shows progress and rewards; **Open goal** takes you to the existing reward screen. Opening the guide does not complete or claim a reward. Paths without an available supported goal show unavailable; you can still browse `/rewards` normally.
+
+Gold amounts are shown only when eligibility can be checked. Eligibility is checked again at claim time, and shared-network limits can prevent Gold payouts. Other reward components may remain available. This guide defaults disabled and has no automatic join message.
+
 This file documents the player-facing behavior of EnthusiaTags on Enthusia SMP. The main [`README.md`](README.md) contains deeper implementation, recovery, migration, and build details.
 
 The production values below were checked against the live Enthusia configuration on August 22, 2026. The exact achievement/reward definitions remain authoritative in `rewards.yml`, because the server currently contains about 100 separately configured rewards.
@@ -19,7 +25,8 @@ All four are ordinary player commands on Enthusia.
 
 `/tags` opens **Your Tags**, a 54-slot menu containing the tags the player has actually unlocked/been granted.
 
-- Clicking an owned tag equips it.
+- Left-click an owned tag to equip it. Right-click a tag with a preview hint to try it on your action bar without changing your selection.
+- Open **Preview Tags** with the spyglass and tap any listed style to try it. This catalog includes locked styles but never equips or grants one. Some event styles stay hidden until earned.
 - Only **one tag is selected at a time**.
 - The Clear Tag item removes the currently selected tag.
 - If the player owns no tags, the menu shows that state rather than listing tags they cannot use.
@@ -27,9 +34,11 @@ All four are ordinary player commands on Enthusia.
 
 A selected tag is persisted and is used by Enthusia's tag/nametag integrations. The tag display is refreshed after joins, respawns, world changes, teleports, and invisibility-state changes so stale nametags are less likely to remain visible.
 
-The live tag collection includes progression/achievement tags such as **Block Game Addict**, **No Life**, **Grass? Never Heard of It**, **Professional Tree Puncher**, **Diamond Hands**, **No Mercy**, **Silent Killer**, **High Roller**, and many others. The exact available set is configured under `tags:` in the production `config.yml`; players only see tags they own in `/tags`.
+The live tag collection includes progression/achievement tags such as **Block Game Addict**, **No Life**, **Grass? Never Heard of It**, **Professional Tree Puncher**, **Diamond Hands**, **No Mercy**, **Silent Killer**, **High Roller**, and many others. The exact available set is configured under `tags:` in the production `config.yml`; the default filter shows owned tags only.
 
 ## Achievements and rewards
+
+In a reward list, switch the **Preview Only** spyglass on and tap a marked card to try its tag, set of tags, or cosmetic. Unmarked cards do nothing in this mode. Turn the spyglass off before claiming. Right-click remains a preview shortcut in either mode.
 
 `/rewards` opens the progression/reward menu. The current reward catalog is split into these player-facing categories:
 
@@ -140,9 +149,15 @@ Staff can configure sibling/shared-household exceptions so legitimate players on
 - **Quit Messages**
 - **Misc**
 
-A player can have **one selected cosmetic per category at a time**. Clicking an available cosmetic selects it for that category; clicking the already-active cosmetic again turns that category selection off.
+A player can have **one selected cosmetic per category at a time**. Left-click an available cosmetic to select it. Left-click the active cosmetic to turn that category off.
 
 Locked cosmetics remain visible in the menu but cannot be enabled until the player has the required permission/unlock. Available and active items are visually distinguished, with active selections receiving the menu's enchanted/glint marker.
+
+### Private previews
+
+Open a cosmetic category and turn on the **Preview Only** spyglass. Tap a supported cosmetic, even a locked one, or use right-click as a shortcut. Turn the spyglass off to equip items again. Messages appear in your chat; visual effects play briefly in front of you. Look toward open space before trying an effect. Only you see or hear the sample. Try it again by reopening the menu.
+
+**Original** shows a vanilla example. The server's chat formatter can add things such as rank prefixes that aren't part of the sample. A preview doesn't unlock, equip, fire a projectile, drop an item or start a live trail. If the animation is busy, wait a moment before retrying.
 
 The cosmetics menu links back to Tags, so players can move between the two systems without closing and retyping commands.
 

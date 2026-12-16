@@ -6,6 +6,40 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 class AdvancementLayoutTest {
+    @Test void votingAndNameMcAreEarlyButIndependent() {
+        var voting = AdvancementLayout.placement("vote_1", null, 99, 99);
+        var nameMc = AdvancementLayout.placement("namemc_trailmark", null, 99, 99);
+        var mining = AdvancementLayout.placement("starter_pack", null, 99, 99);
+        assertTrue(voting.y() < mining.y());
+        assertEquals(voting.y() + 1, nameMc.y());
+        assertEquals(voting.x(), nameMc.x());
+        assertNull(nameMc.parentId());
+    }
+
+    @Test void halloweenAndChristmasHaveIndependentRoots() {
+        var halloween = AdvancementLayout.placement("watcher_melody", null, 99, 99);
+        var christmas = AdvancementLayout.placement("silent_snow_disc", null, 99, 99);
+        assertNull(halloween.parentId());
+        assertNull(christmas.parentId());
+        assertEquals(halloween.x(), christmas.x());
+        assertTrue(christmas.y() > halloween.y());
+    }
+
+    @Test void firstLightIsOneStandaloneCardUnderTheOtherHolidays() throws Exception {
+        var placement = AdvancementLayout.placement("first_light_2027", null, 99, 99);
+        assertEquals(1, placement.x());
+        assertEquals(41, placement.y());
+        assertNull(placement.parentId());
+        var section = BundledRewardFixture.rewards().getConfigurationSection("first_light_2027");
+        assertNotNull(section);
+        assertEquals("holidays:first_light_2027", section.getString("criteria.show.key"));
+        assertEquals(1, section.getInt("criteria.show.amount"));
+        assertEquals(2, section.getConfigurationSection("rewards").getKeys(false).size());
+        assertEquals("first_light_2027", section.getString("rewards.light.id"));
+        assertEquals("dawn_2027", section.getString("rewards.dawn.id"));
+        assertFalse(section.getBoolean("announce-completion", true));
+    }
+
     @Test void everyBundledRewardHasAnIntentionalPlacement() throws Exception {
         var rewards = BundledRewardFixture.rewards();
         for (String id : rewards.getKeys(false)) {
@@ -28,15 +62,16 @@ class AdvancementLayoutTest {
         var combat = AdvancementLayout.placement("deadeye", null, 99, 99);
         assertEquals("arrow_storm", combat.parentId());
         assertEquals(11, combat.x());
-        assertEquals(10, combat.y());
+        assertEquals(14, combat.y());
 
         var economy = AdvancementLayout.placement("baltop_top3", null, 99, 99);
         assertEquals("wealthy", economy.parentId());
         assertEquals(4, economy.x());
-        assertEquals(16, economy.y());
+        assertEquals(20, economy.y());
 
         assertEquals(29, AdvancementLayout.warzoneBaseY(7));
         assertEquals(33, AdvancementLayout.warzoneBaseY(8));
+        assertEquals(37, AdvancementLayout.warzoneBaseY(9));
         assertEquals(29, AdvancementLayout.reputationBaseY(7, false));
         assertEquals(35, AdvancementLayout.reputationBaseY(7, true));
         assertEquals(29, AdvancementLayout.expressBaseY(7, false, false));
@@ -45,12 +80,39 @@ class AdvancementLayoutTest {
         assertEquals(49, AdvancementLayout.diaryBaseY(7, true, true, true));
     }
 
+    @Test void votingMilestonesFollowLifetimeVoteOrder() {
+        int[] milestones = {1, 25, 50, 100, 250, 500, 1000};
+        String parent = null;
+        for (int i = 0; i < milestones.length; i++) {
+            String id = "vote_" + milestones[i];
+            var placement = AdvancementLayout.placement(id, null, 99, 99);
+            assertEquals(parent, placement.parentId(), id);
+            assertEquals(i + 1, placement.x(), id);
+            assertEquals(5, placement.y(), id);
+            parent = id;
+        }
+    }
+
     @Test void unknownFutureRewardKeepsLinearFallback() {
         var fallback = AdvancementLayout.placement("future_reward", "previous", 7, 31);
         assertEquals("previous", fallback.parentId());
         assertEquals(7, fallback.x());
         assertEquals(31, fallback.y());
     }
+    @Test void visibleRewardsNeverHangOffHiddenOnes() throws Exception {
+        // Hidden-until-earned rewards are left out of the public graph, so a visible child of one
+        // would have a missing parent and the whole tab would fail to register.
+        var rewards = BundledRewardFixture.rewards();
+        for (String id : rewards.getKeys(false)) {
+            if (rewards.getBoolean(id + ".hidden-until-earned")) continue;
+            String parent = AdvancementLayout.placement(id, null, 99, 99).parentId();
+            if (parent == null) continue;
+            assertTrue(rewards.contains(parent), id + " has an unknown parent " + parent);
+            assertFalse(rewards.getBoolean(parent + ".hidden-until-earned"),
+                id + " is visible but its parent " + parent + " is hidden");
+        }
+    }
+
     private String[] bundledIds() throws Exception {
         var rewards = BundledRewardFixture.rewards();
         return rewards.getKeys(false).toArray(String[]::new);

@@ -48,10 +48,11 @@ class ProjectionTickTest {
         when(rewards.isAvailable()).thenReturn(true);
         UUID id = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(id);
+        when(player.isOnline()).thenReturn(true);
         ServicesManager services = mock(ServicesManager.class);
         when(services.load(ProjectionService.class)).thenReturn(projection);
         when(manager.isPluginEnabled("EnthusiaAdvancements")).thenReturn(true);
-        when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), eq(20L), eq(20L)))
+        when(scheduler.runTaskTimer(eq(plugin), any(Runnable.class), eq(20L), anyLong()))
             .thenReturn(mock(BukkitTask.class));
         bukkit = mockStatic(Bukkit.class);
         items = mockConstruction(ItemStack.class, (item, context) ->
@@ -63,7 +64,7 @@ class ProjectionTickTest {
         bukkit.when(() -> Bukkit.getPlayer(id)).thenReturn(player);
         controller = new NativeAdvancementController(plugin, rewards);
         ArgumentCaptor<Runnable> capture = ArgumentCaptor.forClass(Runnable.class);
-        verify(scheduler).runTaskTimer(eq(plugin), capture.capture(), eq(20L), eq(20L));
+        verify(scheduler).runTaskTimer(eq(plugin), capture.capture(), eq(20L), eq(1L));
         tick = capture.getValue();
     }
 
@@ -75,6 +76,7 @@ class ProjectionTickTest {
     @Test void linkageFailureIsContainedAndNextTickCanRecover() {
         when(projection.ready(player)).thenThrow(new NoSuchMethodError("companion mismatch")).thenReturn(true);
         assertDoesNotThrow(tick::run);
+        for (int i = 1; i < 20; i++) tick.run();
         assertDoesNotThrow(tick::run);
         verify(projection).project(eq(plugin), eq("enthusia"), eq(player), anyMap());
     }
@@ -90,6 +92,54 @@ class ProjectionTickTest {
             progress.get(NativeAdvancementController.key("watcher_melody")) == 1000
                 && progress.get(NativeAdvancementController.key("first_hour")) == 1000));
         verify(rewards, never()).claimAsync(any(), any());
+    }
+
+    @Test void holidaysOwnsSilentSnowWhileDiscRemainsClaimable() {
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        completeRewards("silent_snow_disc", "first_hour");
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        String other = NativeAdvancementController.key("first_hour");
+        verify(projection, atLeastOnce()).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().anyMatch(n -> other.equals(n.key()))
+                && nodes.stream().noneMatch(n -> disc.equals(n.key()))));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> !progress.containsKey(disc) && progress.get(other) == 1000));
+        verify(projection, never()).celebrate(plugin, "enthusia", player, disc);
+        verify(projection).celebrate(plugin, "enthusia", player, other);
+        assertTrue(rewards.getRewards().containsKey("silent_snow_disc"));
+        verify(rewards, never()).claimAsync(any(), any());
+    }
+
+    @Test void lateHolidaysEnableRemovesTheTagsCopyWithoutWaitingForRewardReload() {
+        completeRewards("silent_snow_disc", "first_hour");
+        clearInvocations(projection);
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        for (int i = 0; i < 20; i++) tick.run();
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        verify(projection).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().noneMatch(n -> disc.equals(n.key()))));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> !progress.containsKey(disc)));
+    }
+
+    @Test void holidaysDisableRestoresSilentSnowProgressWithoutReplayingAnAward() {
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(true);
+        completeRewards("silent_snow_disc");
+        clearInvocations(projection);
+        when(manager.isPluginEnabled("EnthusiaHolidays")).thenReturn(false);
+        for (int i = 0; i < 20; i++) tick.run();
+        String disc = NativeAdvancementController.key("silent_snow_disc");
+        verify(projection).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class),
+            argThat(nodes -> nodes.stream().filter(n -> disc.equals(n.key())).count() == 1));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player),
+            argThat(progress -> Integer.valueOf(1000).equals(progress.get(disc))));
+        verify(projection, never()).celebrate(plugin, "enthusia", player, disc);
+        verify(rewards, never()).claimAsync(any(), any());
+    }
+
+    @Test void standaloneTagsStillShowsSilentSnow() {
+        completeRewards("silent_snow_disc");
+        verify(projection).celebrate(plugin, "enthusia", player, NativeAdvancementController.key("silent_snow_disc"));
     }
 
     @Test void standaloneTagsStillCelebratesMelody() {
@@ -133,6 +183,50 @@ class ProjectionTickTest {
         assertThrows(OutOfMemoryError.class, tick::run);
     }
 
+    @Test void providerOwnsBothEarlyAndLateMirroredRewardNotifications() {
+        controller.close();
+        var provider = mock(org.bukkit.plugin.Plugin.class);
+        when(manager.getPlugin("DiaryKeeper")).thenReturn(provider);
+        when(manager.isPluginEnabled("DiaryKeeper")).thenReturn(true);
+        when(provider.isEnabled()).thenReturn(true);
+        when(provider.getDataFolder()).thenReturn(new java.io.File("unused-mocked-provider"));
+        var reward = new RewardDefinition("diary_reward", "Dear Diary...", List.of(), Material.PAPER,
+            List.of(new org.enthusia.tags.rewards.RewardCriterion(
+                org.enthusia.tags.rewards.RewardCriterionType.CUSTOM_COUNTER, 1, null,
+                "advancement_reward:diary/dear_diary", 0, "Receive diary")), List.of(), "advancements");
+        when(rewards.getRewards()).thenReturn(Map.of(reward.getId(), reward));
+        when(rewards.getAdvancementProgress(player, reward)).thenReturn(1000);
+        when(projection.ready(player)).thenReturn(true);
+        var progress = Map.of("diary/dear_diary", 1000);
+        try (var bridges = mockConstruction(DiaryAdvancementBridge.class, (bridge, context) -> {
+            when(bridge.evidenceAvailable(player.getUniqueId())).thenReturn(true);
+            when(bridge.observe(player.getUniqueId())).thenReturn(
+                new org.enthusia.tags.advancements.domain.DiaryMilestoneProgress.Update(progress,
+                    java.util.Set.of("diary/dear_diary")),
+                new org.enthusia.tags.advancements.domain.DiaryMilestoneProgress.Update(progress, java.util.Set.of()));
+        })) {
+            controller = new NativeAdvancementController(plugin, rewards);
+            @SuppressWarnings({"unchecked", "rawtypes"})
+            ArgumentCaptor<BiConsumer<Player, List<RewardDefinition>>> sink = ArgumentCaptor.forClass(BiConsumer.class);
+            verify(rewards, atLeastOnce()).setAdvancementNotifications(sink.capture());
+            var callback = sink.getValue();
+            ArgumentCaptor<Runnable> ticks = ArgumentCaptor.forClass(Runnable.class);
+            verify(scheduler, atLeastOnce()).runTaskTimer(eq(plugin), ticks.capture(), eq(20L), eq(20L));
+            callback.accept(player, List.of(reward));
+            ticks.getAllValues().forEach(Runnable::run);
+            ArgumentCaptor<Runnable> projections = ArgumentCaptor.forClass(Runnable.class);
+            verify(scheduler, atLeastOnce()).runTaskTimer(eq(plugin), projections.capture(), eq(20L), eq(1L));
+            for (int i = 0; i < 20; i++) projections.getValue().run();
+            callback.accept(player, List.of(reward));
+            ticks.getAllValues().forEach(Runnable::run);
+            projections.getValue().run();
+            verify(projection, times(1)).celebrate(plugin, "enthusia", player, "diary/dear_diary");
+            verify(projection, never()).celebrate(plugin, "enthusia", player, NativeAdvancementController.key(reward.getId()));
+            verify(projection, times(2)).project(eq(plugin), eq("enthusia"), eq(player), eq(progress));
+            verify(rewards, never()).claimAsync(any(), any());
+        }
+    }
+
     @Test void linkageFailureDuringRemovalDoesNotAbortCleanup() {
         doThrow(new NoClassDefFoundError("companion unloaded"))
             .when(projection).removeTree(plugin, "enthusia");
@@ -140,4 +234,17 @@ class ProjectionTickTest {
         assertDoesNotThrow(controller::close);
         verify(projection).removeTree(plugin, "enthusia");
     }
+    @Test void privateRewardNeverRegistersOrProjectsInPublicTree() {
+        var hidden = new RewardDefinition("private", "Private name", List.of("Private details"), Material.PAPER,
+            List.of(), List.of(), "misc", org.enthusia.tags.rewards.RewardCompletionMode.LATCHED).withHiddenUntilEarned(true);
+        when(rewards.getRewards()).thenReturn(Map.of("private", hidden));
+        when(projection.ready(player)).thenReturn(true);
+        tick.run();
+        verify(projection, atLeastOnce()).registerTree(eq(plugin), eq("enthusia"), any(ItemStack.class), argThat(nodes ->
+            nodes.stream().noneMatch(node -> node.key().equals(NativeAdvancementController.key("private")) || node.title().contains("Private name"))));
+        verify(projection).project(eq(plugin), eq("enthusia"), eq(player), argThat(progress ->
+            !progress.containsKey(NativeAdvancementController.key("private"))));
+        verify(projection, never()).celebrate(plugin, "enthusia", player, NativeAdvancementController.key("private"));
+    }
+
 }

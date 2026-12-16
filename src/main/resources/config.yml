@@ -1,5 +1,17 @@
 config-version: 7
 
+# Opt-in companion to EnthusiaKOTH's cosmetic-track. No player grants happen on enable.
+koth-collection:
+  split-vanilla-rewards: false
+  enabled: false
+  # Use matched Java pack fonts only after validating all three resources on clients.
+  pack-fonts: false
+
+# First Light / Dawn use the optional Java face only if the matching pack is loaded.
+# False restores the original two gradient titles. No entitlements are affected.
+new-year-2027:
+  pack-fonts: true
+
 # Display-only native advancement pilot. Claims still use /rewards.
 advancements:
   enabled: true
@@ -24,8 +36,25 @@ advancements:
   # PAPER custom model used by the Dear Diary advancement icon.
   # PAPER is intentional: it shares Nexo's already-working paper item mapping with the Enthusia tab logo.
   diary-icon-custom-model-data: 815002
+  # Same named model as the physical DiaryKeeper diary. Blank opts into legacy PAPER/CMD.
+  diary-icon-item-model: nexo:diary_book
   # Optional per-existing-reward frame overrides: TASK, GOAL or CHALLENGE.
-  frames: {}
+  frames:
+    first_light_2027: GOAL
+    # Guild prestige tiers (REQ-1153).
+    prestige_1: TASK
+    prestige_2: TASK
+    prestige_3: GOAL
+    prestige_4: GOAL
+    prestige_5: GOAL
+    prestige_6: CHALLENGE
+    vote_1: TASK
+    vote_25: TASK
+    vote_50: GOAL
+    vote_100: GOAL
+    vote_250: GOAL
+    vote_500: CHALLENGE
+    vote_1000: CHALLENGE
 
 # MiniMessage format exposed to nametag consumers. `{tag}` is replaced with configured tag text.
 line-format: "<gray>[{tag}<gray>]"
@@ -71,6 +100,13 @@ global-scan:
   debug-log-repairs: false
 
 rewards:
+  guide:
+    enabled: false
+    # Missing or unsupported provider goals are omitted, never treated as zero progress.
+    paths:
+      build: [starter_pack, tree_puncher, first_hour]
+      social: [adv_express_read_all_about_it, adv_commend_a_good_word, getting_around]
+      combat: [adv_warzone_welcome_to_thunderdome, adv_warzone_first_blood, first_blood]
   lore-items:
     # Automatic handoff attempts stop here and move to REVIEW; staff loreretry can try again.
     max-auto-attempts: 48
@@ -96,6 +132,12 @@ debug:
     log-interval-seconds: 300
 
 daily:
+  # One delayed, clickable /daily nudge per eligible join; never opens or claims automatically.
+  # First-time and returning delays are clamped to 1-3600 seconds. Also enables reset hints.
+  discovery:
+    enabled: false
+    new-player-delay-seconds: 120
+    returning-delay-seconds: 20
   timezone: "America/Indiana/Indianapolis"
   currency-label: "Raw Gold"
   payouts: [5, 10, 15, 20, 30, 40, 50]
@@ -129,6 +171,45 @@ daily:
     pitch: 1.25
 
 tags:
+  namemc_trailmark:
+    display-name: "<shadow:#462309:1><#FFB14D>✦</#FFB14D> <gradient:#FF8E38:#FFE6A2>Trailmark</gradient></shadow>"
+    tag-text: "<shadow:#462309:1><#FFB14D>✦</#FFB14D> <gradient:#FF8E38:#FFE6A2>Trailmark</gradient></shadow>"
+    icon: "COMPASS"
+  vote_1:
+    display-name: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"
+    tag-text: "<shadow:#40220A:1><#FFF0A8>✧</#FFF0A8> <gradient:#FFBA51:#FFF0A8:#D56934>First Spark</gradient></shadow>"
+    animation-text: "<shadow:#40220A:1><transition:#FFBA51:#FFF0A8:#FFBA51:{phase}><obf>i</obf></transition> <font:enthusia:vote/pixelifysans>First Spark</font></shadow>"
+    icon: "FLINT"
+  vote_25:
+    display-name: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <gradient:#EDAD84:#AFDDD1:#71C2AE>Copper Voice</gradient></shadow>"
+    tag-text: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <gradient:#EDAD84:#AFDDD1:#71C2AE>Copper Voice</gradient></shadow>"
+    animation-text: "<shadow:#24493D:1><#AFDDD1>◆</#AFDDD1> <transition:#EDAD84:#AFDDD1:#71C2AE:#EDAD84:{phase}><font:enthusia:vote/alegreyasc>Copper Voice</font></transition></shadow>"
+    icon: "COPPER_INGOT"
+  vote_50:
+    display-name: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054>Ember Herald</gradient></shadow>"
+    tag-text: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054>Ember Herald</gradient></shadow>"
+    animation-text: "<shadow:#501F13:1><#FFF298>»</#FFF298> <gradient:#F66C44:#FFF298:#FBA054:#F66C44:{phase}><font:enthusia:vote/rye>Ember Herald</font></gradient></shadow>"
+    icon: "BLAZE_POWDER"
+  vote_100:
+    display-name: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447>Gilded Standard</gradient></shadow>"
+    tag-text: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447>Gilded Standard</gradient></shadow>"
+    animation-text: "<shadow:#4E350E:1><#FFF5CC>⚑</#FFF5CC> <gradient:#D49A35:#FFF5CC:#EAB447:#D49A35:{phase}><font:enthusia:vote/cinzel>Gilded Standard</font></gradient></shadow>"
+    icon: "GOLD_INGOT"
+  vote_250:
+    display-name: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <gradient:#FF7729:#FFEA85:#D45C40>Sunforged</gradient></shadow>"
+    tag-text: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <gradient:#FF7729:#FFEA85:#D45C40>Sunforged</gradient></shadow>"
+    animation-text: "<shadow:#4F210A:1><#FFEA85>■</#FFEA85> <transition:#FF7729:#FFEA85:#D45C40:#FF7729:{phase}><font:enthusia:vote/blackopsone>Sunforged</font></transition></shadow>"
+    icon: "BLAZE_ROD"
+  vote_500:
+    display-name: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95>Dawnkeeper</gradient></shadow>"
+    tag-text: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95>Dawnkeeper</gradient></shadow>"
+    animation-text: "<shadow:#342650:1><#B9E5FF>☀</#B9E5FF> <gradient:#CFA8FF:#B9E5FF:#FFAD95:#CFA8FF:{phase}><font:enthusia:vote/uncialantiqua>Dawnkeeper</font></gradient></shadow>"
+    icon: "NETHER_STAR"
+  vote_1000:
+    display-name: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#EFFFFF:#A58CFF>Eternal Beacon</gradient></shadow>"
+    tag-text: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#EFFFFF:#A58CFF>Eternal Beacon</gradient></shadow>"
+    animation-text: "<shadow:#192D51:1><#EFFFFF>✷</#EFFFFF> <gradient:#70F3E0:#70F3E0:#EFFFFF:#A58CFF:#A58CFF:{phase}><font:enthusia:vote/orbitron>Eternal Beacon</font></gradient> <#EFFFFF>✷</#EFFFFF></shadow>"
+    icon: "BEACON"
   pumpkin_patcher:
     display-name: "ꂡ<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>ꂡ"
     tag-text: "ꂡ<bold><gradient:#82c6a2:#eee7c8>Pumpkin Patcher</gradient></bold>ꂡ"
@@ -329,3 +410,20 @@ tags:
     display-name: "<#ffb700><bold>High Roller"
     tag-text: "<#ffb700><bold>High Roller"
     icon: "GOLD_BLOCK"
+  # Guild prestige tags (REQ-1152), granted by the prestige achievements in rewards.yml.
+  prestiged:
+    display-name: "<#e09650><bold>Prestiged"
+    tag-text: "<#e09650><bold>Prestiged"
+    icon: "COPPER_INGOT"
+  winged:
+    display-name: "<#c4d0dc><bold>Winged"
+    tag-text: "<#c4d0dc><bold>Winged"
+    icon: "IRON_INGOT"
+  crowned:
+    display-name: "<gradient:#fcc404:#c84cec><bold>Crowned</bold></gradient>"
+    tag-text: "<gradient:#fcc404:#c84cec><bold>Crowned</bold></gradient>"
+    icon: "NETHER_STAR"
+  first_crowned:
+    display-name: "<gradient:#fff070:#9030c0><bold>First Crowned</bold></gradient>"
+    tag-text: "<gradient:#fff070:#9030c0><bold>First Crowned</bold></gradient>"
+    icon: "DRAGON_EGG"

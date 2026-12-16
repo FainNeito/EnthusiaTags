@@ -9,18 +9,24 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
+import org.enthusia.tags.EnthusiaTagsPlugin;
+import org.enthusia.tags.KothCollection;
 import org.enthusia.tags.Messages;
 import org.enthusia.tags.PerformanceMonitor;
+import org.enthusia.tags.PrivatePreview;
 
 import java.io.File;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
@@ -31,6 +37,7 @@ public final class CosmeticsService {
     private final PerformanceMonitor performanceMonitor;
     private final Map<String, CosmeticsCategory> categories = new LinkedHashMap<>();
     private final Map<String, CosmeticDefinition> cosmetics = new LinkedHashMap<>();
+    private final Map<String, KothCollection.Bundle> koth = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, String>> selections = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
     private final Map<UUID, CosmeticDefinition> projectiles = new ConcurrentHashMap<>();
@@ -41,6 +48,8 @@ public final class CosmeticsService {
 
     private CosmeticsStorage storage;
     private BukkitTask trailTask;
+    private final KothKillAnimations finishers;
+    private final PrivatePreview samples = new PrivatePreview();
     private int maxTrackedProjectiles = 300;
     private int maxProjectileParticlesPerTick = 600;
     private long projectileTrailMaxAgeTicks = 200L;
@@ -49,6 +58,7 @@ public final class CosmeticsService {
         this.plugin = plugin;
         this.messages = messages;
         this.performanceMonitor = performanceMonitor;
+        this.finishers = new KothKillAnimations(plugin, this::canPlayFinisher);
     }
 
     CosmeticsService(JavaPlugin plugin, Messages messages, PerformanceMonitor performanceMonitor,
@@ -65,6 +75,8 @@ public final class CosmeticsService {
     }
 
     public void disable() {
+        samples.stopAll();
+        finishers.stop();
         stopTrailTask();
         pendingLoads.clear();
         selections.clear();
@@ -79,10 +91,15 @@ public final class CosmeticsService {
     }
 
     public void reload() {
+        samples.stopAll();
+        finishers.stop();
         ensureDefaults();
         categories.clear();
         cosmetics.clear();
-        loadConfig();
+        Set<String> configured = loadConfig();
+        loadKothCollection();
+        FirstLightPresence.install(cosmetics, categories.keySet(), configured)
+            .forEach(warning -> plugin.getLogger().warning(warning));
         reloadPerformanceConfig();
         startTrailTask();
         for (Player player : Bukkit.getOnlinePlayers()) {
@@ -126,6 +143,8 @@ public final class CosmeticsService {
     }
 
     public void unloadPlayer(Player player) {
+        samples.stop(player.getUniqueId());
+        finishers.forget(player.getUniqueId());
         selections.remove(player.getUniqueId());
         pendingLoads.remove(player.getUniqueId());
         spiralAngles.remove(player.getUniqueId());
@@ -139,6 +158,50 @@ public final class CosmeticsService {
 
     public Map<String, CosmeticDefinition> getCosmetics() {
         return cosmetics;
+    }
+
+    public List<String> firstLightBonuses() {
+        return FirstLightPresence.bonuses(cosmetics);
+    }
+
+    void loadKothCollection() {
+        if (!(plugin instanceof EnthusiaTagsPlugin tags)) return;
+        if (!koth.isEmpty()) {
+            KothCollection.unregister(tags.getTagService().getRegistry());
+            koth.clear();
+        }
+        if (plugin.getConfig().getBoolean("koth-collection.enabled", false)
+            && !KothCollection.install(tags.getTagService().getRegistry(), categories.keySet(), cosmetics, koth,
+                plugin.getConfig().getBoolean("koth-collection.pack-fonts", false),
+                plugin.getConfig().getBoolean("koth-collection.split-vanilla-rewards", false))) {
+            plugin.getLogger().warning("KOTH collection withheld: conflicting IDs or missing cosmetic categories.");
+        }
+    }
+
+    public boolean hasKothBundle(String tagId) {
+        if (!(plugin instanceof EnthusiaTagsPlugin tags)) return false;
+        return KothCollection.installedTitle(tags.getTagService().getRegistry().get(tagId))
+            || koth.values().stream().anyMatch(bundle -> bundle.tag().getId().equals(tagId)
+            && tags.getTagService().getRegistry().get(tagId) == bundle.tag()
+            && bundle.effects().stream().allMatch(effect -> cosmetics.get(effect.getId()) == effect
+                && koth.get(effect.getId()) == bundle));
+    }
+
+    String requiredTitle(CosmeticDefinition effect) {
+        KothCollection.Bundle bundle = koth.get(effect.getId());
+        return bundle == null ? null : bundle.title();
+    }
+
+    boolean canUse(Player player, CosmeticDefinition effect) {
+        if (!player.hasPermission(effect.getPermission())) return false;
+        if (FirstLightPresence.matches(effect)) return cosmetics.get(effect.getId()) == effect
+            && plugin instanceof EnthusiaTagsPlugin tags && FirstLightPresence.owns(tags, player.getUniqueId())
+            && tags.getTagService().canShowCosmetic(player);
+        KothCollection.Bundle bundle = koth.get(effect.getId());
+        if (bundle == null) return true;
+        return cosmetics.get(effect.getId()) == effect && plugin instanceof EnthusiaTagsPlugin tags
+            && tags.getTagService().canUseEarnedCosmetic(player.getUniqueId(), bundle.tag())
+            && tags.getTagService().canShowCosmetic(player);
     }
 
     public String getSelection(UUID playerId, String category) {
@@ -155,9 +218,8 @@ public final class CosmeticsService {
             return null;
         }
         CosmeticDefinition cosmetic = cosmetics.get(selection.toLowerCase(Locale.ROOT));
-        if (cosmetic == null || !player.hasPermission(cosmetic.getPermission())) {
-            return null;
-        }
+        if (cosmetic == null || !playerId.equals(player.getUniqueId()) || !category.equals(cosmetic.getCategory())
+            || !canUse(player, cosmetic)) return null;
         return selection;
     }
 
@@ -168,13 +230,18 @@ public final class CosmeticsService {
         if (current != null && current.equalsIgnoreCase(next)) {
             return setSelection(player, category, null);
         }
-        if (!player.hasPermission(cosmetic.getPermission())) {
+        if (!canUse(player, cosmetic)) {
             return false;
         }
         return setSelection(player, category, next);
     }
 
     public boolean setSelection(Player player, String category, String cosmeticId) {
+        if (cosmeticId != null && (koth.containsKey(cosmeticId.toLowerCase(Locale.ROOT))
+            || FirstLightPresence.matches(cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT))))) {
+            CosmeticDefinition effect = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
+            if (effect == null || !effect.getCategory().equals(category) || !canUse(player, effect)) return false;
+        }
         selections.computeIfAbsent(player.getUniqueId(), ignored -> new ConcurrentHashMap<>());
         if (cosmeticId == null) {
             selections.get(player.getUniqueId()).remove(category);
@@ -196,9 +263,12 @@ public final class CosmeticsService {
     }
 
     public void applyKillEffect(Player killer, Player victim) {
+        // The opt-in collection waits for the final, non-cancelled PvP outcome.
         CosmeticDefinition cosmetic = getActiveCosmetic(killer, "kill");
-        if (cosmetic == null) {
-            return;
+        if (cosmetic == null) return;
+        if (koth.containsKey(cosmetic.getId())) {
+            if (KothKillAnimations.supports(cosmetic)) return;
+            if (plugin instanceof EnthusiaTagsPlugin tags && !tags.getTagService().canShowCosmetic(victim)) return;
         }
         switch (cosmetic.getType()) {
             case KILL_PARTICLE -> spawnParticle(victim, cosmetic, cosmetic.getCount());
@@ -206,6 +276,31 @@ public final class CosmeticsService {
             default -> {
             }
         }
+    }
+
+    void playKothFinisher(PlayerDeathEvent event) {
+        if (koth.isEmpty() || event.isCancelled()) return;
+        Player victim = event.getEntity();
+        Player killer = victim.getKiller();
+        if (killer == null || !isLethalPlayerHit(event, killer, victim)) return;
+        String id = getSelection(killer.getUniqueId(), "kill");
+        if (id == null) return;
+        CosmeticDefinition effect = cosmetics.get(id.toLowerCase(Locale.ROOT));
+        if (effect != null && canPlayFinisher(killer, victim, effect)) finishers.start(killer, victim, effect);
+    }
+
+    // A recent attacker can retain kill credit for a fall. Require the lethal
+    // source itself to identify the killer, including a projectile owner.
+    private static boolean isLethalPlayerHit(PlayerDeathEvent event, Player killer, Player victim) {
+        return !killer.getUniqueId().equals(victim.getUniqueId())
+            && event.getDamageSource().getCausingEntity() instanceof Player source
+            && source.getUniqueId().equals(killer.getUniqueId());
+    }
+
+    private boolean canPlayFinisher(Player killer, Player victim, CosmeticDefinition effect) {
+        return koth.containsKey(effect.getId()) && KothKillAnimations.supports(effect)
+            && getActiveCosmetic(killer, "kill") == effect && plugin instanceof EnthusiaTagsPlugin tags
+            && tags.getTagService().canShowCosmetic(victim);
     }
 
     public void applyDeathEffect(Player victim) {
@@ -226,25 +321,73 @@ public final class CosmeticsService {
         if (cosmetic == null || cosmetic.getType() != CosmeticType.KILL_MESSAGE || cosmetic.getMessage() == null) {
             return null;
         }
-        return cosmetic.getMessage()
-            .replace("{killer}", killer.getName())
-            .replace("{victim}", victim.getName());
+        if (koth.containsKey(cosmetic.getId()) && plugin instanceof EnthusiaTagsPlugin tags
+            && !tags.getTagService().canShowCosmetic(victim)) return null;
+        return killLine(cosmetic.getMessage(), killer.getName(), victim.getName());
+    }
+
+    private static String killLine(String template, String killer, String victim) {
+        return template.replace("{killer}", killer).replace("{victim}", victim);
+    }
+
+    static String messageExample(CosmeticDefinition cosmetic, String playerName) {
+        String template = cosmetic.getMessage();
+        if (template == null || template.isBlank()) return null;
+        return switch (cosmetic.getType()) {
+            case KILL_MESSAGE -> KillItem.preview(killLine(template, playerName,
+                playerName.equalsIgnoreCase("Alex") ? "Steve" : "Alex"));
+            case JOIN_MESSAGE, QUIT_MESSAGE -> presenceLine(template, playerName, true);
+            default -> null;
+        };
+    }
+
+    public boolean canPreview(CosmeticDefinition cosmetic) {
+        return CosmeticSample.supported(cosmetic);
+    }
+
+    public void preview(Player player, CosmeticDefinition cosmetic) {
+        if (!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use")
+            || !canPreview(cosmetic) || cosmetics.get(cosmetic.getId()) != cosmetic) return;
+        playPreview(player, cosmetic);
+    }
+
+    public boolean previewKothCosmetic(Player player, String tagId, int index) {
+        if (!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use")) return false;
+        var cosmetic = KothCollection.previewEffect(tagId, index);
+        if (cosmetic == null) return false;
+        return playPreview(player, cosmetic);
+    }
+
+    private boolean playPreview(Player player, CosmeticDefinition cosmetic) {
+        return CosmeticSample.play(plugin, samples, finishers, player, cosmetic);
     }
 
     public String getJoinMessage(Player player) {
-        CosmeticDefinition cosmetic = getActiveCosmetic(player, "join");
-        if (cosmetic == null || cosmetic.getMessage() == null) {
-            return null;
-        }
-        return cosmetic.getMessage().replace("{player}", player.getName());
+        return presenceMessage(player, "join", false);
     }
 
     public String getQuitMessage(Player player) {
-        CosmeticDefinition cosmetic = getActiveCosmetic(player, "quit");
+        return presenceMessage(player, "quit", false);
+    }
+
+    String getRoseChatPresenceMessage(Player player, String category) {
+        return presenceMessage(player, category, true);
+    }
+
+    private String presenceMessage(Player player, String category, boolean roseChat) {
+        CosmeticDefinition cosmetic = getActiveCosmetic(player, category);
         if (cosmetic == null || cosmetic.getMessage() == null) {
             return null;
         }
-        return cosmetic.getMessage().replace("{player}", player.getName());
+        String message = cosmetic.getMessage();
+        boolean seasonalPresence = koth.containsKey(cosmetic.getId()) || FirstLightPresence.matches(cosmetic);
+        // RoseChat resolves the subject's prefix and display name in the original viewer context.
+        if (seasonalPresence && roseChat) return message;
+        return presenceLine(message, player.getName(), seasonalPresence);
+    }
+
+    private static String presenceLine(String template, String playerName, boolean stripPrefix) {
+        return (stripPrefix ? template.replace("{prefix}", "") : template).replace("{player}", playerName);
     }
 
     public void registerProjectile(Projectile projectile, CosmeticDefinition cosmetic) {
@@ -285,7 +428,7 @@ public final class CosmeticsService {
             return null;
         }
         CosmeticDefinition cosmetic = cosmetics.get(cosmeticId.toLowerCase(Locale.ROOT));
-        if (cosmetic == null || !player.hasPermission(cosmetic.getPermission())) {
+        if (cosmetic == null || !category.equals(cosmetic.getCategory()) || !canUse(player, cosmetic)) {
             return null;
         }
         return cosmetic;
@@ -348,11 +491,7 @@ public final class CosmeticsService {
                         break;
                     }
                     emitted += count;
-                    projectile.getWorld().spawnParticle(cosmetic.getParticle(),
-                        projectile.getLocation(),
-                        count,
-                        cosmetic.getSpread(), cosmetic.getSpread(), cosmetic.getSpread(),
-                        cosmetic.getSpeed());
+                    emitWorldParticle(projectile.getWorld(), projectile.getLocation(), cosmetic, count, cosmetic.getSpread(), cosmetic.getSpeed());
                 }
             }
         }, interval, interval);
@@ -369,11 +508,18 @@ public final class CosmeticsService {
         if (cosmetic.getParticle() == null) {
             return;
         }
-        player.getWorld().spawnParticle(cosmetic.getParticle(),
-            player.getLocation().add(0, 1.0, 0),
-            Math.max(1, count),
-            cosmetic.getSpread(), cosmetic.getSpread(), cosmetic.getSpread(),
-            cosmetic.getSpeed());
+        emitWorldParticle(player.getWorld(), player.getLocation().add(0, 1.0, 0), cosmetic,
+            Math.max(1, count), cosmetic.getSpread(), cosmetic.getSpeed());
+    }
+
+    // Paper's dragon particle requires a Float payload in both the real and private renderers.
+    private static void emitWorldParticle(org.bukkit.World world, org.bukkit.Location site,
+                                          CosmeticDefinition cosmetic, int count, double spread, double speed) {
+        if (cosmetic.getParticle() == Particle.DRAGON_BREATH) {
+            world.spawnParticle(Particle.DRAGON_BREATH, site, count, spread, spread, spread, speed, 1.0f);
+        } else {
+            world.spawnParticle(cosmetic.getParticle(), site, count, spread, spread, spread, speed);
+        }
     }
 
     private void spawnItemRain(Player victim, CosmeticDefinition cosmetic) {
@@ -400,9 +546,7 @@ public final class CosmeticsService {
         for (int i = 0; i < 2; i++) {
             double x = Math.cos(angle + (i * Math.PI)) * radius;
             double z = Math.sin(angle + (i * Math.PI)) * radius;
-            player.getWorld().spawnParticle(cosmetic.getParticle(),
-                player.getLocation().add(x, 1.0, z),
-                1, 0.0, 0.0, 0.0, 0.0);
+            emitWorldParticle(player.getWorld(), player.getLocation().add(x, 1.0, z), cosmetic, 1, 0, 0);
         }
         spiralAngles.put(player.getUniqueId(), angle + 0.4D);
     }
@@ -453,7 +597,7 @@ public final class CosmeticsService {
         }
     }
 
-    private void loadConfig() {
+    private Set<String> loadConfig() {
         File file = new File(plugin.getDataFolder(), "cosmetics.yml");
         var config = YamlConfiguration.loadConfiguration(file);
         ConfigurationSection categorySection = config.getConfigurationSection("categories");
@@ -468,9 +612,10 @@ public final class CosmeticsService {
 
         ConfigurationSection cosmeticSection = config.getConfigurationSection("cosmetics");
         if (cosmeticSection == null) {
-            return;
+            return Set.of();
         }
-        for (String id : cosmeticSection.getKeys(false)) {
+        Set<String> configured = cosmeticSection.getKeys(false);
+        for (String id : configured) {
             ConfigurationSection entry = cosmeticSection.getConfigurationSection(id);
             if (entry == null) {
                 continue;
@@ -496,6 +641,7 @@ public final class CosmeticsService {
                 normalizedId, name, category, type, icon == null ? Material.PAPER : icon, particle, item, sound,
                 message, permission, count, spread, speed, radius));
         }
+        return configured;
     }
 
     private CosmeticType parseCosmeticType(String value, String path) {
@@ -518,12 +664,13 @@ public final class CosmeticsService {
         return material;
     }
 
-    private Particle parseParticle(String value, String path) {
+    Particle parseParticle(String value, String path) {
         if (value == null || value.isBlank()) {
             return null;
         }
         try {
-            return Particle.valueOf(value.toUpperCase(Locale.ROOT));
+            // Older built-in and installed catalogs used the pre-1.20.5 key.
+            return "TOTEM".equalsIgnoreCase(value) ? Particle.TOTEM_OF_UNDYING : Particle.valueOf(value.toUpperCase(Locale.ROOT));
         } catch (IllegalArgumentException ex) {
             plugin.getLogger().warning("Invalid particle at " + path + ": " + value);
             performanceMonitor.increment("config.validation.bad-particle");

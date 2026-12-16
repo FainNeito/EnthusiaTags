@@ -26,6 +26,7 @@ import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
+import org.enthusia.tags.RetentionPalette;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.command.Command;
@@ -62,6 +63,7 @@ public final class DailyService implements CommandExecutor, Listener {
     private final VaultHook vault = new VaultHook();
     private final DailyMenuRenderer menuRenderer;
     private final DailyAnimationRenderer animationRenderer;
+    private final DailyReminder reminder;
     private final Set<UUID> claims = ConcurrentHashMap.newKeySet();
     private final Map<UUID, ActiveAnimation> animations = new ConcurrentHashMap<>();
     private final Set<CompletableFuture<?>> activeWork = ConcurrentHashMap.newKeySet();
@@ -80,6 +82,8 @@ public final class DailyService implements CommandExecutor, Listener {
         this.plugin = plugin;
         menuRenderer = new DailyMenuRenderer(plugin);
         animationRenderer = new DailyAnimationRenderer(plugin, menuRenderer);
+        reminder = new DailyReminder(plugin, this::loadReminder, this::reminderReady,
+            this::today, this::runMain, menuRenderer::rewardText);
     }
 
     public void enable() throws SQLException {
@@ -108,6 +112,7 @@ public final class DailyService implements CommandExecutor, Listener {
     }
 
     public void disable() {
+        reminder.clear();
         accepting.set(false);
         acceptingClaims.set(false);
         cancelReloadRetry();
@@ -126,6 +131,7 @@ public final class DailyService implements CommandExecutor, Listener {
     }
 
     public void reload() {
+        reminder.clear();
         acceptingClaims.set(false);
         if (!claims.isEmpty()) {
             scheduleReloadRetry();
@@ -174,6 +180,7 @@ public final class DailyService implements CommandExecutor, Listener {
     }
 
     public void open(Player player) {
+        reminder.dismiss(player);
         backfillClaimedIp(player);
         openLoaded(player.getUniqueId(), true);
     }
@@ -181,6 +188,7 @@ public final class DailyService implements CommandExecutor, Listener {
     @EventHandler
     public void join(PlayerJoinEvent event) {
         backfillClaimedIp(event.getPlayer());
+        reminder.join(event.getPlayer());
     }
 
     @EventHandler
@@ -207,6 +215,7 @@ public final class DailyService implements CommandExecutor, Listener {
 
     @EventHandler
     public void quit(PlayerQuitEvent event) {
+        reminder.quit(event.getPlayer());
         cancelAnimation(event.getPlayer().getUniqueId());
     }
 
@@ -494,7 +503,7 @@ public final class DailyService implements CommandExecutor, Listener {
         if (throwable != null) {
             plugin.getLogger().log(Level.WARNING, "Could not load daily menu for " + playerId,
                 unwrapCompletionException(throwable));
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
         if (allowAnimation && animationRenderer.enabled()) {
@@ -600,13 +609,14 @@ public final class DailyService implements CommandExecutor, Listener {
     }
 
     private void claim(Player player) {
+        reminder.dismiss(player);
         UUID playerId = player.getUniqueId();
         if (!accepting.get() || !acceptingClaims.get()) {
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
         if (!claims.add(playerId)) {
-            player.sendMessage(Component.text("Your daily claim is already being processed."));
+            player.sendMessage(Component.text("Your daily claim is already being processed.", RetentionPalette.AMBER));
             return;
         }
 
@@ -616,11 +626,12 @@ public final class DailyService implements CommandExecutor, Listener {
         submit(() -> claimOffThread(playerId, currentDate, payoutSnapshot, ipAddress))
             .whenComplete((outcome, throwable) -> {
                 claims.remove(playerId);
-                runMain(() -> finishClaim(playerId, outcome, throwable));
+                runMain(() -> finishClaim(playerId, currentDate, outcome, throwable));
             });
     }
 
-    private void finishClaim(UUID playerId, DailyClaimOutcome outcome, Throwable throwable) {
+    private void finishClaim(UUID playerId, LocalDate claimDate, DailyClaimOutcome outcome,
+                             Throwable throwable) {
         Optional<Player> online = onlinePlayer(playerId);
         if (online.isEmpty()) {
             return;
@@ -629,16 +640,18 @@ public final class DailyService implements CommandExecutor, Listener {
         if (throwable != null) {
             plugin.getLogger().log(Level.WARNING, "Daily claim failed for " + playerId,
                 unwrapCompletionException(throwable));
-            player.sendMessage(Component.text(DAILY_UNAVAILABLE));
+            player.sendMessage(Component.text(DAILY_UNAVAILABLE, RetentionPalette.WARNING));
             return;
         }
 
-        String message = outcome.claimed()
-            ? "Daily reward claimed: " + menuRenderer.rewardText(outcome.amount())
-            : outcome.message();
-        player.sendMessage(Component.text(message));
+        Component message = outcome.claimed()
+            ? Component.text("Daily reward claimed: ", RetentionPalette.CREAM)
+                .append(Component.text(menuRenderer.rewardText(outcome.amount()), RetentionPalette.GOLD))
+            : Component.text(outcome.message(), RetentionPalette.WARNING);
+        player.sendMessage(message);
         if (outcome.claimed()) {
             animationRenderer.playClaimSound(player);
+            reminder.claimed(player, claimDate, zone);
         }
         openLoaded(playerId, false);
     }
@@ -971,6 +984,36 @@ public final class DailyService implements CommandExecutor, Listener {
 
     private LocalDate today() {
         return LocalDate.now(zone);
+    }
+
+    private boolean reminderReady(Player player) {
+        return accepting.get() && acceptingClaims.get() && !claims.contains(player.getUniqueId())
+            && vault.isCurrentProvider();
+    }
+
+    private CompletableFuture<Optional<DailyReminder.Offer>> loadReminder(Player player) {
+        UUID id = player.getUniqueId();
+        LocalDate date = today();
+        List<Double> schedule = payouts;
+        boolean limit = ipLimitEnabled();
+        String address = limit ? playerIp(player) : "";
+        if (limit && address.isBlank()) return CompletableFuture.completedFuture(Optional.empty());
+        return submit(() -> {
+            var view = loadView(id, date, schedule);
+            if (view.claimIndex() < 0 || (limit && !canOffer(ipStorage, id, date, address))) {
+                return Optional.empty();
+            }
+            return Optional.of(new DailyReminder.Offer(date, view.days().get(view.claimIndex()).amount()));
+        });
+    }
+
+    // Read-only preview of the existing owner/sibling rule. Only claimOffThread can award.
+    static boolean canOffer(DailyIpStorage storage, UUID id, LocalDate date, String address)
+            throws SQLException {
+        synchronized (storage) {
+            Set<UUID> owners = storage.owners(date, address);
+            return owners.isEmpty() || owners.contains(id) || storage.siblingGroup(id).containsAll(owners);
+        }
     }
 
     private record ActiveAnimation(UUID sessionId, BukkitTask task) {

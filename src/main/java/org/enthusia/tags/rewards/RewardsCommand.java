@@ -16,6 +16,8 @@ import java.util.List;
 
 public final class RewardsCommand implements CommandExecutor, TabCompleter {
     private static final String KOTH = "koth";
+    private static final String GUIDE = "guide";
+    private final RewardGuide guide;
     private final RewardMenu rewardMenu;
     private final Messages messages;
     private final EnthusiaTagsPlugin plugin;
@@ -26,6 +28,7 @@ public final class RewardsCommand implements CommandExecutor, TabCompleter {
         this.rewardService = rewardService;
         this.messages = messages;
         this.plugin = plugin;
+        this.guide = new RewardGuide(plugin, rewardService, new RewardMenuItems(rewardService, tagService));
     }
 
     @Override
@@ -56,6 +59,11 @@ public final class RewardsCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(message("players-only"));
             return true;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase(GUIDE)) {
+            if (args.length > 2) guide.showUsage(player);
+            else guide.open(player, args.length == 2 ? args[1] : null);
+            return true;
+        }
         if (args.length == 1 && args[0].equalsIgnoreCase("retryitems")) {
             rewardService.retryQueuedItems(player);
             player.sendMessage(Component.text("Queued item delivery retry requested."));
@@ -63,7 +71,7 @@ public final class RewardsCommand implements CommandExecutor, TabCompleter {
         }
         if (args.length == 2 && args[0].equalsIgnoreCase("open")) {
             RewardDefinition reward = rewardService.getRewards().get(args[1].toLowerCase(java.util.Locale.ROOT));
-            if (reward == null) {
+            if (reward == null || (reward.isHiddenUntilEarned() && !rewardService.canReveal(player, reward))) {
                 player.sendMessage(Component.text("Unknown reward."));
                 return true;
             }
@@ -77,9 +85,14 @@ public final class RewardsCommand implements CommandExecutor, TabCompleter {
     @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
-            return sender.hasPermission("enthusia.tags.admin")
-                ? List.of("reload", "open", "retryitems", KOTH) : List.of("retryitems", KOTH);
+            var options = new java.util.ArrayList<String>();
+            if (sender.hasPermission("enthusia.tags.admin")) options.addAll(List.of("reload", "open"));
+            options.addAll(List.of("retryitems", KOTH));
+            if (sender instanceof Player player && guide.allowed(player)) options.add(GUIDE);
+            return List.copyOf(options);
         }
+        if (args.length == 2 && args[0].equalsIgnoreCase(GUIDE) && sender instanceof Player player
+                && guide.allowed(player)) return RewardGuide.PATHS;
         if (args.length == 2 && args[0].equalsIgnoreCase(KOTH)) return List.of("challenges", "claims", "results");
         return Collections.emptyList();
     }
