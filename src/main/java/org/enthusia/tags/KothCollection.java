@@ -68,18 +68,18 @@ public final class KothCollection {
 
     private static List<Bundle> buildExpansion(boolean fonts) {
         return List.of(
-            milestone(fonts,"Hillbreaker","breaker",50,false,"14d6bd","acffff","Volcanic",
+            milestone(fonts,"Hillbreaker","breaker",50,false,"#14d6bd:#acffff","Volcanic",
                 kill("volcanic","Volcanic",Material.MAGMA_BLOCK,Particle.FLAME)),
-            milestone(fonts,"Sovereign","sovereign",100,false,"af75ff","ffb7f8",""),
-            milestone(fonts,"King of the Hill","victor",200,false,"ffad18","fff593","Golden Victory",
+            milestone(fonts,"Sovereign","sovereign",100,false,"#af75ff:#ffb7f8",""),
+            milestone(fonts,"King of the Hill","victor",200,false,"#ffad18:#fff593","Golden Victory",
                 kill("golden_victory","Golden Victory",Material.GOLD_INGOT,Particle.FIREWORK)),
-            milestone(fonts,"United","united",1,true,"32ee94","c3ff85","Guild victory announcement"),
-            milestone(fonts,"Vanguard","vanguard",5,true,"3694ff","89ffff","Guild join message"),
-            milestone(fonts,"Warbound","warbound",25,true,"ff4c18","ffbc51","Crimson Slash",
+            milestone(fonts,"United","united",1,true,"#32ee94:#c3ff85","Guild victory announcement"),
+            milestone(fonts,"Vanguard","vanguard",5,true,"#3694ff:#89ffff","Guild join message"),
+            milestone(fonts,"Warbound","warbound",25,true,"#ff4c18:#ffbc51","Crimson Slash",
                 kill("crimson_slash","Crimson Slash",Material.REDSTONE,Particle.CRIT)),
-            milestone(fonts,"Conqueror","conqueror",50,true,"ffbc19","ffffac",""),
-            milestone(fonts,"Dominion","dominion",100,true,"cd124b","ff7890",""),
-            milestone(fonts,"Dynasty","dynasty",200,true,"a969ff","ffc2ff","Dynasty Ascension on guild victory"));
+            milestone(fonts,"Conqueror","conqueror",50,true,"#ffbc19:#ffffac",""),
+            milestone(fonts,"Dominion","dominion",100,true,"#cd124b:#ff7890",""),
+            milestone(fonts,"Dynasty","dynasty",200,true,"#a969ff:#ffc2ff","Dynasty Ascension on guild victory"));
     }
 
     private static CosmeticDefinition kill(String id,String title,Material icon,Particle particle) {
@@ -87,10 +87,10 @@ public final class KothCollection {
     }
 
     private static Bundle milestone(boolean fonts,String name,String font,int wins,boolean guild,
-                                    String from,String to,String extra,CosmeticDefinition... effects) {
+                                    String gradient,String extra,CosmeticDefinition... effects) {
         String id="koth_"+name.toLowerCase(java.util.Locale.ROOT).replace(' ','_');
         String label=fonts ? name.toUpperCase(java.util.Locale.ROOT) : name;
-        String text="<gradient:#"+from+":#"+to+">"+label+"</gradient>";
+        String text="<gradient:"+gradient+">"+label+"</gradient>";
         if (fonts) {
             if (font.equals("dominion")) text="<white></white>";
             text="<font:koth:"+font+">"+text+"</font>";
