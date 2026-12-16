@@ -14,6 +14,8 @@ import java.util.UUID;
 
 /** Single short-lived main-thread timer. No live player handles, entities or chunk tickets. */
 final class KothKillAnimations {
+    private static final org.bukkit.Particle.DustOptions CRIMSON = new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0xff0921),1.45f);
+    private static final org.bukkit.Particle.DustOptions GOLD = new org.bukkit.Particle.DustOptions(org.bukkit.Color.fromRGB(0xffc325),1.15f);
     private static final int MAX_SCENES = 4;
     private static final int MAX_VIEWERS = 12;
     private static final int RANGE = 16;
@@ -47,6 +49,25 @@ final class KothKillAnimations {
         return List.of(Point.polar(a, r, y), Point.polar(a + Math.PI, r, y));
     }).toList();
 
+    // Frames are immutable and shared between live kills and private previews.
+    static final List<List<Point>> VOLCANO = java.util.stream.IntStream.range(0,14).mapToObj(i -> {
+        double t = i / 13.0;
+        return java.util.stream.IntStream.range(0,6).mapToObj(j -> Point.polar(
+            j * Math.PI / 3 + i * .04, .1 + t * .8, .12 + (5 + j % 3) * t * (1-t))).toList();
+    }).toList();
+    static final List<List<Point>> SLASH = java.util.stream.IntStream.range(0,16).mapToObj(i ->
+        java.util.stream.IntStream.range(0,5).mapToObj(j -> {
+            double t = ((i % 8) * 5 + j) / 39.0;
+            return new Point((i<8?1:-1)*(1.88*t-.94),2.2-t*1.97,-.45*Math.sin(t*Math.PI));
+        }).toList()).toList();
+    static final List<List<Point>> VICTORY = java.util.stream.IntStream.range(0,37).mapToObj(i -> {
+        double r=i<6?.2+i*.15:i<26?.8-(i-6)*.024:.95-(i-26)*.085;
+        return java.util.stream.IntStream.range(0,12).mapToObj(j -> {
+            double angle=j*Math.PI/6+i*.24;
+            return Point.polar(angle,r,i<6||i>=26?.1:.25+(i-6)*.1+.16*Math.cos(angle));
+        }).toList();
+    }).toList();
+
     private final JavaPlugin plugin;
     private final Eligibility eligibility;
     private final List<Scene> active = new ArrayList<>();
@@ -65,6 +86,9 @@ final class KothKillAnimations {
     private static List<List<Point>> motion(CosmeticDefinition effect) {
         if (effect.getType() != CosmeticType.KILL_PARTICLE) return List.of();
         return switch (effect.getId()) {
+            case "koth_volcanic" -> VOLCANO;
+            case "koth_crimson_slash" -> SLASH;
+            case "koth_golden_victory" -> VICTORY;
             case "koth_rimefall" -> SHATTER;
             case "koth_ember_sigil" -> SIGIL;
             case "koth_black_banner" -> HELIX;
@@ -185,8 +209,25 @@ final class KothKillAnimations {
                 Player viewer = server.getPlayer(viewerId);
                 if (!visible(viewer, attacker, defeated, site)) continue;
                 for (Point p : frames.get(frame)) {
+                    if (frames==SLASH || frames==VICTORY) {
+                        var dust = frames==SLASH ? CRIMSON : GOLD;
+                        double angle = Math.toRadians(viewer.getLocation().getYaw());
+                        double x=frames==SLASH?p.x*Math.cos(angle)-p.z*Math.sin(angle):p.x;
+                        double z=frames==SLASH?p.x*Math.sin(angle)+p.z*Math.cos(angle):p.z;
+                        viewer.spawnParticle(org.bukkit.Particle.DUST,site.getX()+x,site.getY()+p.y,
+                            site.getZ()+z,1,0,0,0,0,dust,false);
+                        continue;
+                    }
                     viewer.spawnParticle(effect.getParticle(), site.getX() + p.x, site.getY() + p.y,
                         site.getZ() + p.z, 1, 0, 0, 0, 0, null, false);
+                }
+                if (frames==VOLCANO && frame==0) {
+                    viewer.spawnParticle(org.bukkit.Particle.BLOCK,site.clone().add(0,.35,0),35,.3,.2,.3,.2,
+                        org.bukkit.Material.DEEPSLATE.createBlockData());
+                    viewer.spawnParticle(org.bukkit.Particle.LAVA,site.clone().add(0,.12,0),8,.26,.08,.26,0);
+                }
+                if (frames==SLASH && frame==15 || frames==VICTORY && (frame==24 || frame==36)) {
+                    viewer.spawnParticle(org.bukkit.Particle.FIREWORK,site.clone().add(0,frame==24?2.1:1,0),18,.28,.2,.28,.08);
                 }
                 sent = true;
             }
