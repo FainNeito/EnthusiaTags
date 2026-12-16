@@ -15,6 +15,17 @@ class NativeDescriptionTest {
         assertNotEquals(NativeAdvancementController.key("a b"), NativeAdvancementController.key("a_b"));
         assertTrue(NativeAdvancementController.key("A/B").matches("[a-z0-9/._-]+"));
     }
+    @Test void seasonalTooltipUsesOnlyTheResolvedBonusList() {
+        String old = "&7Includes the Daybreak join and Afterglow leave messages.";
+        var card = new RewardDefinition("first_light_2027", "First Light", List.of(old), null,
+            List.of(), List.of(), "new_year_2027");
+        String tooltip = String.join("\n", NativeAdvancementController.description(card,
+            List.of("&7Daybreak join message in /cosmetics")));
+        assertTrue(tooltip.contains("Daybreak"));
+        assertFalse(tooltip.contains("Afterglow"));
+        assertTrue(tooltip.contains("/rewards"));
+    }
+
     @Test void tooltipIncludesThresholdQuantityNetworkRuleAndManualClaim() {
         var criterion = new RewardCriterion(RewardCriterionType.PLAYTIME_ACTIVE_MINUTES, 60000, null, null, 0, "Active minutes");
         var gold = new RewardAction(RewardActionType.MONEY, "", 3000, "Payout");

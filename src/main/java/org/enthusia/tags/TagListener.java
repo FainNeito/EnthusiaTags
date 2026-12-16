@@ -59,7 +59,8 @@ public final class TagListener implements Listener {
         Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> reconcilePortableEntitlements(player));
     }
 
-    @EventHandler
+    // Keep earned-title state through Bukkit HIGH and RoseChat HIGHEST presence rendering.
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         tagService.unloadPlayer(event.getPlayer());
     }
@@ -97,16 +98,27 @@ public final class TagListener implements Listener {
         if (!(rawHolder instanceof TagMenuHolder holder) || holder.getTagService() != tagService) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || !player.hasPermission("enthusia.tags.use")) return;
-        if (event.getClick()!=org.bukkit.event.inventory.ClickType.LEFT) return;
+        boolean sampleClick = event.getClick() == org.bukkit.event.inventory.ClickType.RIGHT;
+        if (event.getClick() != org.bukkit.event.inventory.ClickType.LEFT && !sampleClick) return;
         if (event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
 
-        ItemStack clicked = top.getItem(event.getRawSlot());
+        int slot = event.getRawSlot();
+        TagDefinition sample = holder.sampleAt(slot);
+        ItemStack clicked = top.getItem(slot);
         if (clicked == null || !clicked.hasItemMeta()) return;
         ItemMeta meta = clicked.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
 
         Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.tags.use") || player.getOpenInventory().getTopInventory()!=top) return;
+            if (sampleClick || (holder.samplesOnly() && TagMenu.CONTENT_SLOTS.contains(slot))) {
+                if (sample != null && holder.sampleAt(slot) == sample && clicked.equals(top.getItem(slot))
+                        && sample.getId().equalsIgnoreCase(
+                        data.get(tagMenu.getTagIdKey(), PersistentDataType.STRING))) {
+                    tagService.previewTags(player, java.util.List.of(sample));
+                }
+                return;
+            }
             if (data.has(tagMenu.getRewardsKey(), PersistentDataType.BYTE)) {
                 if (!rewardService.isAvailable()) {
                     player.sendMessage(message("rewards-service-unavailable"));
@@ -135,17 +147,20 @@ public final class TagListener implements Listener {
             }
             String filter = data.get(tagMenu.getFilterKey(), PersistentDataType.STRING);
             if (filter != null) {
-                player.openInventory(tagMenu.create(player, filter, 0, holder.isPreview()));
+                var next = tagMenu.create(player, filter, 0, holder.isPreview());
+                if (TagMenu.CATALOG.equals(filter) || holder.samplesOnly()) PrivatePreview.open(player, next);
+                else player.openInventory(next);
                 return;
             }
             if (data.has(tagMenu.getPrevKey(), PersistentDataType.BYTE)) {
-                player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage() - 1, holder.isPreview()));
+                openPage(player, holder, -1);
                 return;
             }
             if (data.has(tagMenu.getNextKey(), PersistentDataType.BYTE)) {
-                player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage() + 1, holder.isPreview()));
+                openPage(player, holder, 1);
                 return;
             }
+            if (holder.samplesOnly()) return;
             if (data.has(tagMenu.getClearKey(), PersistentDataType.BYTE)) {
                 if (holder.isPreview()) {
                     player.sendMessage(message("admin-preview-readonly"));
@@ -167,6 +182,12 @@ public final class TagListener implements Listener {
             player.sendMessage(updated ? message("tag-selected-self") : message("tag-not-owned-self"));
             player.openInventory(tagMenu.create(player, holder.getFilter(), holder.getPage(), false));
         });
+    }
+
+    private void openPage(Player player, TagMenuHolder holder, int delta) {
+        var next = tagMenu.create(player, holder.getFilter(), holder.getPage() + delta, holder.isPreview());
+        if (holder.samplesOnly()) PrivatePreview.open(player, next);
+        else player.openInventory(next);
     }
 
     @EventHandler public void onInventoryDrag(org.bukkit.event.inventory.InventoryDragEvent event) {

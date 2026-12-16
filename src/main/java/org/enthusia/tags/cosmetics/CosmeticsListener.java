@@ -9,6 +9,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.ProjectileHitEvent;
 import org.bukkit.event.entity.ProjectileLaunchEvent;
+import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -18,6 +19,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.enthusia.tags.PrivatePreview;
 import org.enthusia.tags.TagMenu;
 import org.enthusia.tags.TagService;
 import org.enthusia.tags.rewards.RewardService;
@@ -92,9 +94,15 @@ public final class CosmeticsListener implements Listener {
             cosmeticsService.applyKillEffect(killer, victim);
             String message = cosmeticsService.getKillMessage(killer, victim);
             if (event.deathMessage() != null && message != null && !message.isBlank()) {
-                event.deathMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+                event.deathMessage(KillItem.render(message, event.getDamageSource(), killer));
             }
         }
+    }
+
+    // Read the final outcome without mutating the event or replaying the regular HIGH effects.
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKothKill(PlayerDeathEvent event) {
+        cosmeticsService.playKothFinisher(event);
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -126,6 +134,15 @@ public final class CosmeticsListener implements Listener {
     public void onInventoryDrag(org.bukkit.event.inventory.InventoryDragEvent event) {
         if(event.getView().getTopInventory().getHolder() instanceof CosmeticsMenuHolder) event.setCancelled(true);
     }
+    private void openPage(Player player, CosmeticsMenuHolder holder, int delta) {
+        int page = holder.getPage() + delta;
+        var next = holder.getCategory() == null
+            ? cosmeticsMenu.createMain(player, page, holder.isPreview())
+            : cosmeticsMenu.createCategory(player, holder.getCategory(), page, holder.isPreview(), holder.samplesOnly());
+        if (holder.samplesOnly()) PrivatePreview.open(player, next);
+        else player.openInventory(next);
+    }
+
     @EventHandler
     public void onInventoryClick(InventoryClickEvent event) {
         org.bukkit.inventory.Inventory top = event.getView().getTopInventory();
@@ -134,16 +151,27 @@ public final class CosmeticsListener implements Listener {
             || holder.getCosmeticsService() != cosmeticsService) return;
         event.setCancelled(true);
         if (!(event.getWhoClicked() instanceof Player player) || !player.hasPermission("enthusia.cosmetics.use")) return;
-        if (event.getClick()!=org.bukkit.event.inventory.ClickType.LEFT) return;
+        boolean previewClick = event.getClick() == ClickType.RIGHT;
+        if (event.getClick() != ClickType.LEFT && !previewClick) return;
         if (event.getClickedInventory() != top || event.getRawSlot() < 0 || event.getRawSlot() >= top.getSize()) return;
 
-        ItemStack clicked = top.getItem(event.getRawSlot());
+        int slot = event.getRawSlot();
+        CosmeticDefinition sample = holder.sampleAt(slot);
+        ItemStack clicked = top.getItem(slot);
         if (clicked == null || !clicked.hasItemMeta()) return;
         ItemMeta meta = clicked.getItemMeta();
         PersistentDataContainer data = meta.getPersistentDataContainer();
 
         org.bukkit.Bukkit.getScheduler().runTask(tagService.getPlugin(), () -> {
             if(!player.isOnline() || !player.hasPermission("enthusia.cosmetics.use") || player.getOpenInventory().getTopInventory()!=top) return;
+            if (previewClick || (holder.samplesOnly() && CosmeticsMenu.CONTENT_SLOTS.contains(slot))) {
+                if (sample != null && holder.sampleAt(slot) == sample && clicked.equals(top.getItem(slot))
+                        && sample.getId().equals(
+                        data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING))) {
+                    cosmeticsService.preview(player, sample);
+                }
+                return;
+            }
             if (data.has(cosmeticsMenu.getCloseKey(), PersistentDataType.BYTE)) {
                 player.closeInventory();
                 return;
@@ -161,6 +189,11 @@ public final class CosmeticsListener implements Listener {
                 if(player.hasPermission("enthusia.tags.use")) player.openInventory(tagMenu.create(player, holder.isPreview()));
                 return;
             }
+            if (holder.getCategory() != null && data.has(cosmeticsMenu.getSampleModeKey(), PersistentDataType.BYTE)) {
+                PrivatePreview.open(player, cosmeticsMenu.createCategory(player, holder.getCategory(),
+                    holder.getPage(), holder.isPreview(), !holder.samplesOnly()));
+                return;
+            }
             if (data.has(cosmeticsMenu.getPreviewKey(), PersistentDataType.BYTE)) {
                 if (!player.hasPermission("enthusia.tags.admin")) {
                     player.sendMessage(LegacyComponentSerializer.legacyAmpersand()
@@ -171,7 +204,7 @@ public final class CosmeticsListener implements Listener {
                     player.openInventory(cosmeticsMenu.createMain(player, !holder.isPreview()));
                 } else {
                     player.openInventory(cosmeticsMenu.createCategory(
-                        player, holder.getCategory(), holder.getPage(), !holder.isPreview()));
+                        player, holder.getCategory(), holder.getPage(), !holder.isPreview(), holder.samplesOnly()));
                 }
                 return;
             }
@@ -180,11 +213,11 @@ public final class CosmeticsListener implements Listener {
                 return;
             }
             if (data.has(cosmeticsMenu.getPrevKey(), PersistentDataType.BYTE)) {
-                player.openInventory(holder.getCategory()==null ? cosmeticsMenu.createMain(player,holder.getPage()-1,holder.isPreview()) : cosmeticsMenu.createCategory(player,holder.getCategory(),holder.getPage()-1,holder.isPreview()));
+                openPage(player, holder, -1);
                 return;
             }
             if (data.has(cosmeticsMenu.getNextKey(), PersistentDataType.BYTE)) {
-                player.openInventory(holder.getCategory()==null ? cosmeticsMenu.createMain(player,holder.getPage()+1,holder.isPreview()) : cosmeticsMenu.createCategory(player,holder.getCategory(),holder.getPage()+1,holder.isPreview()));
+                openPage(player, holder, 1);
                 return;
             }
 
@@ -195,7 +228,7 @@ public final class CosmeticsListener implements Listener {
             }
 
             String cosmeticId = data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING);
-            if (cosmeticId == null) return;
+            if (cosmeticId == null || holder.samplesOnly()) return;
             if (holder.isPreview()) {
                 player.sendMessage(LegacyComponentSerializer.legacyAmpersand()
                     .deserialize(cosmeticsService.formatMessage("admin-preview-readonly")));

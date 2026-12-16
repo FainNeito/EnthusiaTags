@@ -81,9 +81,11 @@ public final class RewardService {
     private final PlayerLookup playerLookup;
     private final LoreItemRewardRuntime loreItemRewardRuntime;
     private volatile Map<String, RewardDefinition> rewards = Map.of();
+    private volatile Map<String, List<RewardDefinition>> privateTagSources = Map.of();
     private final Map<UUID, RewardPlayerState> playerStates = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, Long>> pendingCounterDeltas = new ConcurrentHashMap<>();
+    private final Map<UUID, Map<String, Integer>> providerProgress = new ConcurrentHashMap<>();
     private final Map<UUID, ProgressSnapshot> progressSnapshots = new ConcurrentHashMap<>();
     private final Map<UUID, Map<String, Long>> lastVerifiedProgress = new ConcurrentHashMap<>();
     private final Map<UUID, org.enthusia.tags.advancements.domain.CompletionBaseline> completionBaselines = new ConcurrentHashMap<>();
@@ -149,6 +151,7 @@ public final class RewardService {
             return thread;
         });
         lifecycle.set(ServiceLifecycle.RELOADING);
+        providerProgress.clear();
         reloadNow();
     }
 
@@ -183,6 +186,7 @@ public final class RewardService {
         pendingCounterDeltas.clear();
         progressSnapshots.clear();
         lastVerifiedProgress.clear();
+        providerProgress.clear();
         completionBaselines.clear();
         advancementNotifications = null;
         rewardSyncQueue.clear();
@@ -203,6 +207,7 @@ public final class RewardService {
             return;
         }
         lifecycle.set(ServiceLifecycle.RELOADING);
+        providerProgress.clear();
         if (!activeOperations.isEmpty()) {
             if (reloadQueued.compareAndSet(false, true)) {
                 CompletableFuture<?>[] claims = activeOperations.toArray(CompletableFuture[]::new);
@@ -237,6 +242,28 @@ public final class RewardService {
 
     public RewardsConfig getConfig() {
         return config;
+    }
+
+    /** Read-only /cosmetics guidance. Private and invalid cards are never advertised here. */
+    public List<RewardDefinition> publicCosmeticSources(String permission) {
+        if (!isAvailable() || permission == null || !permission.startsWith("enthusia.cosmetics.")) return List.of();
+        return getRewards().values().stream()
+            .filter(reward -> !reward.isHiddenUntilEarned() && !reward.getCriteria().isEmpty())
+            .filter(reward -> reward.getActions().stream().anyMatch(action -> grantsCosmetic(action, permission)))
+            .filter(reward -> areActionsAvailable(reward) && reward.getCriteria().stream().allMatch(this::isCriterionAvailable))
+            .sorted(java.util.Comparator.comparing(RewardDefinition::getId)).toList();
+    }
+
+    private static boolean grantsCosmetic(RewardAction action, String permission) {
+        return action.getType() == RewardActionType.COMMAND && action.getValue() != null
+            && permission.equals(RewardCommandDelivery.findLiteralGrant(action.getValue()));
+    }
+
+    /** Resolve optional event bonuses at display time; cosmetic and reward reloads are independent. */
+    public List<String> displayDescription(RewardDefinition reward) {
+        if (!FirstLight2027.ID.equalsIgnoreCase(reward.getId())) return reward.getDescription();
+        var catalog = plugin instanceof EnthusiaTagsPlugin tags ? tags.getCosmeticsService() : null;
+        return FirstLight2027.description(reward.getDescription(), catalog == null ? List.of() : catalog.firstLightBonuses());
     }
 
     public Map<String, RewardDefinition> getRewards() {
@@ -329,6 +356,7 @@ public final class RewardService {
         pendingCounterDeltas.remove(playerId);
         progressSnapshots.remove(playerId);
         lastVerifiedProgress.remove(playerId);
+        providerProgress.remove(playerId);
         completionBaselines.remove(playerId);
         playerStates.remove(playerId);
     }
@@ -593,19 +621,10 @@ public final class RewardService {
                         + (ambiguous ? " [classified uncertain]" : " [classified definite]");
                 }
                 case COMMAND -> {
-                    String command = action.getValue()
-                        .replace("{player}", playerName)
-                        .replace("%player%", playerName);
-                    Player livePlayer = callOnMain(() -> onlinePlayer(playerId));
-                    if (livePlayer == null) {
-                        delivered = false;
-                        evidence = "Player disconnected before command invocation";
-                    } else {
-                        delivered = callOnMain(() -> Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command));
-                        evidence = delivered ? "dispatchCommand returned true"
-                            : "dispatchCommand returned false after invocation";
-                        ambiguous = !delivered;
-                    }
+                    RewardCommandDelivery.Result result = deliverRewardCommand(playerId, playerName, action.getValue());
+                    delivered = result.delivered();
+                    ambiguous = result.review();
+                    evidence = result.evidence();
                 }
                 case ITEM -> {
                     ItemDeliveryResult itemResult = deliverItem(playerId, rewardId, action, fingerprint);
@@ -635,7 +654,8 @@ public final class RewardService {
                 persistStateBarrier(playerId, state);
                 plugin.getLogger().warning("Reward delivery failed player=" + playerId
                     + " name=" + playerName + " reward=" + rewardId + " action=" + action.getType());
-                return RewardClaimResult.DELIVERY_FAILED;
+                return ambiguous && action.getType() == RewardActionType.COMMAND
+                    ? RewardClaimResult.RECONCILIATION_REQUIRED : RewardClaimResult.DELIVERY_FAILED;
             }
             storage.saveActionLedgerNow(playerId, rewardId, action, fingerprint,
                 RewardStatus.CLAIMED, vaultResult, evidence);
@@ -656,6 +676,13 @@ public final class RewardService {
         } finally {
             inFlightClaims.remove(claimKey);
         }
+    }
+
+    RewardCommandDelivery.Result deliverRewardCommand(UUID playerId, String playerName, String template) {
+        return RewardCommandDelivery.execute(playerId, playerName, template,
+            (id, node) -> LuckPermsRewardGrant.grant(id, node),
+            command -> callOnMain(() -> onlinePlayer(playerId) == null ? null
+                : Bukkit.dispatchCommand(Bukkit.getConsoleSender(), command)));
     }
 
     private boolean isRecoverableLorePending(
@@ -807,6 +834,63 @@ public final class RewardService {
                 return false;
             }
         }
+    }
+
+    /** Uses only loaded durable state; safe for cached placeholder calls and unavailable state fails closed. */
+    public boolean canReveal(Player player, RewardDefinition reward) {
+        return canReveal(player.getUniqueId(), reward);
+    }
+
+    public boolean canReveal(UUID playerId, RewardDefinition reward) {
+        if (!reward.isHiddenUntilEarned()) return true;
+        try {
+            if (!isAvailable()) return false;
+            RewardPlayerState state = getLoadedState(playerId);
+            if (state == null || !state.isLoaded()) return false;
+            String id = reward.getId().toLowerCase(Locale.ROOT);
+            // Holidays reconciles this reserved signal from its durable encounter ledger.
+            // The separate post-event criterion still controls whether the reward can be claimed.
+            boolean earned = "last_watch_remembered_2026".equals(id)
+                && state.getCounter("last_watch_earned_halloween_2026") >= 1;
+            return PrivateRewardVisibility.reveal(true, earned || historicallyCompleted(state, id));
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    // A hidden reward can own a tag even when an older tag definition has no explicit gate.
+    // Build the reverse index once, never walk every reward on a menu/animation tick.
+    static Map<String, List<RewardDefinition>> previewGates(java.util.Collection<RewardDefinition> rows) {
+        Map<String, List<RewardDefinition>> sources = new LinkedHashMap<>();
+        for (var reward : rows) {
+            if (!reward.isHiddenUntilEarned()) continue;
+            for (var action : reward.getActions()) {
+                if (action.getType() == RewardActionType.TAG && action.getValue() != null) {
+                    sources.computeIfAbsent(action.getValue().toLowerCase(Locale.ROOT), ignored -> new ArrayList<>())
+                        .add(reward);
+                }
+            }
+        }
+        sources.replaceAll((key, value) -> List.copyOf(value));
+        return Map.copyOf(sources);
+    }
+
+    public boolean blocksSample(Player viewer, org.enthusia.tags.TagDefinition tag) {
+        var sources = privateTagSources.get(tag.getId().toLowerCase(Locale.ROOT));
+        if (sources == null) return false;
+        return sources.stream().anyMatch(source -> rewards.get(source.getId().toLowerCase(Locale.ROOT)) != source
+            || !canReveal(viewer, source));
+    }
+
+    public boolean canRevealTag(Player player, org.enthusia.tags.TagDefinition tag) {
+        return canRevealTag(player.getUniqueId(), tag);
+    }
+
+    public boolean canRevealTag(UUID playerId, org.enthusia.tags.TagDefinition tag) {
+        String rewardId = tag.getHiddenUntilReward();
+        if (rewardId == null) return true;
+        RewardDefinition reward = rewards.get(rewardId);
+        return reward != null && reward.isHiddenUntilEarned() && canReveal(playerId, reward);
     }
 
     public boolean isComplete(Player player, RewardDefinition reward) {
@@ -969,6 +1053,12 @@ public final class RewardService {
         }
         if (criterion.getSourceType() == RewardSourceType.CUSTOM_COUNTER) {
             String key = criterion.getKey();
+            if (org.enthusia.tags.advancements.domain.ProviderRewardEvidence.supportsCounter(key)) {
+                long earned = getCounter(player.getUniqueId(), key);
+                if (earned >= 1) return earned;
+                String milestone = key.substring(org.enthusia.tags.advancements.domain.ProviderRewardEvidence.COUNTER_PREFIX.length());
+                return providerProgress.getOrDefault(player.getUniqueId(), Map.of()).containsKey(milestone) ? 0 : -1;
+            }
             if ("diamond_ore_mined".equals(key)) {
                 return getCounter(player.getUniqueId(), NaturalBlockPolicy.counterKey(Material.DIAMOND_ORE))
                     + getCounter(player.getUniqueId(), NaturalBlockPolicy.counterKey(Material.DEEPSLATE_DIAMOND_ORE));
@@ -989,6 +1079,8 @@ public final class RewardService {
             case BUKKIT_STAT -> getBukkitStat(player, criterion.getStatistic());
             case BUKKIT_STAT_MATERIAL -> getBukkitMaterialStat(player, criterion.getStatistic(), criterion.getMaterial());
             case BUKKIT_STAT_ENTITY -> getBukkitEntityStat(player, criterion.getStatistic(), criterion.getEntityType());
+            case BUKKIT_STAT_IRON_ORE_TOTAL -> getBukkitMaterialStat(player, Statistic.MINE_BLOCK, Material.IRON_ORE)
+                + getBukkitMaterialStat(player, Statistic.MINE_BLOCK, Material.DEEPSLATE_IRON_ORE);
             case CUSTOM_COUNTER -> getCounter(player.getUniqueId(), criterion.getKey());
             case PLACEHOLDER -> getPlaytimeFromPlaceholder(player, criterion.getKey());
             case VAULT_BALANCE -> (long) Math.floor(vaultHook.getBalance(player));
@@ -1117,7 +1209,23 @@ public final class RewardService {
         return placeholderApiHook.apply(player, placeholder);
     }
 
+    /** Main-thread projection of a committed, unique Holidays receipt. No payout or direct grants. */
+    public boolean acceptFirstLight2027(org.bukkit.plugin.Plugin source, UUID playerId) {
+        if (!isAvailable() || !plugin.getServer().isPrimaryThread()
+            || !FirstLight2027.owner(source, plugin.getServer().getPluginManager())
+            || !rewards.containsKey(FirstLight2027.ID)) return false;
+        RewardPlayerState state = getLoadedState(playerId);
+        if (state == null || !state.isLoaded()) return false;
+        if (state.getCounter(FirstLight2027.COUNTER) < 1) {
+            state.raiseCounter(FirstLight2027.COUNTER, 1L);
+            invalidateProgress(playerId);
+            queueUnlockCheck(playerId);
+        }
+        return true;
+    }
+
     public long incrementCounter(UUID playerId, String key, long delta) {
+        if (FirstLight2027.COUNTER.equalsIgnoreCase(key)) return getCounter(playerId, FirstLight2027.COUNTER);
         if (!isAvailable()) return 0L;
         RewardPlayerState state = getLoadedState(playerId);
         if (state == null || !state.isLoaded()) {
@@ -1130,7 +1238,26 @@ public final class RewardService {
         return next;
     }
 
+    /** Main-thread observation from shared read-only providers; never claims or pays a reward. */
+    public void observeProviderProgress(Player player, Map<String, Integer> progress) {
+        if (!isAvailable() || player == null || !player.isOnline() || Bukkit.getPlayer(player.getUniqueId()) != player) return;
+        UUID id = player.getUniqueId();
+        RewardPlayerState state = getLoadedState(id);
+        if (state == null || !state.isLoaded()) return; // The next fresh tick retries after loading.
+        Map<String, Integer> verified = new java.util.HashMap<>();
+        progress.forEach((key, value) -> {
+            if (org.enthusia.tags.advancements.domain.ProviderRewardEvidence.keys().contains(key)
+                && value != null && value >= 0 && value <= 1000) verified.put(key, value);
+        });
+        providerProgress.put(id, Map.copyOf(verified));
+        for (String key : org.enthusia.tags.advancements.domain.ProviderRewardEvidence.completed(verified))
+            state.raiseCounter(org.enthusia.tags.advancements.domain.ProviderRewardEvidence.counterKey(key), 1L);
+        invalidateProgress(id);
+        queueUnlockCheck(id);
+    }
+
     public void setCounter(UUID playerId, String key, long value) {
+        if (FirstLight2027.COUNTER.equalsIgnoreCase(key)) return;
         if (!isAvailable()) return;
         RewardPlayerState state = getLoadedState(playerId);
         if (state == null || !state.isLoaded()) {
@@ -1899,7 +2026,7 @@ public final class RewardService {
                     if (live == null || throwable != null || persistedUnlocks.isEmpty()
                         || getLoadedState(playerId) != state) return;
                     List<RewardDefinition> celebrations = persistedUnlocks.stream()
-                        .filter(reward -> liveUnlocks.contains(reward.getId().toLowerCase(Locale.ROOT))).toList();
+                        .filter(reward -> !reward.isHiddenUntilEarned() && liveUnlocks.contains(reward.getId().toLowerCase(Locale.ROOT))).toList();
                     if (celebrations.isEmpty()) return;
                     if (advancementNotifications != null && plugin.getConfig().getBoolean("advancements.enabled", true))
                         advancementNotifications.accept(live, celebrations);
@@ -2040,7 +2167,7 @@ public final class RewardService {
     }
 
     private void sendUnlockNotification(Player player, RewardDefinition reward, boolean playSound) {
-        String description = reward.getDescription().isEmpty() ? "" : reward.getDescription().get(0);
+        String description = displayDescription(reward).stream().findFirst().orElse("");
         String labels = reward.getActions().stream().map(action -> {
             String formatted = formatAction(action);
             return formatted == null || formatted.isBlank() ? action.getLabel() : formatted;
@@ -2062,6 +2189,9 @@ public final class RewardService {
     private void playUnlockSound(Player player) {
         if (!plugin.getConfig().getBoolean("rewards.unlock-sound.enabled", true)) return;
         String configured = plugin.getConfig().getString("rewards.unlock-sound.sound", "BLOCK_AMETHYST_BLOCK_CHIME");
+        if (org.enthusia.tags.infrastructure.sound.CustomSound.play(player, configured,
+                (float) plugin.getConfig().getDouble("rewards.unlock-sound.volume", 0.35D),
+                (float) plugin.getConfig().getDouble("rewards.unlock-sound.pitch", 1.15D))) return;
         Sound sound;
         try {
             sound = Sound.valueOf(configured.toUpperCase(Locale.ROOT));
@@ -2866,6 +2996,14 @@ public final class RewardService {
             Material icon = parseMaterial(section.getString(id + ".icon", "NAME_TAG"), "rewards." + id + ".icon", true);
             List<RewardCriterion> criteria = loadCriteria(section.getConfigurationSection(id + ".criteria"));
             List<RewardAction> actions = loadActions(section.getConfigurationSection(id + ".rewards"), id);
+            if (FirstLight2027.ID.equalsIgnoreCase(id) && !FirstLight2027.valid(criteria, actions)) {
+                plugin.getLogger().warning("First Light 2027 reward configuration is invalid; keeping it unavailable");
+                continue;
+            }
+            if ("last_watch_remembered_2026".equalsIgnoreCase(id) && !validRememberedReward(criteria, actions)) {
+                plugin.getLogger().warning("Last Watch reward configuration is invalid; keeping it unavailable");
+                continue;
+            }
             String category = section.getString(id + ".category", inferCategory(criteria));
             RewardCompletionMode completionMode;
             try {
@@ -2876,9 +3014,45 @@ public final class RewardService {
                 plugin.getLogger().warning("Invalid completion-mode for reward " + id + "; using LATCHED");
             }
             loadedRewards.put(id.toLowerCase(Locale.ROOT),
-                new RewardDefinition(id, name, description, icon, criteria, actions, category, completionMode));
+                new RewardDefinition(id, name, description, icon, criteria, actions, category, completionMode)
+                    .withHiddenUntilEarned(privateRewardFlag(section, id))
+                    .withIconModel(iconModel(section.getString(id + ".icon-model"), id))
+                    .withAnnounceCompletion(announceCompletionFlag(section, id)));
         }
+        privateTagSources = previewGates(loadedRewards.values());
         rewards = java.util.Collections.unmodifiableMap(loadedRewards);
+    }
+
+    private String iconModel(String raw, String id) {
+        if (raw == null || raw.isBlank()) return null;
+        if (org.bukkit.NamespacedKey.fromString(raw.trim().toLowerCase(Locale.ROOT)) == null) {
+            plugin.getLogger().warning("Invalid icon-model for reward " + id + "; using the icon material");
+            return null;
+        }
+        return raw.trim().toLowerCase(Locale.ROOT);
+    }
+
+    static boolean validRememberedReward(List<RewardCriterion> criteria, List<RewardAction> actions) {
+        if (criteria.size() != 1 || actions.size() != 1) return false;
+        RewardCriterion criterion = criteria.getFirst();
+        RewardAction action = actions.getFirst();
+        return criterion.isValid() && criterion.getType() == RewardCriterionType.CUSTOM_COUNTER
+            && criterion.getSourceType() == RewardSourceType.CUSTOM_COUNTER
+            && "last_watch_halloween_2026".equals(criterion.getKey()) && criterion.getAmount() == 1
+            && action.isValid() && action.getType() == RewardActionType.TAG && "remembered".equals(action.getValue());
+    }
+
+    static boolean announceCompletionFlag(ConfigurationSection section, String id) {
+        String path = id + ".announce-completion";
+        // Only an explicit boolean false silences; a typo keeps the normal announcement.
+        return !(section.isBoolean(path) && !section.getBoolean(path));
+    }
+
+    static boolean privateRewardFlag(ConfigurationSection section, String id) {
+        String path = id + ".hidden-until-earned";
+        if ("last_watch_remembered_2026".equalsIgnoreCase(id)) return true;
+        // A malformed explicit flag must never silently turn an intended private reward public.
+        return section.contains(path) && (!section.isBoolean(path) || section.getBoolean(path));
     }
 
     List<RewardCriterion> loadCriteria(ConfigurationSection section) {
@@ -2917,12 +3091,25 @@ public final class RewardService {
         RewardSourceType sourceType = parseSource(entry.getString("source", ""));
         Statistic statistic = parseStatistic(entry.getString("statistic", ""), path + ".statistic");
         EntityType entityType = parseEnum(EntityType.class, entry.getString("entity", ""), path + ".entity");
-        CriterionSource resolved = resolveCriterionSource(type, sourceType, statistic, material, counterKey);
+        // This existing default credited all regular Bukkit iron breaks, not the natural-only ledger.
+        // Keep that lifetime stat and add deepslate. Explicit sources and other cards are not remapped.
+        CriterionSource resolved = isImplicitIronDeficiency(path, entry, type, counterKey)
+            ? new CriterionSource(RewardSourceType.BUKKIT_STAT_IRON_ORE_TOTAL,
+                Statistic.MINE_BLOCK, Material.IRON_ORE, counterKey)
+            : resolveCriterionSource(type, sourceType, statistic, material, counterKey);
         boolean valid = validateCriterionSource(resolved.sourceType(), resolved.statistic(), resolved.material(), entityType,
             resolved.key(), path);
         String label = entry.getString("label", defaultLabel(type, resolved.material(), resolved.key()));
         return new RewardCriterion(type, resolved.sourceType(), amount, resolved.material(), resolved.statistic(), entityType,
             resolved.key(), maxY, label, valid);
+    }
+
+    private boolean isImplicitIronDeficiency(String path, ConfigurationSection entry,
+                                             RewardCriterionType type, String key) {
+        return "rewards.iron_deficiency.criteria.c1".equalsIgnoreCase(path)
+            && type == RewardCriterionType.CUSTOM_COUNTER
+            && "iron_ore_mined".equalsIgnoreCase(key)
+            && !entry.contains("source");
     }
 
     private String criterionCounterKey(ConfigurationSection entry) {

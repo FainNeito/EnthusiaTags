@@ -1,4 +1,4 @@
-config-version: 3
+config-version: 4
 
 categories:
   kill:
@@ -131,7 +131,7 @@ cosmetics:
     name: "&#ffd166&lTotem Flash"
     category: "kill"
     type: KILL_PARTICLE
-    particle: "TOTEM"
+    particle: "TOTEM_OF_UNDYING"
     icon: "TOTEM_OF_UNDYING"
     permission: "enthusia.cosmetics.kill_totem"
   kill_glow:
@@ -276,7 +276,7 @@ cosmetics:
     name: "&#ffd166&lTotem Fade"
     category: "death"
     type: DEATH_PARTICLE
-    particle: "TOTEM"
+    particle: "TOTEM_OF_UNDYING"
     icon: "TOTEM_OF_UNDYING"
     permission: "enthusia.cosmetics.death_totem"
   death_cloud:
@@ -388,7 +388,7 @@ cosmetics:
     name: "&#ffd166&lTotem Trail"
     category: "trail"
     type: TRAIL_PARTICLE
-    particle: "TOTEM"
+    particle: "TOTEM_OF_UNDYING"
     icon: "TOTEM_OF_UNDYING"
     permission: "enthusia.cosmetics.trail_totem"
   trail_heart:
@@ -510,7 +510,7 @@ cosmetics:
     name: "&#ffd166&lTotem Shot"
     category: "projectile"
     type: PROJECTILE_TRAIL
-    particle: "TOTEM"
+    particle: "TOTEM_OF_UNDYING"
     icon: "ARROW"
     permission: "enthusia.cosmetics.proj_totem"
   proj_snow:
@@ -721,3 +721,10 @@ cosmetics:
     message: "&#7bdc5f{player} &7peace out."
     icon: "LIME_DYE"
     permission: "enthusia.cosmetics.quit_peace"
+  heartbeat:
+    name: '&#ff6b6b&lHeartbeat'
+    category: trail
+    type: TRAIL_PARTICLE
+    particle: HEART
+    icon: REDSTONE
+    permission: enthusia.cosmetics.heartbeat

@@ -7,6 +7,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitTask;
 import org.enthusia.tags.api.TagVisibilityService;
+import org.enthusia.tags.rewards.RewardService;
 
 import java.io.File;
 import java.sql.SQLException;
@@ -23,11 +24,13 @@ public final class TagService implements TagVisibilityService {
     private final Messages messages;
     private final PerformanceMonitor performanceMonitor;
     private final TagRegistry registry = new TagRegistry();
+    private final PrivatePreview samples = new PrivatePreview();
     private final PlaceholderRegistry placeholderRegistry = new PlaceholderRegistry();
     private final PlaceholderApiHook placeholderApiHook = new PlaceholderApiHook();
     private final VanishHook vanishHook = new VanishHook();
     private final Map<UUID, PlayerTagData> cache = new ConcurrentHashMap<>();
-    private final Map<UUID, CompletableFuture<Void>> pendingLoads = new ConcurrentHashMap<>();
+    private final Map<UUID, CompletableFuture<PlayerTagData>> pendingLoads = new ConcurrentHashMap<>();
+    private final Object loadLock = new Object();
     private final Map<UUID, Set<Object>> suppressionOwners = new ConcurrentHashMap<>();
 
     private TagStorage storage;
@@ -62,66 +65,59 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void disable() {
+        samples.stopAll();
         stopVanishWatcher();
         closePlaceholderExpansion();
         if (refreshCoordinator != null) {
             refreshCoordinator.close();
             refreshCoordinator = null;
         }
-        pendingLoads.clear();
+        synchronized (loadLock) {
+            pendingLoads.clear();
+            cache.clear();
+        }
         suppressionOwners.clear();
-        cache.clear();
         if (storage != null) {
             storage.close();
         }
     }
 
     public void preloadPlayer(UUID playerId) {
-        if (cache.containsKey(playerId)) {
-            return;
-        }
-        pendingLoads.computeIfAbsent(playerId, ignored ->
-            storage.loadAsync(playerId).handle((data, throwable) -> {
-                if (throwable != null) {
-                    plugin.getLogger().warning("Failed to load tags for " + playerId + ": " + throwable.getMessage());
-                } else {
-                    cache.put(playerId, toPlayerTagData(data));
-                }
-                return (Void) null;
-            }).whenComplete((ignoredResult, ignoredThrowable) -> {
-                pendingLoads.remove(playerId);
-                scheduleRefresh(playerId, TagRefreshReason.PLAYER_DATA_LOADED);
-            }));
+        loadDataAsync(playerId);
     }
 
     public void preloadPlayerBlocking(UUID playerId) {
-        if (cache.containsKey(playerId)) {
-            return;
+        CompletableFuture<PlayerTagData> attempt = new CompletableFuture<>();
+        CompletableFuture<PlayerTagData> previous;
+        synchronized (loadLock) {
+            if (cache.containsKey(playerId)) return;
+            previous = pendingLoads.put(playerId, attempt);
         }
+        if (previous != null) previous.cancel(false);
         try {
-            cache.put(playerId, toPlayerTagData(storage.loadNow(playerId)));
+            finishLoad(playerId, attempt, storage.loadNow(playerId), null);
         } catch (SQLException ex) {
-            plugin.getLogger().warning("Failed to preload tags for " + playerId + ": " + ex.getMessage());
+            finishLoad(playerId, attempt, null, ex);
         }
     }
 
     public void loadPlayer(Player player) {
         UUID playerId = player.getUniqueId();
-        preloadPlayer(playerId);
-        CompletableFuture<Void> pending = pendingLoads.get(playerId);
-        if (pending == null) {
-            requestNametagRefresh(player, TagRefreshReason.PLAYER_DATA_LOADED);
-            return;
-        }
-        pending.thenRun(() -> scheduleRefresh(playerId, TagRefreshReason.PLAYER_DATA_LOADED));
+        loadDataAsync(playerId).thenRun(() -> scheduleRefresh(playerId, TagRefreshReason.PLAYER_DATA_LOADED));
     }
 
     public void unloadPlayer(Player player) {
-        cache.remove(player.getUniqueId());
-        pendingLoads.remove(player.getUniqueId());
+        samples.stop(player.getUniqueId());
+        CompletableFuture<PlayerTagData> pending;
+        synchronized (loadLock) {
+            cache.remove(player.getUniqueId());
+            pending = pendingLoads.remove(player.getUniqueId());
+        }
+        if (pending != null) pending.cancel(false);
     }
 
     public void reloadAll() {
+        samples.stopAll();
         ensureConfigDefaults();
         reloadConfigValues();
         registry.clear();
@@ -185,7 +181,9 @@ public final class TagService implements TagVisibilityService {
             TagTextFormat.canonicalMiniMessage(tag.getDisplayName()),
             TagTextFormat.canonicalMiniMessage(tag.getTagText()),
             tag.getIcon(),
-            tag.getDescription()
+            tag.getDescription(),
+            tag.getHiddenUntilReward(),
+            tag.animation()
         );
         registry.register(canonical);
         refreshSelectedForTag(canonical.getId());
@@ -218,10 +216,11 @@ public final class TagService implements TagVisibilityService {
             return false;
         }
         String canonicalText = TagTextFormat.canonicalMiniMessage(tagText);
-        plugin.getConfig().set("tags." + key + ".tag-text", canonicalText);
+        String configured = HolidayTagCatalog.configuredId(plugin.getConfig(), key);
+        plugin.getConfig().set("tags." + configured + ".tag-text", canonicalText);
         plugin.saveConfig();
         registerTag(new TagDefinition(key, existing.getDisplayName(), canonicalText,
-            existing.getIcon(), existing.getDescription()));
+            existing.getIcon(), existing.getDescription(), existing.getHiddenUntilReward(), NewYearLettering.afterEdit(existing)));
         return true;
     }
 
@@ -234,12 +233,21 @@ public final class TagService implements TagVisibilityService {
         if (registry.get(lowered) == null) {
             return CompletableFuture.completedFuture(false);
         }
-        PlayerTagData data = cache.computeIfAbsent(playerId, ignored -> new PlayerTagData());
+        return loadDataAsync(playerId).thenCompose(data -> persistGrant(playerId, lowered, data))
+            .exceptionally(throwable -> {
+                plugin.getLogger().warning("Failed to load tags before granting " + lowered + " to " + playerId
+                    + ": " + throwable.getMessage());
+                return false;
+            });
+    }
+
+    private CompletableFuture<Boolean> persistGrant(UUID playerId, String lowered, PlayerTagData data) {
         boolean alreadyOwned = data.getOwnedTags().contains(lowered);
         data.getOwnedTags().add(lowered);
         scheduleRefresh(playerId, TagRefreshReason.GRANTED);
         return storage.grantTagAsync(playerId, lowered).handle((ignored, throwable) -> {
             if (throwable == null) {
+                data.confirm(lowered);
                 return true;
             }
             if (!alreadyOwned) {
@@ -265,7 +273,9 @@ public final class TagService implements TagVisibilityService {
             cache.put(player.getUniqueId(), data);
             scheduleRefresh(player.getUniqueId(), TagRefreshReason.GRANTED);
             return storage.grantTagAsync(player.getUniqueId(), lowered).handle((ignored, throwable) -> {
-                if (throwable != null) {
+                if (throwable == null) {
+                    data.confirm(lowered);
+                } else {
                     plugin.getLogger().warning("Failed to grant tag " + lowered + " to " + player.getUniqueId() + ": "
                         + throwable.getMessage());
                 }
@@ -276,7 +286,16 @@ public final class TagService implements TagVisibilityService {
 
     public void revokeTag(UUID playerId, String tagId) {
         String lowered = tagId.toLowerCase(Locale.ROOT);
-        PlayerTagData data = cache.computeIfAbsent(playerId, ignored -> new PlayerTagData());
+        loadDataAsync(playerId).thenAccept(data -> revokeLoadedTag(playerId, lowered, data))
+            .exceptionally(throwable -> {
+                plugin.getLogger().warning("Failed to load tags before revoking " + lowered + " from " + playerId
+                    + ": " + throwable.getMessage());
+                return null;
+            });
+    }
+
+    private void revokeLoadedTag(UUID playerId, String lowered, PlayerTagData data) {
+        data.forget(lowered);
         data.getOwnedTags().remove(lowered);
         if (lowered.equalsIgnoreCase(data.getSelectedTag())) {
             data.setSelectedTag(null);
@@ -304,9 +323,66 @@ public final class TagService implements TagVisibilityService {
         });
     }
 
+    /** Resolves only current public styles, independently of the equipped tag and provider output. */
+    public boolean canSample(Player viewer, TagDefinition tag) {
+        if (tag == null || registry.get(tag.getId()) != tag || !viewer.hasPermission("enthusia.tags.use")) return false;
+        try {
+            var rewards = plugin.getRewardService();
+            if (rewards == null || !rewards.isAvailable() || rewards.blocksSample(viewer, tag)) return false;
+            return sampleVisible(viewer, tag, rewards);
+        } catch (RuntimeException unavailable) {
+            return false;
+        }
+    }
+
+    private static boolean sampleVisible(Player viewer, TagDefinition tag, RewardService rewards) {
+        if ("first_crowned".equalsIgnoreCase(tag.getId())) {
+            // The early catalog shipped this title without linking its private reward.
+            var source = rewards.getRewards().get("prestige_first_6");
+            if (source == null || !source.isHiddenUntilEarned() || !rewards.canReveal(viewer, source)) return false;
+        }
+        return tag.getHiddenUntilReward() == null || rewards.canRevealTag(viewer, tag);
+    }
+
+    public void previewTags(Player viewer, List<TagDefinition> definitions) {
+        var choices = List.copyOf(definitions);
+        if (!viewer.isOnline() || choices.isEmpty() || !choices.stream().allMatch(tag -> canSample(viewer, tag))) return;
+        samples.stop(viewer.getUniqueId());
+        PrivatePreview.close(viewer);
+        viewer.sendActionBar(sampleFrame(viewer, choices, 0L));
+        if (choices.stream().noneMatch(tag -> tag.animation() != null)) return;
+        int smoothFrames = choices.stream().map(TagDefinition::animation)
+            .filter(java.util.Objects::nonNull)
+            .mapToInt(animation -> animation.frames().size()).max().orElse(0);
+        long step = smoothFrames == 0 ? 100L : EquippedTagAnimation.NEW_YEAR_FRAME_MILLIS;
+        java.util.function.IntPredicate advance = frame -> {
+            if (!choices.stream().allMatch(tag -> canSample(viewer, tag))) return false;
+            viewer.sendActionBar(sampleFrame(viewer, choices, (frame + 1) * step));
+            return true;
+        };
+        if (smoothFrames == 0) samples.play(plugin, viewer, 24, advance);
+        else samples.playPerTick(plugin, viewer, smoothFrames, advance);
+    }
+
+    private net.kyori.adventure.text.Component sampleFrame(Player viewer, List<TagDefinition> choices, long elapsed) {
+        String template = lineFormat == null ? "<gray>[{tag}<gray>]" : lineFormat;
+        var result = net.kyori.adventure.text.Component.text();
+        for (TagDefinition tag : choices) {
+            var rendered = TagPlaceholderRenderer.render(template, tag, viewer.getName(),
+                java.util.function.UnaryOperator.identity(), elapsed);
+            result.append(TagTextFormat.deserializeCompat(rendered.miniMessage())).appendSpace();
+        }
+        if (!template.contains("{player}")) result.append(net.kyori.adventure.text.Component.text(viewer.getName()));
+        return result.build();
+    }
+
     public boolean setSelectedTag(Player player, String tagId) {
         String normalized = tagId == null ? null : tagId.toLowerCase(Locale.ROOT);
-        PlayerTagData data = cache.computeIfAbsent(player.getUniqueId(), ignored -> new PlayerTagData());
+        PlayerTagData data = cache.get(player.getUniqueId());
+        if (data == null) {
+            preloadPlayer(player.getUniqueId());
+            return false;
+        }
         if (normalized != null && (registry.get(normalized) == null || !data.getOwnedTags().contains(normalized))) {
             return false;
         }
@@ -348,8 +424,34 @@ public final class TagService implements TagVisibilityService {
         return loadDataAsync(playerId);
     }
 
+    /** A same-name custom tag is not proof that the complete KOTH collection is installed. */
+    public boolean kothBundleAvailable(String tagId) {
+        return plugin.getCosmeticsService() != null && plugin.getCosmeticsService().hasKothBundle(tagId);
+    }
+
+    public boolean previewKothCosmetic(Player player, String tagId, int index) {
+        return plugin.getCosmeticsService() != null
+            && plugin.getCosmeticsService().previewKothCosmetic(player, tagId, index);
+    }
+
+    public boolean canShowCosmetic(Player player) {
+        return player != null && !isSuppressed(player.getUniqueId()) && !vanishHook.isVanished(player);
+    }
+
+    /** Cache-only: no main-thread database calls or placeholder ownership. */
+    public boolean canUseEarnedCosmetic(UUID playerId, TagDefinition expected) {
+        PlayerTagData data = cache.get(playerId);
+        return data != null && expected != null && expected.getHiddenUntilReward() == null
+            && registry.get(expected.getId()) == expected && data.ownsPersisted(expected.getId())
+            && !isSuppressed(playerId) && !data.isVanished();
+    }
+
     public PlayerTagData getPlayerData(UUID playerId) {
-        return cache.computeIfAbsent(playerId, ignored -> new PlayerTagData());
+        PlayerTagData data = cache.get(playerId);
+        if (data != null) return data;
+        preloadPlayer(playerId);
+        // Presentation placeholders must never become authoritative ownership snapshots.
+        return cache.getOrDefault(playerId, new PlayerTagData());
     }
 
     public TagPlaceholderOutput getPlaceholderOutput(UUID playerId, Player player) {
@@ -357,12 +459,17 @@ public final class TagService implements TagVisibilityService {
     }
 
     TagPlaceholderOutput getPlaceholderOutput(UUID playerId, Player player, String playerName) {
+        return getPlaceholderOutput(playerId, player, playerName, null);
+    }
+
+    TagPlaceholderOutput getPlaceholderOutput(UUID playerId, Player player, String playerName, Long elapsedMillis) {
         PlayerTagData data = cache.get(playerId);
         return CachedTagPlaceholderResolver.resolve(data, registry, isSuppressed(playerId),
             lineFormat, playerName, line -> {
                 String internal = player == null ? line : placeholderRegistry.apply(player, line);
                 return player == null ? internal : placeholderApiHook.apply(player, internal);
-            });
+            }, tag -> tag.getHiddenUntilReward() == null ||
+                (plugin.getRewardService() != null && plugin.getRewardService().canRevealTag(playerId, tag)), elapsedMillis);
     }
 
     public void requestNametagRefresh(Player player) {
@@ -416,16 +523,51 @@ public final class TagService implements TagVisibilityService {
     }
 
     private CompletableFuture<PlayerTagData> loadDataAsync(UUID playerId) {
-        PlayerTagData cachedData = cache.get(playerId);
-        if (cachedData != null) {
-            return CompletableFuture.completedFuture(cachedData);
+        CompletableFuture<PlayerTagData> attempt;
+        synchronized (loadLock) {
+            PlayerTagData cachedData = cache.get(playerId);
+            if (cachedData != null) return CompletableFuture.completedFuture(cachedData);
+            CompletableFuture<PlayerTagData> pending = pendingLoads.get(playerId);
+            if (pending != null) return pending;
+            attempt = new CompletableFuture<>();
+            pendingLoads.put(playerId, attempt);
         }
-        return storage.loadAsync(playerId).thenApply(this::toPlayerTagData);
+        try {
+            storage.loadAsync(playerId).whenComplete((data, failure) -> finishLoad(playerId, attempt, data, failure));
+        } catch (RuntimeException failure) {
+            finishLoad(playerId, attempt, null, failure);
+        }
+        return attempt;
+    }
+
+    private void finishLoad(UUID playerId, CompletableFuture<PlayerTagData> attempt,
+                            TagStorage.StoredTagData stored, Throwable failure) {
+        PlayerTagData loaded = failure == null ? toPlayerTagData(stored) : null;
+        boolean current;
+        synchronized (loadLock) {
+            current = attempt.equals(pendingLoads.get(playerId));
+            if (current) {
+                if (loaded != null) cache.put(playerId, loaded);
+                pendingLoads.remove(playerId, attempt);
+            }
+        }
+        if (!current) {
+            attempt.cancel(false);
+            return;
+        }
+        if (failure != null) {
+            plugin.getLogger().warning("Failed to load tags for " + playerId + ": " + failure.getMessage());
+            attempt.completeExceptionally(failure);
+        } else {
+            attempt.complete(loaded);
+            scheduleRefresh(playerId, TagRefreshReason.PLAYER_DATA_LOADED);
+        }
     }
 
     private PlayerTagData toPlayerTagData(TagStorage.StoredTagData data) {
         PlayerTagData state = new PlayerTagData();
         state.getOwnedTags().addAll(data.ownedTags());
+        data.ownedTags().forEach(state::confirm);
         state.setSelectedTag(data.selectedTag() == null ? null : data.selectedTag().toLowerCase(Locale.ROOT));
         return state;
     }
@@ -454,9 +596,25 @@ public final class TagService implements TagVisibilityService {
             String iconName = section.getString(id + ".icon", "NAME_TAG");
             Material icon = Material.matchMaterial(iconName);
             List<String> description = section.getStringList(id + ".description");
-            registerTag(new TagDefinition(id, displayName, tagText,
-                icon == null ? Material.NAME_TAG : icon, description));
+            TagDefinition definition = new TagDefinition(HolidayTagCatalog.registryId(id), displayName, tagText,
+                icon == null ? Material.NAME_TAG : icon, description, privateRewardReference(section, id),
+                EquippedTagAnimation.from(section.getString(id + ".animation-text")));
+            registerTag(NewYearLettering.present(definition, !section.contains(id + ".animation-text")
+                && plugin.getConfig().getBoolean("new-year-2027.pack-fonts", true)));
         }
+    }
+
+    static String privateRewardReference(ConfigurationSection section, String id) {
+        String path = id + ".hidden-until-reward";
+        if ("remembered".equalsIgnoreCase(id)) {
+            if (!section.contains(path)) return "last_watch_remembered_2026";
+            String configured = section.getString(path);
+            return "last_watch_remembered_2026".equals(configured) ? configured : "__invalid_private_reward__";
+        }
+        if (!section.contains(path)) return null;
+        String reference = section.getString(path);
+        // A blank or malformed reference is intentionally unresolvable, never public.
+        return reference == null || reference.isBlank() ? "__invalid_private_reward__" : reference;
     }
 
     private void refreshSelectedForTag(String tagId) {

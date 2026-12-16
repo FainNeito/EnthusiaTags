@@ -18,6 +18,24 @@ class RewardConfigPolicyTest {
     );
 
     @Test
+    void trailmarkRequiresVerifiedNameMcLikeAndGrantsOnlyTheTag() {
+        var loader = getClass().getClassLoader();
+        var rewards = YamlConfiguration.loadConfiguration(
+            new InputStreamReader(loader.getResourceAsStream("rewards.yml"), StandardCharsets.UTF_8));
+        var tags = YamlConfiguration.loadConfiguration(
+            new InputStreamReader(loader.getResourceAsStream("config.yml"), StandardCharsets.UTF_8));
+
+        String path = "rewards.namemc_trailmark";
+        assertEquals("PLACEHOLDER", rewards.getString(path + ".criteria.verified.source"));
+        assertEquals("%enthusiavotes_namemc_verified%", rewards.getString(path + ".criteria.verified.key"));
+        assertEquals(1, rewards.getInt(path + ".criteria.verified.amount"));
+        assertEquals(Set.of("tag"), rewards.getConfigurationSection(path + ".rewards").getKeys(false));
+        assertEquals("TAG", rewards.getString(path + ".rewards.tag.type"));
+        assertEquals("namemc_trailmark", rewards.getString(path + ".rewards.tag.id"));
+        assertNotNull(tags.getString("tags.namemc_trailmark.tag-text"));
+    }
+
+    @Test
     void bundledRewardsUseTheFullVaultBackedConfiguration() throws Exception {
         YamlConfiguration config;
         try (var stream = getClass().getClassLoader().getResourceAsStream("rewards.yml")) {
@@ -26,10 +44,12 @@ class RewardConfigPolicyTest {
                 new InputStreamReader(stream, StandardCharsets.UTF_8));
         }
 
-        assertEquals(7, config.getInt("config-version"));
+        assertEquals(11, config.getInt("config-version"));
         ConfigurationSection rewards = config.getConfigurationSection("rewards");
         assertNotNull(rewards);
-        assertEquals(101, rewards.getKeys(false).size());
+        assertEquals(139, rewards.getKeys(false).size()); // 114 existing + 7 voting + NameMC + First Light
+        assertEquals(Set.of("light", "dawn"), config.getConfigurationSection(
+            "rewards.first_light_2027.rewards").getKeys(false));
 
         int moneyActions = 0;
         int maximumActions = 0;

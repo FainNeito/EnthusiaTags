@@ -27,7 +27,10 @@ class NestedDefaultsMigrationTest {
         assertTrue(migrated.contains("categories.advancements"));
         assertEquals("holidays",migrated.getString("categories.halloween.parent"));
         assertFalse(migrated.contains("categories.categories"));
-        assertEquals(1,migrated.getConfigurationSection("rewards").getKeys(false).size());
+        assertEquals(19,migrated.getConfigurationSection("rewards").getKeys(false).size());
+        assertTrue(migrated.contains("rewards.first_light_2027"));
+        assertEquals("holidays",migrated.getString("categories.new_year_2027.parent"));
+        assertTrue(migrated.contains("rewards.last_watch_remembered_2026"));
         String once=Files.readString(file.toPath());
         migrator.migrate("rewards.yml",new ConfigMigrator.MigrationReport());
         assertEquals(once,Files.readString(file.toPath()));

@@ -19,6 +19,31 @@ The exact surrounding UnlimitedNametags YAML structure depends on the server's d
 
 All four values are empty while no valid tag is selected, while player data is still loading, when the selected definition was removed, when the owner is vanished under EnthusiaTags' existing visibility rules, or while `TagVisibilityService` suppression is active.
 
+## Animated equipped tags
+
+Use `%enthusiatags_selected_animated_mm%` for the equipped tag row above players,
+or in a tab-list plugin that refreshes PlaceholderAPI values and renders MiniMessage.
+Keep `%enthusiatags_selected_mm%` in chat. A posted chat line retains its original
+formatting. The animated placeholder uses the normal tag text when a tag has no
+animation and preserves selection, vanish, suppression, and private-reward rules.
+
+Opt a tag in by adding `animation-text` to its existing definition. For example:
+
+```yaml
+tags:
+  sun_laurel:
+    tag-text: "<gold>☀ Sun Laurel</gold>"
+    animation-text: "<gold>☀</gold> <gradient:#f6a641:#fff6cb:#ff9b37:{phase}>Sun Laurel</gradient>"
+```
+
+The phase advances every 250 ms in a four-second loop, sampled when the display
+asks for the placeholder. Tags does not run a repeating task or send chat
+messages. A display that refreshes every second shows four samples per cycle.
+Keep existing performance limits and test with the actual renderer first.
+Custom fonts additionally need the viewer's resource pack. The example uses
+the default font. Existing servers can add the Eternal Beacon animation or
+another opted-in tag by merging its field under the existing tag definition.
+
 ## Configuration migration
 
 `config-version: 5` converts only `line-format` and each configured tag's `display-name` and `tag-text` from legacy ampersand formatting to MiniMessage. Custom tags and unknown tag fields are retained. Existing descriptions, messages, rewards, cosmetics, and daily-reward configuration are not rewritten. The obsolete `display-offset` setting is removed after a migration backup because UnlimitedNametags now controls positioning.

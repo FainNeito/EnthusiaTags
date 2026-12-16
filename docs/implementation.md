@@ -14,9 +14,28 @@ forbidden: []
 
 ## Persistence
 
+T-1128: ProviderRewardTracker is the single owner of the four existing read-only asynchronous bridges. It runs independently of the optional native renderer and shares its cached progress/celebrations with NativeAdvancementController. Only current-session verified observations from enabled providers enter RewardService.observeProviderProgress. The JDK-only ProviderRewardEvidence allowlist recognizes the existing38 milestone keys; completion monotonically raises the corresponding advancement_reward counter to at least1 in loaded reward state. Existing flush/unload persistence owns durability. Unavailable evidence stays unavailable for unearned supported counters; earned counters and administrator-owned unrelated keys remain intact. No claim, money transfer, delivery ledger write, provider schema change or direct provider database write occurs in this adapter.
+
+Plugin reload fences observations before reward reload. Join/quit and exact Player-instance checks reject stale sessions; pending loads retry on the next tracker tick. Reader paths and enablement remain startup settings. This reconciles PR27's tracking seam only: its distinct-correspondent mail policy, catalog recovery and renderer filtering are not imported. Existing mail counting, reward catalogs, layouts, PR15 single-node/Diary behavior, Melody ownership and exact custom sounds remain unchanged. No new visual layout or asset is introduced; reward-state correction uses the existing menu. Runtime/Java/Bedrock/Discord acceptance and manual claim testing remain separate from source verification.
+
 Only additive schema changes. Preserve reward_claims, reward_unlocks and existing action IDs/fingerprints. Gold ownership is per challenge and IP (one account owns all its gold components), atomically serialized by the storage executor and protected by a database uniqueness constraint. Delivery and withholding remain per action. Legacy whole-challenge IP reservations remain read-only evidence for the new claim path. A terminal withheld component records an explicit reason rather than pretending money was deposited. Failed verification must not become permanent withheld status. Gold limits must cover retries, overflow delivery and admin recovery, not merely the first click.
 
 ## Presentation
+
+T-1125 supersedes the two-card provider/claim presentation in T-1120. NativeMilestonePresentation is an infrastructure view built after layout: only valid, one-count, single CUSTOM_COUNTER advancement_reward criteria with a registered provider are aliases. The provider remains visible and owns notifications; reward details are appended, maximum verified alias/provider progress is projected silently, and descendant references are redirected. Stable reward IDs, provider IDs, reward definitions, storage, claims, payouts and /rewards access remain unchanged. Disabled providers and custom additional/greater criteria keep independent cards. Filtering at delivery handles notifications queued before a tree rebuild. Titles are not a deduplication key. No domain dependency, new scheduler, SQL or payout operation is added.
+
+Dear Diary uses WRITABLE_BOOK with nexo:diary_book, matching the installed physical diary. The previous shipped enthusia:advancement/diary model name resolves to that physical model; arbitrary custom names are honored. An explicitly blank/null model opts into legacy PAPER/CMD. Named mode intentionally omits the colliding shared PAPER selector. The exact renderer API retains itemModel through layout, native display and the full cloned Discord ItemStack. Actual resource-pack rendering and Java/Bedrock/Discord acceptance remain separate. No pack or production configuration is changed here.
+
+Forgotten Melody has one celebration owner when EnthusiaHolidays is enabled:
+Holidays celebrates `holidays/forgotten_melody`; Tags silently projects its
+`watcher_melody` claim node. The native notification adapter filters only that
+stable reward ID using RewardCelebrationOwnership. It does not filter by title,
+change reward eligibility, counters, claims, payouts or stored progress. Without
+Holidays, Tags retains its normal celebration. No renderer API change, schema
+migration, additional scheduler or per-tick I/O is introduced. Custom setups
+using a different reward ID or bypassing Holidays' configured advancement grant
+require their own announcement ownership configuration; this fix targets the
+shipped cross-plugin contract.
 
 Reward categories may specify `parent` and `tags` in rewards.yml. Root categories and direct children are paged in the existing 54-slot inventory; Back follows the parent chain. Invalid or cyclic chains fail configuration validation. Catalog tag items show descriptions and cached ownership with no claim action; EnthusiaHolidays remains the award owner. The existing holiday catalog installs missing definitions, preserves custom crown assets and text, and uses bold Pumpkin Hunter defaults; version 7 migration adds bold to existing Hunter names without replacing their colors. Item rendering remains limited to the visible page.
 
@@ -56,6 +75,30 @@ T-980 supersedes the simplified collection presentation: restore production TagM
 
 T-1120: presentation-only composition after provider node assembly; scoped item-model metadata avoids the shared PAPER selector. Existing fixed layouts, node keys, rewards and persistence remain authoritative. Preview and in-game acceptance are separate gates.
 
+## Tag ownership loading
+
+T-1140 keeps persisted tag ownership authoritative. Presentation reads return transient empty data while loading, without caching it as verified ownership. Successful snapshots alone enter the cache. Failed reads stay retryable; successful empty snapshots remain cached. A load attempt is installed before attaching its callback, and only the currently registered attempt may publish or remove pending work. Unload and blocking replacement invalidate older attempts. Grant and revoke operations wait for loaded ownership; selection changes reject unavailable ownership without writing a placeholder. Cache publication and pending-load transitions share a short lock; storage operations, future completion and platform refresh run outside it. Existing suppression, private visibility, reward claims, providers, schema and economic rules remain unchanged. Eleven service-boundary regressions and the full 332-test suite pass on hosted CI; production trigger and native client acceptance remain separate. See docs/evidence/tag-loading-recovery.md.
+
+## T-1159: private cosmetic previews
+
+The default Tags filter still lists owned titles. Its Preview Tags spyglass opens the public catalog without granting staff mode. Normal right-click reads an immutable sample bound to a server-side slot; a stale view, missing permission, hidden source or replaced definition stops playback. Only ordinary left-click reaches equip or claim logic. See [scope, verification and limitations](evidence/private-cosmetic-previews.md).
+
+## T-1161: cosmetic milestone upgrades and tap-safe previews
+
+Legacy and current migration paths reserve existing reward IDs using the same case folding as the runtime loader. The milestone importer also reserves literal cosmetic grants, even on private or disabled cards, before copying eligible actions. Runtime source hints require a public card, available criteria and an available complete action list. This does not change who may claim.
+
+The public tag catalog is read-only. Cosmetic and reward lists expose a dedicated spyglass control for ordinary taps, separate from equipment and claim controls. Preview playback rechecks the active holder, player, slot and current definition; the reward list also rechecks mode before running a queued click. Existing right-click sampling remains available. Holiday summary counts use the set of visible descendant categories over the existing snapshot, without expanding the actual list or changing the Ready filter.
+
+## First Light 2027
+
+The Holidays companion owns the four real midnight windows. It writes a UUID receipt before projecting the fixed counter into Tags. The receipt is authoritative if Tags is temporarily unavailable or an attendee is offline. Claiming is not attendance. The existing Enthusia tab shows a single permanent goal below the other holiday entries. The existing /rewards path to Holidays > New Year 2027 has two previews and one claim button. The claim uses the existing persisted TAG actions. Neither tag nor either presence message is automatically equipped.
+
+The optional Daybreak join and Afterglow quit templates require the completed claim, both persisted event tags, the ordinary cosmetics permission, and the existing visibility checks. RewardTracker retains the actual claim until MONITOR, after presence rendering. The existing admin-supplied definitions and the normal messages are not replaced. No API change to the Advancements companion, new permission, or public command is required. The paired Java pack supplies stylized text; literal text is the fallback.
+
+First Light migration respects existing reward IDs regardless of case. Both New Year tags retain their configured spelling on disk for installation and edits, but expose lowercase IDs to the claim ledger. The cosmetics loader reserves even invalid operator-defined IDs. Each unavailable built-in produces a warning without disabling the other style. Reward cards and native advancement tooltips resolve their optional bonuses from those built-in definitions, not matching IDs or stale saved copy. Reloading does not rewrite administrator text or turn a custom message into an event unlock.
+
 ## Release-fork unique mail reconciliation
 
 ExpressStatsReader imports the reviewed canonical PR26 implementation at111154b: distinct case-normalized other correspondents, delivery acknowledgment, return isolation, optional museum-table exclusion and static bound read-only SQL. The fork's existing reward ownership, holiday menu and renderer pins are unchanged. Historical rows may be unavailable after provider retention; no lifetime ledger is invented and already-earned rewards are not revoked. Consumer fixtures cannot establish provider/client staging acceptance.
+
+Express provider cross-check: Enthusia-Express 704682c uses an INTEGER PRIMARY KEY for mail.id, mapart_submissions.mail_id references that key, and confirms delivered packages with delivery_pending=0. Museum claims can rewrite the mailbox owner, so filtering by sender/recipient alone is not sufficient. The reader retains its selected-session query and current evidence boundary; the legacy schema path does not require a museum table.

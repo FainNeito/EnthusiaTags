@@ -12,6 +12,19 @@ final class CachedTagPlaceholderResolver {
                                         String lineFormat,
                                         String playerName,
                                         UnaryOperator<String> externalPlaceholders) {
+        return resolve(data, registry, suppressed, lineFormat, playerName, externalPlaceholders,
+            tag -> tag.getHiddenUntilReward() == null);
+    }
+
+    static TagPlaceholderOutput resolve(PlayerTagData data, TagRegistry registry, boolean suppressed,
+                                        String lineFormat, String playerName, UnaryOperator<String> externalPlaceholders,
+                                        java.util.function.Predicate<TagDefinition> canReveal) {
+        return resolve(data, registry, suppressed, lineFormat, playerName, externalPlaceholders, canReveal, null);
+    }
+
+    static TagPlaceholderOutput resolve(PlayerTagData data, TagRegistry registry, boolean suppressed,
+                                        String lineFormat, String playerName, UnaryOperator<String> externalPlaceholders,
+                                        java.util.function.Predicate<TagDefinition> canReveal, Long elapsedMillis) {
         if (data == null || suppressed || data.isVanished()) {
             return TagPlaceholderOutput.EMPTY;
         }
@@ -20,9 +33,12 @@ final class CachedTagPlaceholderResolver {
             return TagPlaceholderOutput.EMPTY;
         }
         TagDefinition tag = registry.get(selected);
-        if (tag == null) {
+        if (tag == null) return TagPlaceholderOutput.EMPTY;
+        try {
+            if (!canReveal.test(tag)) return TagPlaceholderOutput.EMPTY;
+        } catch (RuntimeException unavailable) {
             return TagPlaceholderOutput.EMPTY;
         }
-        return TagPlaceholderRenderer.render(lineFormat, tag, playerName, externalPlaceholders);
+        return TagPlaceholderRenderer.render(lineFormat, tag, playerName, externalPlaceholders, elapsedMillis);
     }
 }

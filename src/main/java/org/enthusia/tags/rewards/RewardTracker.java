@@ -76,7 +76,8 @@ public final class RewardTracker implements Listener {
         }
     }
 
-    @EventHandler
+    // Let HIGH and HIGHEST join/leave renderers see the settled claim until the message is chosen.
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();
         firstHitTimes.remove(playerId);

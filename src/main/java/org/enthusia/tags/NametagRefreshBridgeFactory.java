@@ -1,6 +1,6 @@
 package org.enthusia.tags;
 
-import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.PluginManager;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.function.Consumer;
@@ -14,8 +14,7 @@ final class NametagRefreshBridgeFactory {
 
     static NametagRefreshBridge create(JavaPlugin plugin) {
         Consumer<String> warningLogger = plugin.getLogger()::warning;
-        Plugin dependency = plugin.getServer().getPluginManager().getPlugin("UnlimitedNametags");
-        if (dependency == null || !dependency.isEnabled()) {
+        if (!providerEnabled(plugin.getServer().getPluginManager())) {
             return unavailable(warningLogger, null);
         }
         try {
@@ -23,6 +22,11 @@ final class NametagRefreshBridgeFactory {
         } catch (LinkageError | RuntimeException ex) {
             return unavailable(warningLogger, ex);
         }
+    }
+
+    static boolean providerEnabled(PluginManager plugins) {
+        // Match the current Paper descriptor exactly; older builds used a lowercase "t".
+        return plugins.isPluginEnabled("UnlimitedNameTags") || plugins.isPluginEnabled("UnlimitedNametags");
     }
 
     static NametagRefreshBridge create(boolean dependencyEnabled,

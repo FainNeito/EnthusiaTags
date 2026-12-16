@@ -20,7 +20,7 @@ are retained, and missing bundled reward or tag entries are not forced into an e
 `rewards.yml` version 5 changes only recognized unchanged payout values and known physical-gold
 reward actions. Structural migrations create a timestamped backup in `plugins/EnthusiaTags/backups`.
 
-The bundled configuration contains 100 rewards. Currency actions use `type: MONEY`, are deposited
+The bundled configuration contains 114 rewards, including the twelve guild prestige achievements. Currency actions use `type: MONEY`, are deposited
 through Vault, and are displayed as raw gold. Achievement rewards never deliver gold nuggets,
 ingots, blocks, raw-gold items, or raw-gold blocks as currency. The bundled payout scale ranges from
 50 to 5,000 raw gold, and the loader rejects any money action above the 5,000 per-action maximum.
@@ -98,7 +98,7 @@ replaces the rolling `latest` prerelease asset used by the download table.
 - Player-kill reward credit is limited to five kills per killer/victim pair in a true rolling 60-minute window.
 - The same filter applies to kill totals, kill streaks, quick kills, armored kills, low-health kills, and PvP death-streak rewards.
 - Existing kill progress is snapshotted once when a player first joins after the update.
-- Ore and ancient-debris milestones use durable natural-block counters. Player-placed tracked blocks do not count, including after a restart or piston move.
+- Ore and ancient-debris milestones that use the durable natural-block counters exclude player-placed blocks, including after a restart or piston move. The existing Iron Deficiency default keeps lifetime Bukkit stats for backwards compatibility: regular and deepslate iron both count. Setting its criterion source explicitly to `CUSTOM_COUNTER` opts into natural-only iron tracking; that uses a separate counter.
 - Existing mining progress is snapshotted once before natural-only tracking takes over.
 
 The default anti-farm values are configured under `rewards.anti-farm.kills` in `config.yml`. Active, AFK, and total playtime rewards link directly to the live `EnthusiaPlaytime` service exposed by the playtime plugin, with Bukkit service-registry fallback compatibility. Minecraft does not retain origin metadata for blocks placed before this update, so the one-time baseline preserves existing mining totals; strict natural-only tracking applies to blocks placed and mined after the upgrade.

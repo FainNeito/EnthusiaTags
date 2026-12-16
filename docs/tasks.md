@@ -1,5 +1,35 @@
 # SPEAR tasks
 
+## T-1160 [TDD] Organize the Enthusia advancement tab
+
+References: REQ-1160, REQ-1161, REQ-1120, REQ-1125.
+Plan: Reorder the existing visual tracks, give each holiday its own entry point, and handle omitted visual parents before projection. Keep provider milestones and reward state on their existing paths.
+Evidence: The fixed layout places voting at row 33 and connects the Christmas music disc to a Halloween milestone. A reduced catalog can omit a fixed parent and fail parent-first registration. Extend the existing JUnit layout and projection fixtures.
+Verification: The three new tests failed on the original layout at `d73b94e`. Maven `clean verify` passed all 359 tests on Java 25 after the changes. The catalog tests check unique positions, stable node metadata, and parent-first registration with all providers. The EARS check and Git whitespace check passed. SMP Test loaded the build and registered 149 challenges. Java 26.3 showed all seven voting milestones in one row, NameMC on its own row, and separate seasonal branches. A fresh Test join downloaded the repaired server pack and rendered the tab logo and scoped icons. Production deployment is pending.
+
+## INFRA-1129 [INFRA] Canonical release complexity refinement
+
+References: REQ-1125; implementation.md Layer Dependency Rules.
+Evidence: upstream PR32 exact head380497f verify/artifact passed, strict Codacy gate job121840093706 identifies NativeMilestonePresentation.mirrorTarget cyclomatic9 versus limit8. Extract the unchanged four-provider prefix predicate into providerTarget; retain all guards, aliases, IDs, descriptions and reward ownership. Existing NativeMilestonePresentationTest and full305-test suite govern behavior; no new imports or API.
+Acceptance: behavior-preserving extraction, full canonical verification and exact-head hosted review. Prove/engine do not apply to this complexity-only refactor; no behavioral red is invented.
+Status: [x] local complexity-only refinement verified: Java25 clean verify305 tests, zero failures/errors/skips; EARS,12Node and11Python checks pass. Exact-head hosted review remains a separate merge gate.
+
+## T-1128 [TDD] Reconcile provider completion with reward eligibility
+
+References: REQ-1128, REQ-1129; implementation.md Persistence and Presentation.
+Evidence: Discord report 1563592825398886450 shows Correspondent announced but reward 0/1; production GET-only rewards.yml requires advancement_reward:express/correspondent. Canonical main28048ca and fork main6d1acc9 omit a completion writer. Existing proposed PR27 head4e9f174 supplies ProviderRewardTracker and domain ProviderRewardEvidence; reconcile into isolated combined source e3b6f76 preserving PR15 presentation/Diary and exact sound support. Existing org.enthusia.tags.rewards.RewardService, org.enthusia.tags.rewards.RewardStorage, org.enthusia.tags.PerformanceMonitor, io.github.badgersmc.advancements.pilot.ProjectionService and four infrastructure bridges provide the integration seam. Tests use existing org.junit.jupiter.api.Test, org.junit.jupiter.api.io.TempDir, org.junit.jupiter.api.Assertions, org.mockito.Mockito and Paper org.bukkit APIs; JDK reflection only injects test storage. No new dependencies.
+Acceptance: all38 supported provider nodes latch completion once, persist across reload/reconnect without paying or rewriting claims, remain unavailable on failed reads, and preserve duplicate/Diary/sound regressions. Do not silently import PR27's distinct-correspondent counting policy: existing provider criteria remain unchanged. No production/TEST/DB/payout/restart/reload operations.
+Status: [x] locally verified; source review/hosted checks and TEST acceptance remain separate. All38 missing counters reproduced as behavioral assertion failures;305 Java tests pass after reconciliation, plus12 Node and11 Python checks, EARS, architecture and shaded SQLite probe. Custom-counter compatibility failure was also reproduced and repaired. See docs/evidence/provider-reward-completion.md. No server or player-data changes.
+
+## T-1125 [TDD] Single provider presentation and diary model
+
+References: REQ-1125, REQ-1126, REQ-1127.
+Status: locally verified; isolated from existing release checkouts. Publication waits for matching Roundtable acknowledgment.
+Evidence: read-only October 25 audit found 38 mirrored provider/reward cards, no YAML or stable-key duplicates. Production Diary uses WRITABLE_BOOK with item model nexo:diary_book; the bridge instead uses shared PAPER CMD 815002 and ignores the configured item model. Renderer 01fac426 passes the full cloned ItemStack to the Discord image adapter. No production writes or player database reads.
+Acceptance: one visible node and provider-owned notification; preserve historical progress, reward definitions, /rewards claim authority and fallback when providers are absent; do not merge unrelated same-title milestones by title. Dear Diary uses the same model as the physical diary, with configurable override and explicit blank legacy fallback. Live client/Discord image acceptance remains separate.
+
+T-1125 refinement: Java 25 clean verify passes 296 tests, zero failures/errors/skips; EARS, 12 Node and 11 Python tests, presence checksum, matching compiled renderer interface bytes and SHADED_SQLITE_READ_ONLY_OK pass. Independent unchanged-base assertion failures confirm both bugs; chronology and limits are recorded in docs/evidence/single-milestone-diary.md. Private simulation checked at 390px/320px. Local unmerged test artifact 2.2.3-single-milestone-diary-test.1 SHA256 c84cd6e3d9a86681df9a2bc99fce0048df6e30dc8bcade763110e628dd23cdc0. No source publication, live server changes or client acceptance yet.
+
 ## INFRA-1122 — Pumpkin Patcher recognition tag
 
 References: REQ-1122; docs/evidence/pumpkin-patcher.md.
@@ -376,6 +406,121 @@ Evidence: production read-only audit has 148 rewards, 48 outside the fixed bundl
 T-1120 proof: NativeTabPresentationTest reproduced the legacy behavior with 5 tests, 4 assertion failures and no errors. The implemented organizer and scoped model pass 7 focused tests. Full Maven verification passes 285 tests with zero failures/errors/skips; EARS and all 12 SPEAR tooling tests pass. A read-only public-catalog fixture reconstructed the actual 148 rewards plus 38 provider nodes: all 186 identities remain intact, all positions are unique and parent-first validation passes. Browser review moved claim cards to offset rows so they do not appear to interrupt the provider progression chain.
 Architecture: presentation-only helper copies every node metadata field; no payout, criteria, database, permission or module activation code changes. Scoped item-model mode needs the supplied pack; an explicit empty logo-item-model retains legacy CMD-only behavior. The existing server pack source already contains enthusia:advancement/logo and the original orange logo. A 390px browser check verifies no document overflow and interactive branch selection. In-game pack/client acceptance is pending. Production remains unchanged. Hosted source review and preview publication are recorded separately.
 
+## T-1121 [TDD] Single Forgotten Melody announcement owner
+
+References: REQ-1123, REQ-1124.
+Evidence: Holidays main a5bfa75 grants holidays/forgotten_melody and increments watcher_theme_heard; Tags fork main a2d7d9e celebrates watcher_melody from that same counter. Both call ProjectionService.celebrate. Actual controller regression failed with NeverWantedButInvoked before the ownership filter. Six focused tests and all 288 Java tests now pass, plus EARS, 12 Node and 11 Python tooling tests and the shaded SQLite probe. See docs/evidence/melody-single-announcement.md. No player data resets or runtime changes.
+Status: locally verified; PR/CI and native acceptance separate. SPEAR state selected REQ-1121 before the initial ID collision was caught; authoritative requirement IDs were corrected to REQ-1123/1124 before behavioral proof, and the original local state history is retained without rewriting it.
+
+### TASK-20261025 — Exact custom event support
+
+References: REQ-SOUND-001
+Evidence: Existing enum-only paths reject reviewed enthusia_theme events. Behavioral routing test added; red/green results pending. Preserve installed TEST feature commits in a separate combined TEST branch; source PR remains focused.
+
+## INFRA-1128 [INFRA] Exact-head hosted style refinement
+
+References: REQ-1128; implementation.md Layer Dependency Rules.
+Evidence: PR17 initial head8284348 passed hosted verify121762224361 and artifact121762224207; strict Codacy gate121763174063 reported one heading blank-line issue and two fully qualified ProviderRewardTracker references. Existing org.enthusia.tags.advancements.ProviderRewardTracker supplies the unchanged class imported explicitly; no new dependency or behavior.
+Acceptance: standard import and heading spacing only, full suite and exact-head hosted gates. Prove/engine do not apply to formatting-only infrastructure refinement; no behavioral red is invented.
+Status: [x] local refinement verified; repeated clean verification passes305 tests, zero failures/errors/skips. Updated-head hosted checks remain pending.
+
+## T-1130 [TDD] Optional private reward visibility
+
+References: REQ-PRIVATE-REWARD-001/002. Implement explicit opt-in, preserve ordinary defaults and constructor compatibility, filter before summaries and all UI surfaces, prevent unearned direct opens, avoid native public advancement/celebration, and fail closed when data is unavailable. Verify durable claimed/unlocked status and event-independent claims, tag preview, counts, partial errors, refresh, and no normal reward regression. Provide a mobile-accessible interactive preview of any changed menu behavior; native client acceptance is separate. Do not add user-specific secret content to public documentation or source.
+
+Evidence: Current `RewardMenu` snapshots every configured reward before counting or rendering; direct focused opens and holiday tag catalogs bypass eligibility-based visibility. `TagMenu` admin preview includes every registered tag. `NativeAdvancementController` globally registers all reward nodes. The private projection companion is still an unmerged draft; no private reward configuration or entitlement is being installed by this task.
+
+Tooling note: the first task ID used letters after the hyphen, which the state helper cannot parse; its newly-created transient state was reset before selecting valid task T-1130. No test result was recorded.
+
+Actual prove: the focused `PrivateRewardVisibilityTest` failed test compilation because `PrivateRewardVisibility` did not yet exist; this is contract-red evidence, not a reproduced production leak. Pinned renderer and LoreItems bootstrap checks passed. Proceed to engine.
+
+Result: `mvn clean verify` passed 314 tests; 12 SPEAR Node and 11 companion Python tests passed, as did the EARS check. Source review and a simulated local preview cover the visibility surfaces; paired configuration validation, a mobile-accessible hosted preview, and native/client and producer integration remain release gates. See docs/evidence/private-reward-visibility.md.
+
+## T-1140 [TDD] Recover persisted tag ownership across loading and reconnect
+
+References: REQ-1140 through REQ-1143; implementation.md Tag ownership loading.
+Evidence: The player reports previously claimed/equipped tags missing after reconnect. A read-only stable production tag-only database/WAL summary establishes 35 owned tags including baltop_elite, a saved selection, and valid definitions; no deletion is established. At fork main 6efb25f7, TagService.getPlayerData caches an empty placeholder, both preload paths treat any cache entry as loaded, and asynchronous completion has no attempt/session identity guard. TagStorage.StoredTagData and loadNow/loadAsync, PlayerTagData, existing CompletableFuture, JUnit 5 and Mockito dependencies provide the test seam; no new dependency or live player data fixture is needed. Pinned companion build metadata remains unchanged. Source ownership ACKs 3060-3063 cover the isolated class/tests/docs scope; local JVM memory HOLD remains effective and hosted CI needs a separate capacity claim.
+Acceptance: meaningful unchanged-source service-boundary failures for early access, failed-load recovery, stale reconnect completion and successful synchronous future completion; verified empty loads coalesce and remain cached; no read operation writes grants/revocations/selections, no reward or schema changes. Run existing EARS/state helpers, architecture/tooling checks and canonical clean verification; inspect exact-head CI/review and produce a reviewable PR. No production writes, merge or activation. Shared TEST/client work requires an amended fixture/artifact/session-safe handoff.
+Evidence: Hosted unchanged-source commit e42ae7f produced six behavioral failures among seven new loading tests (328 total, zero errors). Implementation commit 38693a6 passes eleven loading/persistence tests and all 332 tests with zero failures/errors/skips, plus EARS, 12 Node tooling tests, pinned companion bootstrap checks and the shaded SQLite probe. TagService introduces no imports; the test uses existing Java, JUnit and Mockito APIs. LayerRulesTest passes and no domain/application source changes. See docs/evidence/tag-loading-recovery.md for exact runs and acceptance limits.
+
+Status: [x] source regression fix, architecture and refinement verified on d47f596 (332 tests, exact-head Codacy success); version/hash verified in hosted TEST artifact13069785434. Documentation follow-up head still requires hosted checks. Native preflight stopped on a scheduled full-network restart warning before input; TEST/client regression acceptance and production activation remain separate and pending.
+
+## T-1150 [TDD] Bundle the guild prestige advancements
+
+References: REQ-1150 through REQ-1153; LumaGuilds REQ-152 to REQ-154 (counter producer); docs/guild-prestige-advancements.md.
+Evidence: Production renders advancements with the EnthusiaAdvancements pilot (operator-confirmed `1.0.0-pilot…`), whose nodes come from Tags rewards via `NativeAdvancementController.rebuild` (one row per category, hidden-until-earned rewards excluded; frames from `advancements.frames.<id>`). `RewardService.loadRewards` accepts `CUSTOM_COUNTER` criteria with `key`/`amount`, `TAG` actions with `id`, empty action lists, `hidden-until-earned` and LATCHED completion by default. `/enthusiatags rewards counter <player> <key> <amount>` (`handleCounterCommand`) is the documented producer entry point and `PlayerLookup.findPlayer` accepts UUIDs. Tag definitions live under `config.yml` `tags:` (`display-name`, `tag-text`, `icon`). Existing bundled-resource test pattern: `AdvancementCategoriesTest.defaultRootCategoriesIncludeProductionCatalog` (`YamlConfiguration.loadConfiguration` over `/rewards.yml`). Test imports: `org.bukkit.configuration.file.YamlConfiguration`, `org.bukkit.configuration.ConfigurationSection`, `org.junit.jupiter.api.Test`, `java.io.InputStreamReader`, `java.nio.charset.StandardCharsets`, `java.util.Set`, `java.util.List`, `java.util.Locale`.
+Acceptance: a bundled-resource test fails on unchanged source, then passes with the new category, twelve achievements, three cosmetic tags and frames; full `mvn clean verify` stays green. Bundled defaults do not reach an existing production `rewards.yml`; operators merge the documented snippet. No production writes, merge or activation.
+Evidence: Unchanged-source run of the new bundled-resource test failed 4/4 on assertions (category missing, server firsts missing, no tags, frames null), no errors. Full verification then exposed three intentional catalogue pins: `RewardConfigPolicyTest` bundled count 102 -> 114, `RewardConfigV5MigrationTest` migrated count 103 -> 115 (114 bundled + 1 custom), and `AdvancementLayoutTest` requiring a fixed, non-overlapping placement for every bundled reward. `AdvancementLayout` now places tiers I-VI at y = 29 and the hidden server firsts at y = 30; the eighth native category moves provider rows from y = 29 to y = 33 (verified by counting non-hidden categories before/after: 7 -> 8). No new imports in main sources. Final `mvn clean verify` 336 tests, 0 failures/errors/skips, shaded jar built; `tools/spear/ears.mjs` passes; 12 SPEAR Node and 11 companion Python tests pass; companion bootstrap rebuilt the pinned renderer (44 tests).
+
+Status: [x] source, tests and docs verified locally. Hosted checks, operator merge of rewards/tags into production files, TEST/client acceptance and production activation remain separate and pending.
+
+## T-1154 [TDD] Toast-only prestige celebrations
+
+References: REQ-1154; EnthusiaAdvancements REQ-PILOT-QUIET-CELEBRATION-001 (pilot `1.0.0-pilot.7`, FainNeito/EnthusiaAdvancements#14); docs/guild-prestige-advancements.md.
+Evidence: `NativeAdvancementController.celebratePending` calls `ProjectionService.celebrate(owner, namespace, player, key)`, whose pilot implementation shows the toast and then broadcasts chat and DiscordSRV. Tags compiles against pilot.6, pinned to BadgersMC/EnthusiaAdvancements in `tools/ci/companions.json`, which has no toast-only overload, so `CelebrationGateway` looks it up on the installed renderer class at runtime. Reward flags follow `RewardService.privateRewardFlag` and `RewardDefinition.withHiddenUntilEarned`.
+Acceptance: new tests fail first, then pass; full `mvn clean verify` stays green; on pilot.6 nothing changes except one warning.
+Evidence: scaffolded run failed 4 of 8 targeted assertions (flag parsing, definition flag, bundled `announce-completion`, toast-only call); the fallback case passed against the scaffold as intended. Final targeted run 8/8.
+Final `mvn clean verify` 340 tests, 0 failures/errors/skips; `tools/spear/ears.mjs` passes. `PilotPlugin` is a public class whose public five-argument `celebrate` the gateway resolves with `getClass().getMethod`.
+
+## T-VOTE-ANNOUNCEMENTS [TDD] Voting and NameMC announcements
+
+Implement REQ-VOTE-ANNOUNCEMENTS-001/002 and the updated REQ-1154 fallback.
+Test both saved config versions 7 and 8, new installs, removed definitions, a
+subsequent operator opt-out, private toasts on a compatible renderer, and
+no quiet broadcast on an older renderer. Runtime acceptance remains separate;
+see [operator and test notes](vote-advancement-announcements.md).
+
+## T-RETIRED-CHICKEN [TDD] Retire duplicate chicken rewards
+
+The v10 rewards.yml upgrade backs up the saved catalogue, removes only the two
+obsolete reward IDs, and leaves the old tag definition and recorded claims in
+place. Fresh installs do not include either reward. The native advancement tab
+uses the loaded catalogue and no longer places either card.
+
+## Cosmetic previews
+
+- [x] Add a regression check for the shared kill message template and the nine private KOTH previews. Wire cosmetic tooltips to the example and right-click to preview while preserving left-click selection.
+  Evidence: `KothCosmeticServiceTest.previewUsesTheRuntimeKillTemplate` failed before the renderer existed. The full package build then passed 393 tests, including private playback of all nine cosmetics, with no change to selections. Review found no preview calls to the ownership store or world-wide particle broadcaster. Minecraft client and production checks remain pending.
+
+- [x] Restore inherited KOTH shadows and append the lethal item to cosmetic messages. See [test evidence and remaining client checks](evidence/koth-title-shadows-and-kill-items.md).
+
+## T-1159 [TDD] Private samples for public cosmetic and tag entries (REQ-1159, REQ-1162)
+
+Evidence: On a78d5932 CosmeticsService.canPreview accepts KOTH and nonempty kill lines only. Ordinary join, quit, particle, trail, rain and TNT entries cannot play. The 98 bundled entries include three Original delegations. TagListener rejects right-click, TagMenu hides every locked tag except in the staff view, and RewardListener deliberately blocks right-click claims. A preview must never route through a claim or live event.
+
+- [x] Route ordinary private samples through slot-bound current definitions, preserve equip and claim paths, and check the bundled catalog plus opt-in and archived styles. See [private preview evidence](evidence/private-cosmetic-previews.md).
+
+## T-1161 [TDD] Cosmetic milestone and private preview corrections (REQ-1163, REQ-1164, REQ-1165)
+
+Evidence: On 86554c2 a differently cased custom reward can collide with a bundled milestone, a broken sibling action can leave a false source hint, and tap-only input cannot safely sample a claimable card. Dashboard summaries omit visible holiday descendants.
+
+- [x] Reserve normalized IDs on legacy and current upgrades; do not overwrite custom claims or duplicate existing literal grants.
+- [x] Hide unavailable claim guidance, including a broken companion action.
+- [x] Add a public tap-only route alongside right-click sampling and guard selection, claims and stale clicks.
+- [x] Count visible seasonal descendants without routing parent claims. See the [verification notes](evidence/private-cosmetic-previews.md).
+
+## NY-2027 First Light (REQ-2027, REQ-2028)
+
+Plan: Native reward, one guarded provider signal, two persistent tags, and two independently available optional presence cosmetics.
+Baseline: NativeAdvancementController registered the enthusia projection; existing holiday rows were 37 and 39, with persisted TAG claims in RewardService. New Year did not yet have a reward or cosmetics.
+
+- [x] Project a single First Light goal on the existing tab at (1,41) and let ordinary users claim through the existing Holidays rewards menu. Neither tag nor either style is equipped automatically.
+- [x] Guard the event signal, prevent duplicate claims and preserve opt-in presence lines on reconnect. A regression test caught and confirmed the correction for quit cleanup running before rendering.
+- [x] Local watch: 407 Tags tests and 12 tooling checks passed. Two non-operator protocol accounts on isolated Leaf 26.3-39 tested fixed-time receipts for all four shows, a preview/countdown-only negative control, progression before claim, repeated clicks, rejoin, and the elected join and quit lines. The first receipt, single claim, two tags and selections were confirmed in SQLite.
+- [ ] Before release, verify exact merge parity, the live whitelist and catalog, overhead rendering, RoseChat integration, native clients and the real stage independently. No rollout is implied.
+
+## T-2029 [TDD] Preserve custom First Light entries (REQ-2029)
+
+Evidence: Reward loading normalizes IDs but the dated migration checks one spelling. A missing presence category or a custom ID prevents both messages from loading while the default reward still promises both.
+
+- [x] Checked migration, independent registration and displayed bonuses. Four failing regressions passed after the fix. Clean verification passed 433 Java tests, 12 SPEAR checks, 11 companion checks and the shaded SQLite probe. Claims, ownership checks and animation remain unchanged.
+
+## T-2030 [TDD] New Year tag key compatibility (REQ-2030)
+
+Evidence: The registry normalizes keys but the catalog installer creates a second lowercase YAML entry. A regression with custom Harbor and Beacon titles failed when installation shadowed First Light.
+
+- [x] Verified both title IDs against a mixed-case catalog. The same fixture now retains custom text, loads the two canonical ownership IDs and writes a staff edit to the original YAML key.
+
 ## INFRA-1121 — Reconcile reviewed unique-mail reader with release fork
 
 References: REQ-933 through REQ-937; implementation.md Layer Dependency Rules and Verification and rollout.
@@ -391,3 +536,9 @@ References: REQ-933 through REQ-937 and REQ-1122; implementation.md Layer Depend
 Evidence: Roundtable EXPRESS-07/08 independently reviewed the clean merge of PR12 head16a70aa and current maina2d7d9. The pre-documentation tree is e7342a80c3960242712fc042fac557e42f44aae6. Four Express production/test files match the reviewed PR, and all eleven non-overlapping Pumpkin Patcher paths match main. Both requirement/task sets survive. Existing versions, immutable companion pins, menus, native presentation and reward authority are retained; no new production behavior or tests were introduced.
 Acceptance: exact combined-head hosted clean Maven verification, dependency checksum/SHA checks, Python and Node tooling regressions, Pumpkin Patcher packet check, final shaded SQLite read-only probe, independent review and artifact provenance. Record authoritative final results against the pushed commit in PR12 and retained workflow artifacts, as described in docs/evidence/express-pumpkin-integration-20261020.md. Previous parent results do not verify this combined source. Network integration and live client acceptance remain separate.
 Status: source reconciliation independently reviewed; final build/review disposition is recorded on the exact published PR head. This is an INFRA composition of already proven behavior; no fabricated behavioral red/green cycle. No server changes.
+
+## INFRA-1170 - Reconcile the original mail PR onto the current release
+
+References: REQ-933 through REQ-937 and REQ-1128.
+Evidence: The four original Express source/test edits from #12 at a38a0c1 match museum-advancement-queries at 111154b. The only merge conflicts with 4382258 are in the three SPEAR documents. Keep both sets of requirements, preserve the session evidence API from #17, and do not alter other providers, payment logic, or release dependencies.
+Acceptance: verify the Express schema and original tests, run the current clean suite and shaded probe, and recheck the final merge independently of live data or staff access.

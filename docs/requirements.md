@@ -1,5 +1,20 @@
 # EnthusiaTags advancement pilot
 
+- REQ-1160: WHEN the Enthusia advancement tab renders THE SYSTEM SHALL place the lifetime voting track and the independent NameMC milestone near the top, with distinct Halloween and Christmas branches.
+- REQ-1161: IF an advancement's visual parent is absent from the configured catalog THEN THE SYSTEM SHALL keep the advancement visible without changing its reward identity, completion criteria, or claims.
+
+- REQ-1140: WHEN tag ownership is read before storage has supplied a successful snapshot THE SYSTEM SHALL permit the persisted load without treating a presentation placeholder as verified empty ownership.
+- REQ-1141: IF a tag ownership read fails THEN THE SYSTEM SHALL permit a subsequent ownership read or preload to retry without granting tags or replaying rewards.
+- REQ-1142: WHEN a tag load completes after its player session or load attempt has been superseded THE SYSTEM SHALL discard the stale result without replacing the current snapshot or removing its pending load.
+- REQ-1143: WHEN storage verifies genuinely empty ownership THE SYSTEM SHALL cache that successful empty snapshot while preserving existing tag, selection, entitlement and claim semantics.
+
+- REQ-1128: WHEN any existing provider milestone is verified complete THE SYSTEM SHALL persist its reward completion counter independently of rendering, preserving manual claims, existing payouts, stored ownership and provider criteria.
+- REQ-1129: IF provider evidence is unavailable, incomplete, stale or belongs to a previous player session THEN THE SYSTEM SHALL avoid inventing completion while retaining previously earned reward eligibility.
+
+- REQ-1125: WHEN a registered provider milestone is the sole one-count criterion of a reward THE SYSTEM SHALL display and celebrate only the provider node, retain reward details and manual claims, and silently project the maximum verified progress without changing stored identifiers or payouts.
+- REQ-1126: IF a provider is unavailable or a reward has additional criteria THE SYSTEM SHALL retain its independent reward card and notification behavior.
+- REQ-1127: WHEN Dear Diary is rendered THE SYSTEM SHALL use the installed diary named item model for both native and Discord rendering, honor explicit custom models and legacy opt-out, and preserve all milestone keys and criteria.
+
 - REQ-1122: WHEN staff install Pumpkin Patcher THE SYSTEM SHALL display its approved sage-to-cream bold title with two original seed clusters, preserve Pumpkin King's existing glyph, expose staff-award source metadata without automatic qualification, and allow the existing grant command to award it only to the requested players.
 
 - REQ-REL-001: WHEN verifying the holiday release THE SYSTEM SHALL compile against the exact immutable merged advancement renderer version while rejecting mismatched commits, mismatched POMs and arbitrary version suffixes.
@@ -126,7 +141,67 @@ The user explicitly authorized the remaining non-guild WarzoneDuels advancement 
 - REQ-971: WHEN missing nested defaults are copied THE SYSTEM SHALL traverse each actual child section once without constructing repeated parent paths or overwriting administrator values.
 - REQ-980: WHEN Tags or Cosmetics is opened THE SYSTEM SHALL retain the production dashboard slots, filters, headers, source descriptions, navigation and permission-gated read-only Admin Preview while preserving selections, ownership and existing reward categories.
 
-- REQ-1120: WHEN the Enthusia tab is rendered THE SYSTEM SHALL use its scoped logo item model, connect advancement-backed reward cards to their available provider nodes, wrap additional rewards into bounded non-overlapping branches, and preserve node identities, progress, criteria and manual claim authority.
+- REQ-1120: WHEN the Enthusia tab is rendered THE SYSTEM SHALL use its scoped logo item model, organize advancement-backed rewards with their available provider nodes, wrap additional rewards into bounded non-overlapping branches, and preserve reward identities, progress, criteria and manual claim authority.
+
+- REQ-1123: WHEN Forgotten Melody completes while EnthusiaHolidays is enabled THE SYSTEM SHALL leave its celebration to EnthusiaHolidays while retaining Tags reward progress, native projection and manual disc claim authority.
+- REQ-1124: IF EnthusiaHolidays is absent or disabled THE SYSTEM SHALL retain the Tags Forgotten Melody celebration and preserve celebrations for all unrelated rewards.
+
+- REQ-SOUND-001: WHEN a configured sound is a valid namespaced resource-pack event THE SYSTEM SHALL play that exact event once at the existing trigger while preserving legacy sound names, gain, pitch, recipients, enablement and invalid-value fallback.
+
+- REQ-PRIVATE-REWARD-001: WHEN a reward is explicitly marked hidden until earned THE SYSTEM SHALL omit its name, description, icon and counts from unearned or unknown viewers' reward screens, focused openings, tag previews and public advancement projection; WHEN durable earned eligibility is verified THE SYSTEM SHALL permit the normal one-time claim even after the originating event ends.
+- REQ-PRIVATE-REWARD-002: IF reward evidence or storage is unavailable THE SYSTEM SHALL fail closed for private visibility without altering existing public reward, tag, claim, sibling, daily or gold policies.
+
+## Guild prestige advancements
+
+LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the definitions. Operator snippet and decisions: `docs/guild-prestige-advancements.md`.
+
+- REQ-1150: THE SYSTEM SHALL bundle a `prestige` reward category with six latched achievements, one per guild prestige tier I to VI, each completed by the custom counter `guild_prestige_<tier>` reaching 1, so that a repeated credit cannot complete or pay an achievement twice.
+- REQ-1151: THE SYSTEM SHALL bundle six server-first achievements in the same category, completed by `guild_prestige_first_<tier>` reaching 1 and marked hidden until earned, so they stay out of the public advancement tab and completion broadcasts until a player has earned one.
+- REQ-1152: THE SYSTEM SHALL keep guild prestige rewards cosmetic: their actions SHALL be tags only (no MONEY, ITEM or COMMAND actions), and every referenced tag SHALL be defined in the bundled tag catalogue.
+- REQ-1153: THE SYSTEM SHALL bundle native advancement frames for the prestige achievements: TASK for tiers I and II, GOAL for tiers III to V, and CHALLENGE for tier VI.
+- REQ-1154: WHEN a reward with `announce-completion: false` is completed THE SYSTEM SHALL ask the advancement renderer for a toast-only celebration, so the player sees their toast and no chat line or Discord post is sent; rewards without the flag, or with any value other than boolean `false`, SHALL keep the full celebration. WHERE the installed renderer has no usable toast-only celebration THE SYSTEM SHALL omit the celebration and log that once without broadcasting. The bundled guild prestige tier achievements SHALL set `announce-completion: false`.
+
+## Equipped tag animations
+
+- REQ-ANIM-001: WHEN a display requests the animated equipped-tag placeholder for a visible selected tag with an animation template THE SYSTEM SHALL render the current gradient frame, and SHALL use static tag text when no animation is configured.
+- REQ-ANIM-002: WHEN chat requests a static tag placeholder or visibility rules suppress the selected tag THE SYSTEM SHALL preserve the existing static output or return empty respectively.
+
+## NameMC supporter reward and voting milestones
+
+- REQ-VOTE-ANNOUNCEMENTS-001: WHEN a player newly earns a bundled lifetime voting milestone or NameMC Trailmark THE SYSTEM SHALL request the normal public advancement celebration unless an administrator opted out after the policy upgrade.
+- REQ-VOTE-ANNOUNCEMENTS-002: WHEN migrating a saved rewards.yml below version 9 THE SYSTEM SHALL enable announcements for the eight existing voting and NameMC IDs with an explicit false flag, SHALL back up the saved file, and SHALL preserve other values and removed rewards.
+
+- REQ-NAMEMC-001: WHEN EnthusiaVotes reports a verified NameMC like for the player THE SYSTEM SHALL make the Trailmark tag claimable through its own advancement without granting gold or requiring any lifetime vote milestone.
+
+## Retired chicken rewards
+
+- REQ-RETIRED-CHICKEN-001: WHEN loading the bundled catalogue or upgrading a saved rewards.yml below version 10 THE SYSTEM SHALL omit the retired rewards died_to_chicken and chicken_incident from rewards and advancements.
+- REQ-RETIRED-CHICKEN-002: WHEN retiring the chicken reward definitions THE SYSTEM SHALL preserve the existing tag, owned tags, recorded reward history, and unrelated custom rewards.
+
+## Cosmetic previews
+
+- REQ-1155: WHEN a player views a custom kill message THE SYSTEM SHALL show a formatted example from the same template used during play.
+- REQ-1156: WHEN a player previews a KOTH cosmetic THE SYSTEM SHALL play or display the sample privately without requiring ownership or changing the equipped choice.
+- REQ-1157: WHEN a named KOTH title is displayed THE SYSTEM SHALL inherit the normal shadow in static and animated text.
+- REQ-1158: WHEN a cosmetic kill message has an identifiable lethal item THE SYSTEM SHALL append its bracketed name before terminal punctuation and use [Sword] in previews.
+
+## Private cosmetic catalog
+
+- REQ-1159: WHEN a player with normal menu access right-clicks an available or locked cosmetic THE SYSTEM SHALL show a private bounded effect or message sample, label the server-managed Original options honestly and keep public effects, equipment, permissions, ownership and rewards unchanged.
+- REQ-1162: WHEN a player browses public tag previews or a tag reward THE SYSTEM SHALL display only revealable registered styles, use their actual text and animation, retain the owned collection, reject stale or hidden choices and keep preview separate from claims.
+
+## Cosmetic milestones and touch previews
+
+- REQ-1163: WHEN upgrading the reward catalogue THE SYSTEM SHALL preserve case-insensitive reward IDs and existing grants, and SHALL advertise only public cosmetic unlocks whose full claim configuration is available.
+- REQ-1164: WHEN a player enters a public preview view THE SYSTEM SHALL let ordinary taps sample eligible cards without selecting, clearing, claiming or retrying them and SHALL reject stale callbacks.
+- REQ-1165: WHEN displaying a parent reward summary THE SYSTEM SHALL count each visible reward in its subtree once without changing list filters or claim eligibility.
+
+## First Light 2027
+
+- REQ-2027: WHEN the enabled Holidays provider reports settled attendance for any one 2027 midnight show THE SYSTEM SHALL project one First Light goal in the existing Enthusia tab and make both permanent event tags claimable via /rewards.
+- REQ-2028: WHILE a player lacks settled ownership THE SYSTEM SHALL prevent use of the corresponding optional join and leave cosmetics, including by wildcard permission alone.
+- REQ-2029: WHEN an administrator customizes a New Year reward ID or presence style THE SYSTEM SHALL preserve their entry regardless of ID case, register unaffected styles independently and show only the installed event bonuses.
+- REQ-2030: WHEN a New Year tag has a custom mixed-case key THE SYSTEM SHALL load and edit that same configuration entry while retaining the canonical ID for persisted ownership.
 
 - REQ-933: WHEN Express mail history is read THE SYSTEM SHALL count sent packages and letters once per distinct other recipient and confirmed packages and read letters once per distinct other sender, ignoring UUID case.
 - REQ-934: IF mail is self-addressed, sender-less, pending delivery or rewritten as a return THEN THE SYSTEM SHALL exclude it from normal correspondent milestones while preserving the separate confirmed return recovery milestone.
