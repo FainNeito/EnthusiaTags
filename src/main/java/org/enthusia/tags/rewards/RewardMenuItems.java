@@ -170,7 +170,7 @@ final class RewardMenuItems {
         if (claiming) { lore.add("&6Claiming..."); lore.add("&7Please wait; your claim is being processed."); return; }
         lore.addAll(STATUS_LINES.get(state));
     }
-    private String action(RewardAction action, RewardDefinition reward) {
+    String action(RewardAction action, RewardDefinition reward) {
         return switch(action.getType()) {
             case MONEY -> RewardMenuText.money(action.getAmount());
             case ITEM -> action.getItemAmount() + " × " + itemName(action);

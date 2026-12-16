@@ -208,3 +208,16 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-935: WHEN a player reconnects or historical rows repeat THE SYSTEM SHALL retain read-only provider access, silent historical reconciliation and existing awarded reward ownership without resetting progress or payments.
 - REQ-936: WHEN unique-correspondent milestones are displayed THE SYSTEM SHALL describe the different-player requirements while preserving stable node keys, thresholds and current-main verification and active-playtime safeguards.
 - REQ-937: WHEN provider history identifies a museum submission THE SYSTEM SHALL exclude it from personal mail advancements while retaining legacy schemas without a museum table and consistent read-only snapshots.
+
+## Optional retention guide
+
+- REQ-928: WHEN a permitted player opens the enabled reward guide THE SYSTEM SHALL offer voluntary building, social and combat paths and display at most one supported existing goal without claiming or executing gameplay actions.
+- REQ-929: IF player state, provider progress or reward delivery is unavailable, unknown, already claimed, queued, pending or requires reconciliation THEN THE SYSTEM SHALL defer that goal rather than infer zero progress or a fresh payout.
+- REQ-930: WHEN the guide previews Gold actions THE SYSTEM SHALL read the existing achievement ownership and action ledger policy without writing reservations or claims and distinguish allowed, blocked and unknown eligibility.
+- REQ-931: IF Gold preview eligibility is blocked or unknown THEN THE SYSTEM SHALL omit its monetary amount while retaining eligible nonmonetary components and truthful ordinary reward navigation.
+- REQ-932: WHEN a guide callback returns THE SYSTEM SHALL recheck player session, permission, service, configuration and reward observations before showing a result while preserving the existing focused menu and authoritative claim validation.
+- REQ-942: WHEN a configured guide goal uses an allowlisted provider completion counter THE SYSTEM SHALL suggest it only with verified current evidence or durable earned completion and an ordinary unsettled claim state.
+- REQ-943: IF provider evidence is unknown, unavailable, pre-session or unsupported THEN THE SYSTEM SHALL omit that guide goal while retaining existing earned counters and ordinary claim policy.
+- REQ-944: WHEN a provider guide goal is shown THE SYSTEM SHALL explain its configured description and manual reward navigation without executing provider actions or promising Gold before the existing read-only eligibility preview.
+
+- REQ-1171: WHILE the optional guide is enabled THE SYSTEM SHALL exclude hidden and unsupported goals and preserve KOTH, focused rewards and existing command permissions without installing historical payouts.

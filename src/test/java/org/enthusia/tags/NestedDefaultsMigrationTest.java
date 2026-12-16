@@ -65,4 +65,27 @@ class NestedDefaultsMigrationTest {
         assertTrue(again.getBoolean("daily.discovery.enabled"));
         assertEquals(90, again.getInt("daily.discovery.new-player-delay-seconds"));
     }
+
+    @Test void guideIsOffOnCurrentSchemaAndKeepsCustomPaths() throws Exception {
+        var file = directory.resolve("config.yml").toFile();
+        var config = new YamlConfiguration();
+        config.set("config-version", ConfigMigrator.CURRENT_CONFIG_VERSION);
+        config.set("rewards.guide.paths.social", java.util.List.of("custom_social"));
+        config.save(file);
+        var plugin = mock(JavaPlugin.class);
+        when(plugin.getDataFolder()).thenReturn(directory.toFile());
+        when(plugin.getResource("config.yml")).thenAnswer(call -> getClass().getResourceAsStream("/config.yml"));
+        var migrator = new ConfigMigrator(plugin);
+        migrator.migrate("config.yml", new ConfigMigrator.MigrationReport());
+        var migrated = YamlConfiguration.loadConfiguration(file);
+        assertTrue(migrated.isBoolean("rewards.guide.enabled"));
+        assertFalse(migrated.getBoolean("rewards.guide.enabled"));
+        assertEquals(java.util.List.of("custom_social"), migrated.getStringList("rewards.guide.paths.social"));
+        assertTrue(migrated.getStringList("rewards.guide.paths.build").contains("starter_pack"));
+        assertTrue(migrated.getStringList("rewards.guide.paths.combat").contains("first_blood"));
+        migrated.set("rewards.guide.enabled", true);
+        migrated.save(file);
+        migrator.migrate("config.yml", new ConfigMigrator.MigrationReport());
+        assertTrue(YamlConfiguration.loadConfiguration(file).getBoolean("rewards.guide.enabled"));
+    }
 }

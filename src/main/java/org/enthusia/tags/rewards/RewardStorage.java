@@ -1,5 +1,7 @@
 package org.enthusia.tags.rewards;
 
+import org.enthusia.tags.advancements.domain.GoldEligibility;
+
 import java.io.File;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -1181,6 +1183,31 @@ public final class RewardStorage {
         requireGoldReservation(playerId, rewardId, action, fingerprint, ipAddress);
         return executeBlockingMeasured("storage.rewards.gold-reserve",
             () -> reserveGoldActionDirect(playerId, rewardId, action, fingerprint, ipAddress));
+    }
+
+    /** Read-only preview on the storage executor. Claim-time reservation still rechecks ownership. */
+    GoldEligibility previewGoldActionNow(
+            UUID playerId, String rewardId, RewardAction action, String fingerprint, String ipAddress)
+            throws SQLException {
+        if (ipAddress == null || ipAddress.isBlank()) {
+            return GoldEligibility.UNKNOWN;
+        }
+        requireGoldReservation(playerId, rewardId, action, fingerprint, ipAddress);
+        return executeBlockingMeasured("storage.rewards.gold-preview", () -> {
+            ActionLedgerEntry existing = selectActionEntry(playerId, rewardId, action.getActionId());
+            if (existing != null && !fingerprint.equals(existing.fingerprint())) {
+                return GoldEligibility.UNKNOWN;
+            }
+            if (existing != null && existing.status() == RewardStatus.WITHHELD_NETWORK_LIMIT) {
+                return GoldEligibility.BLOCKED;
+            }
+            if (existing != null && existing.status() != RewardStatus.DELIVERY_FAILED) {
+                return GoldEligibility.UNKNOWN;
+            }
+            return hasOtherGoldOwner(playerId, rewardId, ipAddress)
+                ? GoldEligibility.BLOCKED
+                : GoldEligibility.ALLOWED;
+        });
     }
 
     private static void requireGoldReservation(UUID playerId, String rewardId, RewardAction action,
