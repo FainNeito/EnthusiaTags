@@ -35,4 +35,34 @@ class NestedDefaultsMigrationTest {
         migrator.migrate("rewards.yml",new ConfigMigrator.MigrationReport());
         assertEquals(once,Files.readString(file.toPath()));
     }
+
+    @Test void dailyDiscoveryDefaultsOffOnCurrentSchemaAndKeepsExplicitSettings() throws Exception {
+        var file = directory.resolve("config.yml").toFile();
+        var config = new YamlConfiguration();
+        config.set("config-version", ConfigMigrator.CURRENT_CONFIG_VERSION);
+        config.set("daily.timezone", "UTC");
+        config.set("daily.payouts", java.util.List.of(7, 12));
+        config.set("daily.ip-limit.enabled", false);
+        config.save(file);
+        var plugin = mock(JavaPlugin.class);
+        when(plugin.getDataFolder()).thenReturn(directory.toFile());
+        when(plugin.getResource("config.yml")).thenAnswer(call -> getClass().getResourceAsStream("/config.yml"));
+        var migrator = new ConfigMigrator(plugin);
+        migrator.migrate("config.yml", new ConfigMigrator.MigrationReport());
+        var migrated = YamlConfiguration.loadConfiguration(file);
+        assertTrue(migrated.isBoolean("daily.discovery.enabled"));
+        assertFalse(migrated.getBoolean("daily.discovery.enabled"));
+        assertEquals(120, migrated.getInt("daily.discovery.new-player-delay-seconds"));
+        assertEquals(20, migrated.getInt("daily.discovery.returning-delay-seconds"));
+        assertEquals("UTC", migrated.getString("daily.timezone"));
+        assertEquals(java.util.List.of(7, 12), migrated.getIntegerList("daily.payouts"));
+        assertFalse(migrated.getBoolean("daily.ip-limit.enabled", true));
+        migrated.set("daily.discovery.enabled", true);
+        migrated.set("daily.discovery.new-player-delay-seconds", 90);
+        migrated.save(file);
+        migrator.migrate("config.yml", new ConfigMigrator.MigrationReport());
+        var again = YamlConfiguration.loadConfiguration(file);
+        assertTrue(again.getBoolean("daily.discovery.enabled"));
+        assertEquals(90, again.getInt("daily.discovery.new-player-delay-seconds"));
+    }
 }

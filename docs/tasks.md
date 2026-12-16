@@ -542,3 +542,5 @@ Status: source reconciliation independently reviewed; final build/review disposi
 References: REQ-933 through REQ-937 and REQ-1128.
 Evidence: The four original Express source/test edits from #12 at a38a0c1 match museum-advancement-queries at 111154b. The only merge conflicts with 4382258 are in the three SPEAR documents. Keep both sets of requirements, preserve the session evidence API from #17, and do not alter other providers, payment logic, or release dependencies.
 Acceptance: verify the Express schema and original tests, run the current clean suite and shaded probe, and recheck the final merge independently of live data or staff access.
+
+Status: Reconciled the 4382258 source (447 tests, 12 SPEAR tests, 11 bootstrap tests and shaded SQLite probe passed) and then incorporated the non-overlapping daily discovery merge 5e14a0b. Check the final head separately; the first counts are not evidence for the later source.
