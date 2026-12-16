@@ -202,3 +202,9 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-2028: WHILE a player lacks settled ownership THE SYSTEM SHALL prevent use of the corresponding optional join and leave cosmetics, including by wildcard permission alone.
 - REQ-2029: WHEN an administrator customizes a New Year reward ID or presence style THE SYSTEM SHALL preserve their entry regardless of ID case, register unaffected styles independently and show only the installed event bonuses.
 - REQ-2030: WHEN a New Year tag has a custom mixed-case key THE SYSTEM SHALL load and edit that same configuration entry while retaining the canonical ID for persisted ownership.
+
+- REQ-933: WHEN Express mail history is read THE SYSTEM SHALL count sent packages and letters once per distinct other recipient and confirmed packages and read letters once per distinct other sender, ignoring UUID case.
+- REQ-934: IF mail is self-addressed, sender-less or rewritten as a return THEN THE SYSTEM SHALL exclude it from normal correspondent milestones while preserving separate confirmed return recovery and withholding claim credit until delivery is acknowledged where supported.
+- REQ-935: WHEN a player reconnects or historical rows repeat THE SYSTEM SHALL retain read-only provider access, silent historical reconciliation and existing awarded reward ownership without resetting progress or payments.
+- REQ-936: WHEN unique-correspondent milestones are displayed THE SYSTEM SHALL describe the different-player requirements while preserving stable node keys, thresholds and current-main verification and active-playtime safeguards.
+- REQ-937: WHEN provider history identifies a museum submission THE SYSTEM SHALL exclude it from personal mail advancements while retaining legacy schemas without a museum table and consistent read-only snapshots.

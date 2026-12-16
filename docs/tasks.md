@@ -520,3 +520,27 @@ Evidence: Reward loading normalizes IDs but the dated migration checks one spell
 Evidence: The registry normalizes keys but the catalog installer creates a second lowercase YAML entry. A regression with custom Harbor and Beacon titles failed when installation shadowed First Light.
 
 - [x] Verified both title IDs against a mixed-case catalog. The same fixture now retains custom text, loads the two canonical ownership IDs and writes a staff edit to the original YAML key.
+
+## INFRA-1121 — Reconcile reviewed unique-mail reader with release fork
+
+References: REQ-933 through REQ-937; implementation.md Layer Dependency Rules and Verification and rollout.
+Evidence: release fork main6bbb253 contains newer holiday/menu presentation and pins renderer01fac426; canonical wsg138/EnthusiaTags PR26 head111154b contains the reviewed distinct-correspondent adapter. The four affected Express reader/bridge production/test files are identical between the two main bases, so import only those reviewed changes plus their provider contract. Preserve current release version, companion pins, reward ownership, holiday tags and native layout. Upstream tests and exact-head Codacy are green; canonical merge remains maintainer-only.
+Acceptance: full current-fork regression/packaging/tooling checks, no unrelated source replacement, immutable companion API bootstrap, separate PR and combined-network build gate. This is an INFRA reconciliation of already proven behavior; no new behavioral prove/engine step or fabricated red/green history. Staging/player acceptance and network pin changes remain separate.
+Status: spec.
+
+INFRA-1121 result: imported only the four Express production/test files and provider-history contract from reviewed canonical head111154b. Full clean Maven verification passes 289 tests with zero failures/errors/skips. Immutable renderer01fac426 was freshly fetched, validated against companions.json/POM and built/installed; checksum-pinned presence and LoreItems contracts validate. Eleven Python bootstrap regressions, full EARS, twelve Node helper tests and the final shaded SQLite read-only probe pass. Source changes are restricted to mail evidence and accurate descriptions; current holiday/menu implementation, versions and pins are retained. Upstream canonical merge, this fork PR review, network pin/combined build and actual player acceptance remain separate gates. No server changed.
+
+## INFRA-1123 - Combine unique-mail and Pumpkin Patcher release source
+
+References: REQ-933 through REQ-937 and REQ-1122; implementation.md Layer Dependency Rules and Verification and rollout.
+Evidence: Roundtable EXPRESS-07/08 independently reviewed the clean merge of PR12 head16a70aa and current maina2d7d9. The pre-documentation tree is e7342a80c3960242712fc042fac557e42f44aae6. Four Express production/test files match the reviewed PR, and all eleven non-overlapping Pumpkin Patcher paths match main. Both requirement/task sets survive. Existing versions, immutable companion pins, menus, native presentation and reward authority are retained; no new production behavior or tests were introduced.
+Acceptance: exact combined-head hosted clean Maven verification, dependency checksum/SHA checks, Python and Node tooling regressions, Pumpkin Patcher packet check, final shaded SQLite read-only probe, independent review and artifact provenance. Record authoritative final results against the pushed commit in PR12 and retained workflow artifacts, as described in docs/evidence/express-pumpkin-integration-20261020.md. Previous parent results do not verify this combined source. Network integration and live client acceptance remain separate.
+Status: source reconciliation independently reviewed; final build/review disposition is recorded on the exact published PR head. This is an INFRA composition of already proven behavior; no fabricated behavioral red/green cycle. No server changes.
+
+## INFRA-1170 - Reconcile the original mail PR onto the current release
+
+References: REQ-933 through REQ-937 and REQ-1128.
+Evidence: The four original Express source/test edits from #12 at a38a0c1 match museum-advancement-queries at 111154b. The only merge conflicts with 4382258 are in the three SPEAR documents. Keep both sets of requirements, preserve the session evidence API from #17, and do not alter other providers, payment logic, or release dependencies.
+Acceptance: verify the Express schema and original tests, run the current clean suite and shaded probe, and recheck the final merge independently of live data or staff access.
+
+Status: Reconciled the 4382258 source (447 tests, 12 SPEAR tests, 11 bootstrap tests and shaded SQLite probe passed) and then incorporated the non-overlapping daily discovery merge 5e14a0b. Check the final head separately; the first counts are not evidence for the later source.
