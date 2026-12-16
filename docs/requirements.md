@@ -208,3 +208,7 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-935: WHEN a player reconnects or historical rows repeat THE SYSTEM SHALL retain read-only provider access, silent historical reconciliation and existing awarded reward ownership without resetting progress or payments.
 - REQ-936: WHEN unique-correspondent milestones are displayed THE SYSTEM SHALL describe the different-player requirements while preserving stable node keys, thresholds and current-main verification and active-playtime safeguards.
 - REQ-937: WHEN provider history identifies a museum submission THE SYSTEM SHALL exclude it from personal mail advancements while retaining legacy schemas without a museum table and consistent read-only snapshots.
+
+- REQ-938: WHEN the KOTH collection and split vanilla rewards are enabled THE SYSTEM SHALL register nine additional titles and three additional kill effects alongside the original collection.
+- REQ-939: WHEN KOTH pack fonts are disabled THE SYSTEM SHALL render the additional titles with readable text and retain their reward identities.
+- REQ-940: WHEN KOTH collection entries are removed THE SYSTEM SHALL unregister the owned titles and preserve unrelated entries.
