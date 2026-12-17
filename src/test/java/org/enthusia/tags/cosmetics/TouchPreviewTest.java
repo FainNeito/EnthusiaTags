@@ -27,6 +27,8 @@ class TouchPreviewTest {
         when(plugin.namespace()).thenReturn("enthusiatags");
         when(plugin.getName()).thenReturn("EnthusiaTags");
         var tags = mock(TagService.class);
+        doAnswer(c -> { ((Runnable)c.getArgument(2)).run(); return null; })
+            .when(tags).previewMenu(any(), anyLong(), any(), any());
         when(tags.getPlugin()).thenReturn(plugin);
         var service = mock(CosmeticsService.class);
         var listener = new CosmeticsListener(service, tags, mock(Messages.class), mock(RewardService.class));

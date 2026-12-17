@@ -25,6 +25,8 @@ public final class TagService implements TagVisibilityService {
     private final PerformanceMonitor performanceMonitor;
     private final TagRegistry registry = new TagRegistry();
     private final PrivatePreview samples = new PrivatePreview();
+    private final MenuPreviewReturn menuReturns;
+    private static final int TAG_FRAMES = 24;
     private final PlaceholderRegistry placeholderRegistry = new PlaceholderRegistry();
     private final PlaceholderApiHook placeholderApiHook = new PlaceholderApiHook();
     private final VanishHook vanishHook = new VanishHook();
@@ -44,11 +46,13 @@ public final class TagService implements TagVisibilityService {
 
     public TagService(EnthusiaTagsPlugin plugin, Messages messages, PerformanceMonitor performanceMonitor) {
         this.plugin = plugin;
+        this.menuReturns = new MenuPreviewReturn(plugin);
         this.messages = messages;
         this.performanceMonitor = performanceMonitor;
     }
 
     public void enable() {
+        plugin.getServer().getPluginManager().registerEvents(menuReturns, plugin);
         ensureConfigDefaults();
         reloadConfigValues();
         placeholderRegistry.register("player", Player::getName);
@@ -65,6 +69,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void disable() {
+        menuReturns.clear();
         samples.stopAll();
         stopVanishWatcher();
         closePlaceholderExpansion();
@@ -117,6 +122,7 @@ public final class TagService implements TagVisibilityService {
     }
 
     public void reloadAll() {
+        menuReturns.clear();
         samples.stopAll();
         ensureConfigDefaults();
         reloadConfigValues();
@@ -344,23 +350,39 @@ public final class TagService implements TagVisibilityService {
         return tag.getHiddenUntilReward() == null || rewards.canRevealTag(viewer, tag);
     }
 
+    /** Main thread, after click validation. The menu owner must recheck access and render fresh on return. */
+    public void previewMenu(Player viewer, long ticks, Runnable sample, Runnable resume) {
+        menuReturns.play(viewer, ticks, sample, resume);
+    }
+
+    public static long previewTicks(List<TagDefinition> choices) {
+        int frames = smoothFrames(choices);
+        if (frames > 0) return Math.max(40L, Math.min(120, frames) + 1L);
+        return choices.stream().anyMatch(tag -> tag.animation() != null) ? 2L * TAG_FRAMES : 40L;
+    }
+
+    private static int smoothFrames(List<TagDefinition> choices) {
+        return choices.stream().map(TagDefinition::animation).filter(java.util.Objects::nonNull)
+            .mapToInt(animation -> animation.frames().size()).max().orElse(0);
+    }
+
     public void previewTags(Player viewer, List<TagDefinition> definitions) {
         var choices = List.copyOf(definitions);
         if (!viewer.isOnline() || choices.isEmpty() || !choices.stream().allMatch(tag -> canSample(viewer, tag))) return;
         samples.stop(viewer.getUniqueId());
         PrivatePreview.close(viewer);
-        viewer.sendActionBar(sampleFrame(viewer, choices, 0L));
+        var first = sampleFrame(viewer, choices, 0L);
+        if (choices.stream().anyMatch(tag -> tag.getId().startsWith("koth_"))) viewer.sendMessage(first);
+        viewer.sendActionBar(first);
         if (choices.stream().noneMatch(tag -> tag.animation() != null)) return;
-        int smoothFrames = choices.stream().map(TagDefinition::animation)
-            .filter(java.util.Objects::nonNull)
-            .mapToInt(animation -> animation.frames().size()).max().orElse(0);
+        int smoothFrames = smoothFrames(choices);
         long step = smoothFrames == 0 ? 100L : EquippedTagAnimation.NEW_YEAR_FRAME_MILLIS;
         java.util.function.IntPredicate advance = frame -> {
             if (!choices.stream().allMatch(tag -> canSample(viewer, tag))) return false;
             viewer.sendActionBar(sampleFrame(viewer, choices, (frame + 1) * step));
             return true;
         };
-        if (smoothFrames == 0) samples.play(plugin, viewer, 24, advance);
+        if (smoothFrames == 0) samples.play(plugin, viewer, TAG_FRAMES, advance);
         else samples.playPerTick(plugin, viewer, smoothFrames, advance);
     }
 

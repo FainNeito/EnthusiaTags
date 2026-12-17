@@ -110,11 +110,11 @@ class RewardMenuInteractionTest {
         f.holder.bindSample(19, sample);
         f.listener.onInventoryClick(f.event);
         f.callbacks.removeFirst().run();
-        verify(f.menu).sample(f.player, sample);
+        verify(f.menu).sample(f.player, f.holder, sample);
         f.listener.onInventoryClick(f.event);
         f.holder.clearActions();
         f.callbacks.removeFirst().run();
-        verify(f.menu, times(1)).sample(any(), any());
+        verify(f.menu, times(1)).sample(any(), any(), any());
         verify(f.service, never()).claimAsync(any(Player.class),any(RewardDefinition.class));
         verify(f.menu, never()).beginClaim(any(),any());
     }
@@ -131,7 +131,7 @@ class RewardMenuInteractionTest {
         org.junit.jupiter.api.Assertions.assertTrue(f.holder.samplesOnly());
         org.junit.jupiter.api.Assertions.assertNull(f.holder.action(19));
         f.tap(19);
-        verify(f.menu).sample(f.player, sample);
+        verify(f.menu).sample(f.player, f.holder, sample);
         f.holder.action(20, new RewardMenuAction(RewardMenuAction.Type.CLAIM, "goal"));
         when(f.event.getRawSlot()).thenReturn(20);
         f.listener.onInventoryClick(f.event);
@@ -158,7 +158,7 @@ class RewardMenuInteractionTest {
         f.listener.onInventoryClick(f.event);
         f.holder.clearActions();
         f.callbacks.removeFirst().run();
-        verify(f.menu, never()).sample(any(), any());
+        verify(f.menu, never()).sample(any(), any(), any());
         verify(f.service, never()).claimAsync(any(), any());
     }
 

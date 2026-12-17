@@ -556,3 +556,9 @@ Acceptance: When explicitly enabled, use only the current reward catalog and ver
 References: REQ-1172 and REQ-1173.
 Evidence: At 8ff46d7 the discovery offer is one flat gold line, reset and claim messages use default text, and the guide uses separate named colors. The daily animation and final menu both render the same seven-day track.
 Acceptance: Preserve authorization and visible copy, clickable navigation, administrator-provided reward formatting, claim eligibility, payout, sounds and config. Apply colors only to the daily player experience and optional guide; do not restyle unrelated menus.
+
+## T-1174 - Return from rewards previews and show KOTH tags in chat
+
+References: REQ-1174 through REQ-1176.
+Evidence: On bd49a31 the preview closes the viewer's GUI and only sends tag frames to the action bar; callers discard the current browser state.
+Acceptance: Return to a rebuilt, revalidated view without overriding new activity. Preserve read-only samples, availability checks, private text formatting, and claim/equip controls.

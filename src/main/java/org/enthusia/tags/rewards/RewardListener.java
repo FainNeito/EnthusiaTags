@@ -55,7 +55,7 @@ public final class RewardListener implements Listener {
                     || player.getOpenInventory().getTopInventory() != top || !java.util.Objects.equals(holder.action(slot), action)) return;
                 if (holder.samplesOnly() != samplesOnly || !state.equals(holder.state())) return;
                 if (sample != null) {
-                    if (sample.equals(holder.sampleAt(slot))) menu.sample(player, sample);
+                    if (sample.equals(holder.sampleAt(slot))) menu.sample(player, holder, sample);
                     return;
                 }
                 handle(player, holder, action, reverse);
