@@ -168,7 +168,15 @@ public final class CosmeticsListener implements Listener {
                 if (sample != null && holder.sampleAt(slot) == sample && clicked.equals(top.getItem(slot))
                         && sample.getId().equals(
                         data.get(cosmeticsMenu.getCosmeticKey(), PersistentDataType.STRING))) {
-                    cosmeticsService.preview(player, sample);
+                    // The longest finisher is 37 ticks. Leave two seconds for chat and static samples too.
+                    tagService.previewMenu(player, 40L, () -> cosmeticsService.preview(player, sample), () -> {
+                        if (player.hasPermission("enthusia.cosmetics.use")
+                            && (!holder.isPreview() || player.hasPermission("enthusia.tags.admin"))
+                            && cosmeticsService.getCosmetics().get(sample.getId()) == sample) {
+                            player.openInventory(cosmeticsMenu.createCategory(player, holder.getCategory(),
+                                holder.getPage(), holder.isPreview(), holder.samplesOnly()));
+                        }
+                    });
                 }
                 return;
             }

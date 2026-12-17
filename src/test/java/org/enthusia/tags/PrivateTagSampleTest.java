@@ -44,6 +44,19 @@ class PrivateTagSampleTest {
         verify(player).sendActionBar(sample.capture());
         assertEquals("[Dawn Winter] [Lunar] Winter",
             PlainTextComponentSerializer.plainText().serialize(sample.getValue()));
+        verify(player, never()).sendMessage(any(Component.class));
+        assertEquals("", tags.getPlaceholderOutput(player.getUniqueId(), player).miniMessage());
+        verify(player, never()).performCommand(anyString());
+    }
+
+    @Test void kothSendsOnePrivateChatCopyOfTheRenderedFrame() {
+        var tag = setup("koth_contender", null);
+        tags.previewTags(player, List.of(tag));
+        var sample = ArgumentCaptor.forClass(Component.class);
+        verify(player).sendActionBar(sample.capture());
+        verify(player).sendMessage(sample.getValue());
+        assertEquals("[Dawn Winter] Winter",
+            PlainTextComponentSerializer.plainText().serialize(sample.getValue()));
         assertEquals("", tags.getPlaceholderOutput(player.getUniqueId(), player).miniMessage());
         verify(player, never()).performCommand(anyString());
     }
@@ -64,6 +77,7 @@ class PrivateTagSampleTest {
         when(rewards.blocksSample(player, another)).thenReturn(true);
         tags.previewTags(player, List.of(another));
         verify(player, never()).closeInventory();
+        verify(player, never()).sendMessage(any(Component.class));
         verify(player, never()).sendActionBar(any(Component.class));
     }
 

@@ -232,3 +232,9 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 
 - REQ-1172: WHEN a player views daily reward or opt-in guide messages THE SYSTEM SHALL use the shared cream body, gold actions, muted copper and warning palette while preserving all visible wording, amount and date substitutions, author-defined styling and click actions.
 - REQ-1173: WHEN the daily menu or animation displays reward details THE SYSTEM SHALL apply the presentation palette to its title, labels and lore without changing slots, materials, timing, sounds, interaction, maintenance handling or payments.
+
+## Return from private previews
+
+- REQ-1174: WHEN an authorized viewer previews a cosmetic or tag from the rewards browser or its collections THE SYSTEM SHALL return the viewer to the same page, filter and preview mode after the sample without equipping or claiming anything.
+- REQ-1175: WHEN a viewer samples a visible KOTH tag THE SYSTEM SHALL privately send one rendered chat sample to that viewer and retain the animation without revealing hidden tags.
+- REQ-1176: IF a session changes, a different inventory opens, a command intervenes or access is lost THEN THE SYSTEM SHALL abandon the pending preview return.

@@ -115,7 +115,15 @@ public final class TagListener implements Listener {
                 if (sample != null && holder.sampleAt(slot) == sample && clicked.equals(top.getItem(slot))
                         && sample.getId().equalsIgnoreCase(
                         data.get(tagMenu.getTagIdKey(), PersistentDataType.STRING))) {
-                    tagService.previewTags(player, java.util.List.of(sample));
+                    var tags = java.util.List.of(sample);
+                    tagService.previewMenu(player, TagService.previewTicks(tags),
+                        () -> tagService.previewTags(player, tags), () -> {
+                            if (tagService.canSample(player, sample)
+                                && (!holder.isPreview() || player.hasPermission("enthusia.tags.admin"))) {
+                                player.openInventory(tagMenu.create(player, holder.getFilter(),
+                                    holder.getPage(), holder.isPreview()));
+                            }
+                        });
                 }
                 return;
             }

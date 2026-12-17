@@ -29,6 +29,8 @@ class ProductionCollectionPreviewTest {
     private void previewClick(boolean cosmetic, boolean publicCatalog) throws Exception {
         var plugin=mock(EnthusiaTagsPlugin.class);
         var tags=mock(TagService.class); when(tags.getPlugin()).thenReturn(plugin);
+        doAnswer(c -> { ((Runnable)c.getArgument(2)).run(); return null; })
+            .when(tags).previewMenu(any(), anyLong(), any(), any());
         var messages=mock(Messages.class); when(messages.get(anyString())).thenReturn("Preview is read-only"); when(tags.getMessages()).thenReturn(messages);
         var cosmetics=mock(CosmeticsService.class); when(cosmetics.formatMessage(anyString())).thenReturn("Preview is read-only");
         var player=mock(Player.class);when(player.getUniqueId()).thenReturn(UUID.randomUUID());when(player.isOnline()).thenReturn(true);when(player.hasPermission(anyString())).thenReturn(true);

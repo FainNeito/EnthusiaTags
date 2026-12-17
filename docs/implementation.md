@@ -114,3 +114,11 @@ Release gate: on both proxy and backend, verify the public rewards root permits 
 ## Retention presentation (T-1172)
 
 Daily and guide messages share a small Adventure palette. Body text is cream (#FFF6E0), commands and available actions bright gold (#FFCF1F), softer emphasis pale and amber gold (#F2D887 and #EDC330), quiet states muted copper (#AD914B) and warnings peach (#FFD0C6). Crimson (#C0261D) is reserved for small ornaments. On the light chest canvas (#C6C6C6), only the daily inventory title uses deep crimson (#962019) for at least 4.5:1 contrast. Dark-backed chat and lore retain their gold highlights. The guide uses fallback colors on configured descriptions and names; explicit author colors and decorations win. No configuration or reward-definition rewrite is required.
+
+## Rewards preview return (T-1174)
+
+The reward browser, tag catalog and cosmetic collections call `TagService.previewMenu` after validating the click on the server thread. The menu owner rebuilds the original page, filter, sort and preview mode from current data. It never replays a click or dispatches a command. The guarded transitions suppress pending item retries. A newer preview supersedes an older one. Intervening inventories or commands, teleport, damage, death, logout, reload, lost access and a busy cursor prevent an unwanted reopen.
+
+`TagService.previewTags` still renders through `sampleFrame` using the configured tag line, player name and Adventure formatting. A visible KOTH sample also sends the identical first frame to the viewer's chat once. Animation remains on the action bar. No other tag gets a new chat message.
+
+Pair this with the KOTH menu change for returns from the KOTH challenge and classic reward views. There is no new command, setting, permission, asset, or storage migration. Private Leaf 26.3 protocol checks used two non-op players: normal and touch previews, page two, sorted and filtered results, interrupted previews and viewer-only KOTH samples. These are not native-client visual checks.

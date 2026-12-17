@@ -23,7 +23,7 @@ public final class PrivatePreview {
         transition(player, () -> player.openInventory(inventory));
     }
 
-    private static void transition(Player player, Runnable changeView) {
+    static void transition(Player player, Runnable changeView) {
         Player previous = CLOSING.get();
         try {
             CLOSING.set(player);

@@ -62,7 +62,11 @@ public final class RewardMenu implements AutoCloseable {
     }
     public Inventory create(Player player, RewardMenuState state) { return create(player, state, snapshot(player)); }
     private Inventory create(Player player, RewardMenuState state, Snapshot snapshot) {
+        return create(player, state, snapshot, false);
+    }
+    private Inventory create(Player player, RewardMenuState state, Snapshot snapshot, boolean samplesOnly) {
         RewardMenuHolder holder = new RewardMenuHolder(service, state);
+        if (samplesOnly) holder.toggleSamples();
         Inventory inventory = Bukkit.createInventory(holder, state.view() == RewardMenuState.View.DASHBOARD ? 45 : BROWSER_SIZE,
             RewardMenuText.component(title(state)));
         holder.setInventory(inventory);
@@ -370,22 +374,33 @@ public final class RewardMenu implements AutoCloseable {
         holder.bindSample(slot, sample);
     }
 
-    void sample(Player viewer, RewardMenuHolder.Sample sample) {
-        var reward = sample.reward();
-        if (closed || !service.isAvailable() || !viewer.hasPermission("enthusia.tags.rewards")) return;
-        if (reward != null && (service.getRewards().get(reward.getId().toLowerCase(Locale.ROOT)) != reward
-            || !service.canReveal(viewer, reward))) return;
-        if (sample.cosmetic() != null) {
-            sampleCosmetic(viewer, sample);
-        } else if (viewer.hasPermission("enthusia.tags.use")) {
-            tags.previewTags(viewer, sample.tags());
-        }
+    void sample(Player viewer, RewardMenuHolder holder, RewardMenuHolder.Sample sample) {
+        if (holder.getRewardService() != service || !canSample(viewer, sample)) return;
+        RewardMenuState state = holder.state();
+        boolean samplesOnly = holder.samplesOnly();
+        // Keep only the navigation state. Claims, eligibility, and hidden entries can change during playback.
+        tags.previewMenu(viewer, TagService.previewTicks(sample.tags()), () -> {
+            if (sample.cosmetic() != null) tags.getPlugin().getCosmeticsService().preview(viewer, sample.cosmetic());
+            else tags.previewTags(viewer, sample.tags());
+        }, () -> {
+            if (canSample(viewer, sample)) viewer.openInventory(create(viewer, state, snapshot(viewer), samplesOnly));
+        });
     }
 
-    private void sampleCosmetic(Player viewer, RewardMenuHolder.Sample sample) {
-        if (sample.reward() == null || !viewer.hasPermission("enthusia.cosmetics.use")) return;
-        var catalog = tags.getPlugin().getCosmeticsService();
-        if (cosmeticFor(sample.reward(), catalog) == sample.cosmetic()) catalog.preview(viewer, sample.cosmetic());
+    private boolean canSample(Player viewer, RewardMenuHolder.Sample sample) {
+        var reward = sample.reward();
+        if (closed || !service.isAvailable() || !viewer.hasPermission("enthusia.tags.rewards")) return false;
+        if (reward != null && !canRevealCurrentReward(viewer, reward)) return false;
+        if (sample.cosmetic() == null) {
+            return !sample.tags().isEmpty() && sample.tags().stream().allMatch(tag -> tags.canSample(viewer, tag));
+        }
+        return reward != null && viewer.hasPermission("enthusia.cosmetics.use")
+            && cosmeticFor(reward, tags.getPlugin().getCosmeticsService()) == sample.cosmetic();
+    }
+
+    private boolean canRevealCurrentReward(Player viewer, RewardDefinition reward) {
+        return service.getRewards().get(reward.getId().toLowerCase(Locale.ROOT)) == reward
+            && service.canReveal(viewer, reward);
     }
 
     private void browserFooter(RewardMenuHolder holder) {
