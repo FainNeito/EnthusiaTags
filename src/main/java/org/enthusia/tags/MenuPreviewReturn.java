@@ -45,17 +45,20 @@ final class MenuPreviewReturn implements Listener {
         try {
             PrivatePreview.transition(viewer, sample);
             // A refused sample leaves its source menu open. Never queue a return for that click.
-            if (pending.get(id) != ticket || !free(viewer)) return;
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> {
-                if (pending.remove(id, ticket) && plugin.isEnabled() && viewer.isOnline()
-                    && plugin.getServer().getPlayer(id) == viewer && viewer.getWorld() == world
-                    && !viewer.isDead() && free(viewer)) {
-                    PrivatePreview.transition(viewer, resume);
-                }
-            }, Math.clamp(ticks, 1L, 121L));
+            if (!ticket.equals(pending.get(id)) || !free(viewer)) return;
+            plugin.getServer().getScheduler().runTaskLater(plugin,
+                () -> complete(viewer, id, world, ticket, resume), Math.clamp(ticks, 1L, 121L));
             scheduled = true;
         } finally {
             if (!scheduled) pending.remove(id, ticket);
+        }
+    }
+
+    private void complete(Player viewer, UUID id, org.bukkit.World world, Object ticket, Runnable resume) {
+        if (pending.remove(id, ticket) && plugin.isEnabled() && viewer.isOnline()
+            && plugin.getServer().getPlayer(id) == viewer && viewer.getWorld() == world
+            && !viewer.isDead() && free(viewer)) {
+            PrivatePreview.transition(viewer, resume);
         }
     }
 

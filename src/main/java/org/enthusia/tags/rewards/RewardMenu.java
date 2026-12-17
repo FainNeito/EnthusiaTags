@@ -390,13 +390,17 @@ public final class RewardMenu implements AutoCloseable {
     private boolean canSample(Player viewer, RewardMenuHolder.Sample sample) {
         var reward = sample.reward();
         if (closed || !service.isAvailable() || !viewer.hasPermission("enthusia.tags.rewards")) return false;
-        if (reward != null && (service.getRewards().get(reward.getId().toLowerCase(Locale.ROOT)) != reward
-            || !service.canReveal(viewer, reward))) return false;
+        if (reward != null && !canRevealCurrentReward(viewer, reward)) return false;
         if (sample.cosmetic() == null) {
             return !sample.tags().isEmpty() && sample.tags().stream().allMatch(tag -> tags.canSample(viewer, tag));
         }
         return reward != null && viewer.hasPermission("enthusia.cosmetics.use")
             && cosmeticFor(reward, tags.getPlugin().getCosmeticsService()) == sample.cosmetic();
+    }
+
+    private boolean canRevealCurrentReward(Player viewer, RewardDefinition reward) {
+        return service.getRewards().get(reward.getId().toLowerCase(Locale.ROOT)) == reward
+            && service.canReveal(viewer, reward);
     }
 
     private void browserFooter(RewardMenuHolder holder) {
