@@ -193,7 +193,16 @@ public final class CosmeticsService {
     }
 
     boolean canUse(Player player, CosmeticDefinition effect) {
-        if (!player.hasPermission(effect.getPermission())) return false;
+        if (!player.hasPermission(effect.getPermission())) {
+            // Manual tag grants do not create a LuckPerms entitlement. Respect explicit denials.
+            if (!"trail_bug_hunter".equals(effect.getId())
+                || !"enthusiatags.entitlement.bug_hunter".equals(effect.getPermission())
+                || player.isPermissionSet(effect.getPermission())
+                || cosmetics.get(effect.getId()) != effect
+                || !(plugin instanceof EnthusiaTagsPlugin tags)) return false;
+            var service = tags.getTagService();
+            return service.canUseEarnedCosmetic(player.getUniqueId(), service.getRegistry().get("exterminator"));
+        }
         if (FirstLightPresence.matches(effect)) return cosmetics.get(effect.getId()) == effect
             && plugin instanceof EnthusiaTagsPlugin tags && FirstLightPresence.owns(tags, player.getUniqueId())
             && tags.getTagService().canShowCosmetic(player);
