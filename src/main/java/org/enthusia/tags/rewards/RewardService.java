@@ -2243,15 +2243,14 @@ public final class RewardService {
 
     private void sendUnlockNotification(Player player, RewardDefinition reward, boolean playSound) {
         String description = displayDescription(reward).stream().findFirst().orElse("");
-        String labels = reward.getActions().stream().map(action -> {
+        List<String> labels = reward.getActions().stream().map(action -> {
             String formatted = formatAction(action);
             return formatted == null || formatted.isBlank() ? action.getLabel() : formatted;
-        }).filter(value -> value != null && !value.isBlank()).reduce((a, b) -> a + ", " + b).orElse("Reward");
+        }).filter(value -> value != null && !value.isBlank()).toList();
         String template = messages.get("rewards-unlocked-rich")
             .replace("{reward}", reward.getName()).replace("{reward_id}", reward.getId())
-            .replace("{description}", description).replace("{category}", reward.getCategory())
-            .replace("{rewards}", labels);
-        Component body = LegacyComponentSerializer.legacyAmpersand().deserialize(template);
+            .replace("{description}", description).replace("{category}", reward.getCategory());
+        Component body = RewardUnlockText.body(template, labels);
         Component button = LegacyComponentSerializer.legacyAmpersand().deserialize(
             messages.get("rewards-unlocked-button"))
             .clickEvent(ClickEvent.runCommand("/rewards open " + reward.getId()))
