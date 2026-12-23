@@ -55,6 +55,16 @@ class DuelCollectionTest {
             CosmeticType.JOIN_MESSAGE, CosmeticType.QUIT_MESSAGE), types);
     }
 
+    @Test void apexArrivesFromAndReturnsToTheVoid() {
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
+        assertEquals("+ {prefix}{player} rises from the void.", plain("duels_join_apex"));
+        assertEquals("- {prefix}{player} returns to the void.", plain("duels_quit_apex"));
+    }
+
+    private String plain(String id) {
+        return cosmetics.get(id).getMessage().replaceAll("&(#[0-9A-Fa-f]{6}|[0-9a-fk-or])", "");
+    }
+
     @Test void rewardsPayOnlyTheirTitleForOneVerifiedMilestone() {
         var rewards = DuelCollection.rewards(registry);
         assertEquals(5, rewards.size());
