@@ -372,7 +372,7 @@ public final class TagService implements TagVisibilityService {
         samples.stop(viewer.getUniqueId());
         PrivatePreview.close(viewer);
         var first = sampleFrame(viewer, choices, 0L);
-        if (choices.stream().anyMatch(tag -> tag.getId().startsWith("koth_"))) viewer.sendMessage(first);
+        if (choices.stream().anyMatch(tag -> tag.getId().startsWith("koth_") || DuelCollection.owns(tag.getId()))) viewer.sendMessage(first);
         viewer.sendActionBar(first);
         if (choices.stream().noneMatch(tag -> tag.animation() != null)) return;
         int smoothFrames = smoothFrames(choices);

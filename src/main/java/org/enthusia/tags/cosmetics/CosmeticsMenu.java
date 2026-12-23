@@ -18,6 +18,7 @@ import org.enthusia.tags.TagService;
 import org.enthusia.tags.TagTextFormat;
 import org.enthusia.tags.CollectionSources.Source;
 import org.enthusia.tags.CollectionSources;
+import org.enthusia.tags.DuelCollection;
 import org.enthusia.tags.rewards.RewardDefinition;
 
 public final class CosmeticsMenu {
@@ -313,6 +314,11 @@ public final class CosmeticsMenu {
             return;
         }
         String required = cosmeticsService.requiredTitle(cosmetic);
+        if (required != null && DuelCollection.owns(cosmetic.getId())) {
+            lore.add("&7Source: &fWarzone Duels - " + required);
+            lore.add("&7Claim the title: &f/rewards &7> Advancements");
+            return;
+        }
         if (required != null) {
             lore.add("&7Source: &fKOTH - " + required);
             lore.add("&7Full rules: &f/koth challenges");

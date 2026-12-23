@@ -9,8 +9,8 @@ import static org.junit.jupiter.api.Assertions.*;
 class WarzoneProgressTest {
     @Test void historicalCompletionsAreSilent() {
         var result = new DuelMilestoneProgress().observe(new Stats(50, 5, 1, 1, 1, 1, 1, 1));
-        assertEquals(9, result.progress().size());
-        assertTrue(result.progress().values().stream().allMatch(v -> v == 1000));
+        assertEquals(22, result.progress().size());
+        assertEquals(9, result.progress().values().stream().filter(v -> v == 1000).count());
         assertTrue(result.celebrate().isEmpty());
     }
 
@@ -56,9 +56,11 @@ class WarzoneProgressTest {
         var update = new DuelMilestoneProgress().observe(new Stats(
             Integer.MAX_VALUE, Integer.MAX_VALUE,
             Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
-            Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE
+            Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
+            new DuelMilestoneProgress.Feats(Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
+                Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE)
         ));
-        assertEquals(9, update.progress().size());
+        assertEquals(22, update.progress().size());
         assertTrue(update.progress().values().stream().allMatch(v -> v == 1000));
         assertTrue(update.celebrate().isEmpty());
     }

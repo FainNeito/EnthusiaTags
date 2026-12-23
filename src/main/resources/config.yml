@@ -7,6 +7,13 @@ koth-collection:
   # Use matched Java pack fonts only after validating all three resources on clients.
   pack-fonts: false
 
+# Titles, messages and effects for the thirteen harder Warzone Duels milestones.
+# Also needs advancements.warzone-duels-enabled. Players claim each title in /rewards.
+duels-collection:
+  enabled: false
+  # Animated artwork for the titles. Turn on only after resource-pack/assets/duels is in the live pack.
+  pack-fonts: false
+
 # First Light / Dawn use the optional Java face only if the matching pack is loaded.
 # False restores the original two gradient titles. No entitlements are affected.
 new-year-2027:
@@ -21,7 +28,7 @@ advancements:
   logo-item-model: "enthusia:advancement/logo"
   players-per-tick: 25
   # Optional display-only statistics track. Requires WarzoneDuels; restart after changing.
-  # Adds nine duel milestones for challenges, wins, streaks, spoils, draws, and special-condition wins.
+  # Adds 22 duel milestones for challenges, wins, streaks, rivals, maps, team play, and special-condition wins.
   # Existing provable records are credited silently.
   warzone-duels-enabled: false
   # Display-only reputation track. Enabled when EnthusiaCommend is available.

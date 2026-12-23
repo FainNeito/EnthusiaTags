@@ -562,3 +562,10 @@ Acceptance: Preserve authorization and visible copy, clickable navigation, admin
 References: REQ-1174 through REQ-1176.
 Evidence: On bd49a31 the preview closes the viewer's GUI and only sends tag frames to the action bar; callers discard the current browser state.
 Acceptance: Return to a rebuilt, revalidated view without overriding new activity. Preserve read-only samples, availability checks, private text formatting, and claim/equip controls.
+
+## T-1180 - Harder duel milestones and the Duels collection
+
+References: REQ-1180 through REQ-1186.
+Evidence: The nine shipped duel milestones end at 50 wins and unlock no cosmetics. WarzoneDuels and EnthusiaTags name each other as soft dependencies; on a Paper 26.2 test server EnthusiaTags started first, logged "WarzoneDuels is unavailable; bridge disabled" and never read duel evidence. `docs/evidence/duel-load-order-red.log` records that failure before the fix.
+Acceptance: Existing milestone keys, thresholds and claims are unchanged; the collection is off by default; titles are paid once through the normal reward ledger; no reward is reachable without verified evidence. The milestone and collection code was written together with its tests, so no red run is claimed for those parts.
+Status: Verified locally. Appearance in a real Minecraft client is not checked.

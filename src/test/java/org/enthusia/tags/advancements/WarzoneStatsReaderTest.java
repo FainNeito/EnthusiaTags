@@ -43,27 +43,29 @@ class WarzoneStatsReaderTest {
         assertEquals(0, stats.lowHealthWins());
     }
 
-    @Test void missingMalformedAndIncompleteAreNotZero() {
+    @Test void missingMalformedAndIncompleteAreNotZero() throws Exception {
         for (String input : new String[]{"", "players: [", "other: 1", "players: 7",
-                record("    wins: 1\n"), record("    wins: -1\n    best-win-streak: 0\n"),
-                record("    wins: 1.5\n    best-win-streak: 0\n"),
-                record("    wins: 2147483648\n    best-win-streak: 0\n"),
-                record("    wins: 2\n    best-win-streak: 3\n"),
                 "players:\n  bad-uuid:\n    wins: 1\n    best-win-streak: 1\n"}) {
             assertThrows(Exception.class, () -> WarzoneStatsReader.parse(input), input);
         }
+        for (String input : new String[]{record("    wins: 1\n"), record("    wins: -1\n    best-win-streak: 0\n"),
+                record("    wins: 1.5\n    best-win-streak: 0\n"),
+                record("    wins: 2147483648\n    best-win-streak: 0\n"),
+                record("    wins: 2\n    best-win-streak: 3\n")}) {
+            assertWithheld(input);
+        }
     }
 
-    @Test void malformedNewEvidenceIsRejected() {
-        assertThrows(Exception.class, () -> WarzoneStatsReader.parse(record(
-            "    wins: 1\n    best-win-streak: 1\n    advancements:\n      spoils-claims: -1\n"
-        )));
+    @Test void malformedNewEvidenceIsRejected() throws Exception {
+        for (String counter : new String[]{"spoils-claims", "rivals-beaten", "flawless-wins"}) {
+            assertWithheld(record("    wins: 1\n    best-win-streak: 1\n    advancements:\n      " + counter + ": -1\n"));
+        }
     }
 
-    @Test void presentNonSectionAdvancementEvidenceFailsClosed() {
+    @Test void presentNonSectionAdvancementEvidenceFailsClosed() throws Exception {
         for (String value : new String[]{"7", "broken", "[]", "[one, two]", "true"}) {
             String yaml = record("    wins: 50\n    best-win-streak: 5\n    advancements: " + value + "\n");
-            assertThrows(IllegalArgumentException.class, () -> WarzoneStatsReader.parse(yaml), value);
+            assertWithheld(yaml);
         }
     }
 
@@ -74,10 +76,9 @@ class WarzoneStatsReaderTest {
         assertEquals(0, stats.lowHealthWins());
     }
 
-    @Test void lossyNumericCoercionsStayRejected() {
+    @Test void lossyNumericCoercionsStayRejected() throws Exception {
         for (String value : new String[]{"1.0", "2147483648", "4294967296", "-1"}) {
-            assertThrows(IllegalArgumentException.class, () -> WarzoneStatsReader.parse(record(
-                "    wins: " + value + "\n    best-win-streak: 1\n")), value);
+            assertWithheld(record("    wins: " + value + "\n    best-win-streak: 1\n"));
         }
     }
 
@@ -87,6 +88,11 @@ class WarzoneStatsReaderTest {
         String yaml = "players:\n  " + uuid + ":\n" + body + "  "
             + uuid.toUpperCase(java.util.Locale.ROOT) + ":\n" + body;
         assertThrows(IllegalArgumentException.class, () -> WarzoneStatsReader.parse(yaml));
+    }
+
+    /** Damaged is never the same as zero: the player's evidence is withheld. */
+    private static void assertWithheld(String yaml) throws Exception {
+        assertTrue(WarzoneStatsReader.unreadable(WarzoneStatsReader.parse(yaml).get(PLAYER)), yaml);
     }
 
     @Test void absentPlayerIsNotManufactured() throws Exception {

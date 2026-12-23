@@ -3093,6 +3093,12 @@ public final class RewardService {
                     .withIconModel(iconModel(section.getString(id + ".icon-model"), id))
                     .withAnnounceCompletion(announceCompletionFlag(section, id)));
         }
+        if (plugin.getConfig().getBoolean("duels-collection.enabled", false)
+            && plugin.getConfig().getBoolean("advancements.warzone-duels-enabled", false)) {
+            // Administrators keep any reward they already defined for the same milestone card.
+            org.enthusia.tags.DuelCollection.rewards(tagService.getRegistry())
+                .forEach(reward -> loadedRewards.putIfAbsent(reward.getId(), reward));
+        }
         privateTagSources = previewGates(loadedRewards.values());
         rewards = java.util.Collections.unmodifiableMap(loadedRewards);
     }

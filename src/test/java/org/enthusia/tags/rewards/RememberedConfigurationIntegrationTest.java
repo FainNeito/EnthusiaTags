@@ -17,6 +17,7 @@ class RememberedConfigurationIntegrationTest {
             Files.copy(java.util.Objects.requireNonNull(input), file);
         }
         JavaPlugin plugin = mock(JavaPlugin.class);
+        when(plugin.getConfig()).thenReturn(new org.bukkit.configuration.file.YamlConfiguration());
         when(plugin.getDataFolder()).thenReturn(dir.toFile());
         when(plugin.getLogger()).thenReturn(Logger.getLogger("remembered-test"));
         var tags = mock(org.enthusia.tags.TagService.class);

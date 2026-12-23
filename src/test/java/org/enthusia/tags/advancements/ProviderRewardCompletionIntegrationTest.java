@@ -67,7 +67,7 @@ class ProviderRewardCompletionIntegrationTest {
         Map<String, Integer> diary = completed(DiaryAdvancementBridge.nodes(4, 815002));
         Map<String, Integer> all = new HashMap<>();
         List.of(duel, commend, express, diary).forEach(all::putAll);
-        assertEquals(38, all.size());
+        assertEquals(51, all.size());
         var storage = new RewardStorage(folder.resolve("rewards.db").toFile(), new PerformanceMonitor(null));
         try (var bukkit = mockStatic(Bukkit.class);
              var items = mockConstruction(ItemStack.class, (item, context) -> when(item.getItemMeta()).thenReturn(mock(ItemMeta.class)));

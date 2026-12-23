@@ -13,6 +13,7 @@ import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 import org.enthusia.tags.EnthusiaTagsPlugin;
+import org.enthusia.tags.DuelCollection;
 import org.enthusia.tags.KothCollection;
 import org.enthusia.tags.Messages;
 import org.enthusia.tags.PerformanceMonitor;
@@ -168,6 +169,7 @@ public final class CosmeticsService {
         if (!(plugin instanceof EnthusiaTagsPlugin tags)) return;
         if (!koth.isEmpty()) {
             KothCollection.unregister(tags.getTagService().getRegistry());
+            DuelCollection.unregister(tags.getTagService().getRegistry());
             koth.clear();
         }
         if (plugin.getConfig().getBoolean("koth-collection.enabled", false)
@@ -175,6 +177,11 @@ public final class CosmeticsService {
                 plugin.getConfig().getBoolean("koth-collection.pack-fonts", false),
                 plugin.getConfig().getBoolean("koth-collection.split-vanilla-rewards", false))) {
             plugin.getLogger().warning("KOTH collection withheld: conflicting IDs or missing cosmetic categories.");
+        }
+        if (plugin.getConfig().getBoolean("duels-collection.enabled", false)
+            && !DuelCollection.install(tags.getTagService().getRegistry(), categories.keySet(), cosmetics, koth,
+                plugin.getConfig().getBoolean("duels-collection.pack-fonts", false))) {
+            plugin.getLogger().warning("Duels collection withheld: conflicting IDs or missing cosmetic categories.");
         }
     }
 

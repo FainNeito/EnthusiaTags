@@ -1,6 +1,6 @@
 # Warzone Duels advancement integration
 
-This optional, display-only track adds nine branched nodes to the existing Enthusia advancement tab.
+This optional track adds 22 branched nodes to the existing Enthusia advancement tab: the original nine and thirteen harder milestones. The nodes pay nothing by themselves. The separate opt-in [Duels collection](duels-collection.md) gives each harder milestone a claimable title.
 
 | Display name | Stable key | Requirement |
 | --- | --- | --- |

@@ -238,3 +238,13 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1174: WHEN an authorized viewer previews a cosmetic or tag from the rewards browser or its collections THE SYSTEM SHALL return the viewer to the same page, filter and preview mode after the sample without equipping or claiming anything.
 - REQ-1175: WHEN a viewer samples a visible KOTH tag THE SYSTEM SHALL privately send one rendered chat sample to that viewer and retain the animation without revealing hidden tags.
 - REQ-1176: IF a session changes, a different inventory opens, a command intervenes or access is lost THEN THE SYSTEM SHALL abandon the pending preview return.
+
+## Duel milestones and the Duels collection
+
+- REQ-1180: WHEN WarzoneDuels provides verified counters THE SYSTEM SHALL offer thirteen harder duel milestones covering win totals, win streaks, distinct opponents, distinct maps, team wins, outnumbered wins, quick wins, flawless wins and repeated low-health wins.
+- REQ-1181: IF one player's duel record is malformed THEN THE SYSTEM SHALL withhold only that player's duel evidence, report the count in the console and keep reading every other player's record.
+- REQ-1182: WHERE the Duels collection is enabled THE SYSTEM SHALL offer one manually claimed title per harder milestone and unlock that title's effects only for players who own it.
+- REQ-1183: IF an administrator already uses a collection tag, effect or reward ID THEN THE SYSTEM SHALL keep the administrator's definition and withhold the conflicting collection content.
+- REQ-1184: WHERE Duels pack fonts are enabled THE SYSTEM SHALL show each title as animated artwork to clients with the pack and as readable coloured text to every other client.
+- REQ-1185: WHILE the Duels collection is disabled THE SYSTEM SHALL add no duel tags, effects or rewards.
+- REQ-1186: WHEN WarzoneDuels is installed but starts after EnthusiaTags THE SYSTEM SHALL still read duel evidence once WarzoneDuels is running.

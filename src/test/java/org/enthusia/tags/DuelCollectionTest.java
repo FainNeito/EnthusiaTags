@@ -1,0 +1,107 @@
+package org.enthusia.tags;
+
+import org.enthusia.tags.advancements.domain.ProviderRewardEvidence;
+import org.enthusia.tags.cosmetics.CosmeticDefinition;
+import org.enthusia.tags.cosmetics.CosmeticType;
+import org.enthusia.tags.rewards.RewardActionType;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class DuelCollectionTest {
+    private static final Set<String> CATEGORIES = Set.of("kill", "death", "trail", "projectile", "kill_message", "join", "quit");
+    private final TagRegistry registry = new TagRegistry();
+    private final Map<String, CosmeticDefinition> cosmetics = new HashMap<>();
+    private final Map<String, KothCollection.Bundle> gates = new HashMap<>();
+
+    @Test void everyHarderMilestoneHasOneTitleAndAtLeastOneEffect() {
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
+        assertEquals(13, registry.getAll().size());
+        assertEquals(cosmetics.keySet(), gates.keySet());
+        for (TagDefinition tag : registry.getAll()) {
+            var bundle = gates.values().stream().filter(b -> b.tag() == tag).findFirst().orElseThrow();
+            assertTrue(tag.getId().startsWith("duels_"));
+            assertEquals(bundle.title(), TagTextFormat.plainText(tag.getTagText()));
+            assertNotEquals(tag.animation().frame(0), tag.animation().frame(1000));
+            assertEquals(bundle.title(), TagTextFormat.plainText(tag.animation().frame(1000)));
+        }
+        Set<CosmeticType> types = new HashSet<>();
+        cosmetics.values().forEach(effect -> {
+            types.add(effect.getType());
+            assertEquals("enthusia.cosmetics.use", effect.getPermission());
+            if (effect.getType() == CosmeticType.KILL_MESSAGE)
+                assertTrue(effect.getMessage().contains("{killer}") && effect.getMessage().contains("{victim}"), effect.getId());
+            if (effect.getType() == CosmeticType.JOIN_MESSAGE || effect.getType() == CosmeticType.QUIT_MESSAGE)
+                assertTrue(effect.getMessage().contains("{prefix}{player}"), effect.getId());
+        });
+        assertTrue(types.containsAll(Set.of(CosmeticType.KILL_PARTICLE, CosmeticType.DEATH_PARTICLE, CosmeticType.KILL_MESSAGE,
+            CosmeticType.JOIN_MESSAGE, CosmeticType.QUIT_MESSAGE, CosmeticType.PROJECTILE_TRAIL, CosmeticType.TRAIL_PARTICLE)));
+    }
+
+    @Test void rewardsPayOnlyTheirTitleForOneVerifiedMilestone() {
+        var rewards = DuelCollection.rewards(registry);
+        assertEquals(13, rewards.size());
+        Set<String> milestones = new HashSet<>();
+        for (var reward : rewards) {
+            var rule = reward.getCriteria().getFirst();
+            assertEquals(1, reward.getCriteria().size());
+            assertTrue(ProviderRewardEvidence.supportsCounter(rule.getKey()), rule.getKey());
+            assertTrue(milestones.add(rule.getKey()));
+            assertEquals(1, rule.getAmount());
+            assertEquals(1, reward.getActions().size());
+            assertEquals(RewardActionType.TAG, reward.getActions().getFirst().getType());
+            assertEquals("advancements", reward.getCategory());
+        }
+    }
+
+    @Test void administratorsKeepConflictingIds() {
+        var own = new TagDefinition("duels_quickdraw", "Mine", "Mine", org.bukkit.Material.PAPER, List.of());
+        registry.register(own);
+        assertFalse(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
+        assertSame(own, registry.get("duels_quickdraw"));
+        assertEquals(1, registry.getAll().size());
+        assertTrue(cosmetics.isEmpty());
+        assertTrue(DuelCollection.rewards(registry).isEmpty());
+    }
+
+    @Test void reinstallAndUnregisterLeaveNothingBehind() {
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, true));
+        DuelCollection.unregister(registry);
+        assertTrue(registry.getAll().isEmpty());
+        cosmetics.clear();
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
+        assertFalse(DuelCollection.install(registry, Set.of("kill"), new HashMap<>(), new HashMap<>(), false));
+    }
+
+    @Test void packTitlesAreAnimatedArtworkWithReadableFallbackAndMatchingFiles() throws Exception {
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, true));
+        Path pack = Path.of("resource-pack/assets/duels");
+        var language = com.google.gson.JsonParser.parseString(Files.readString(pack.resolve("lang/en_us.json"))).getAsJsonObject();
+        for (TagDefinition tag : registry.getAll()) {
+            String name = tag.getId().substring("duels_".length());
+            assertEquals(16, new HashSet<>(tag.animation().frames()).size(), name);
+            assertEquals(gates.values().stream().filter(b -> b.tag() == tag).findFirst().orElseThrow().title(),
+                TagTextFormat.plainText(tag.getTagText()));
+            assertEquals("%s", language.get("duels.title." + name).getAsString());
+            var provider = com.google.gson.JsonParser.parseString(Files.readString(pack.resolve("font/" + name + ".json")))
+                .getAsJsonObject().getAsJsonArray("providers").get(0).getAsJsonObject();
+            var rows = provider.getAsJsonArray("chars");
+            var image = javax.imageio.ImageIO.read(pack.resolve("textures/" + name + ".png").toFile());
+            assertEquals(16, rows.size());
+            assertEquals(0, image.getHeight() % 16);
+            assertTrue(image.getWidth() <= 256 && image.getHeight() / 16 <= 256, name);
+            for (int i = 0; i < 16; i++) {
+                String glyph = rows.get(i).getAsString();
+                assertTrue(tag.animation().frames().stream().anyMatch(frame -> frame.contains(glyph)), name + i);
+            }
+        }
+    }
+}

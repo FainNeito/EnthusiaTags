@@ -51,12 +51,20 @@ final class WarzoneAdvancementBridge {
         Long joined = sessionStarted.get(player);
         var stats = snapshot == null || (joined != null && snapshot.readStarted() - joined < 0)
             ? null : snapshot.players().getOrDefault(player, new DuelMilestoneProgress.Stats(0, 0));
+        if (WarzoneStatsReader.unreadable(stats)) stats = null;
         return sessions.computeIfAbsent(player, ignored -> new DuelMilestoneProgress()).observe(stats);
     }
     boolean evidenceAvailable(UUID player) {
         var snapshot = latest;
         Long joined = sessionStarted.get(player);
-        return snapshot != null && joined != null && snapshot.readStarted() - joined >= 0;
+        return snapshot != null && joined != null && snapshot.readStarted() - joined >= 0
+            && !WarzoneStatsReader.unreadable(snapshot.players().get(player));
+    }
+
+    /** Players whose stored duel record is damaged and therefore withheld. */
+    int unreadablePlayers() {
+        var snapshot = latest;
+        return snapshot == null ? 0 : (int) snapshot.players().values().stream().filter(WarzoneStatsReader::unreadable).count();
     }
 
     void forget(UUID player) { sessions.remove(player); sessionStarted.remove(player); }
@@ -70,7 +78,20 @@ final class WarzoneAdvancementBridge {
             node("price_for_peace", "victor_spoils", "A Price for Peace", "Complete a duel by mutual draw agreement.", Material.PAPER, "TASK", 4, baseY),
             node("my_house_my_rules", "first_blood", "My House, My Rules", "As the 1v1 challenger, win a kill-result duel using non-default rules.", Material.REDSTONE_TORCH, "CHALLENGE", 3, baseY + 1),
             node("adapt_and_overcome", "my_house_my_rules", "Adapt and Overcome", "Win a kill-result duel with Ender Pearls and Wind Charges disabled.", Material.SHIELD, "CHALLENGE", 4, baseY + 1),
-            node("not_even_close", "adapt_and_overcome", "Not Even Close", "Win a 1v1 kill-result duel with less than two hearts remaining.", Material.GOLDEN_APPLE, "CHALLENGE", 5, baseY + 1));
+            node("not_even_close", "adapt_and_overcome", "Not Even Close", "Win a 1v1 kill-result duel with less than two hearts remaining.", Material.GOLDEN_APPLE, "CHALLENGE", 5, baseY + 1),
+            node("untamed", "unstoppable", "Untamed", "Achieve a best Warzone Duel win streak of 10.", Material.BLAZE_POWDER, "CHALLENGE", 4, baseY - 2),
+            node("unbroken", "untamed", "Unbroken", "Achieve a best Warzone Duel win streak of 20.", Material.NETHER_STAR, "CHALLENGE", 5, baseY - 2),
+            node("pit_champion", "gladiator", "Champion of the Pit", "Win 150 Warzone Duels in total.", Material.GOLDEN_HELMET, "CHALLENGE", 5, baseY - 1),
+            node("eternal_champion", "pit_champion", "Eternal Champion", "Win 300 Warzone Duels in total.", Material.BEACON, "CHALLENGE", 6, baseY - 1),
+            node("nine_lives", "not_even_close", "Nine Lives", "Win 9 separate 1v1 duels with less than two hearts remaining.", Material.TOTEM_OF_UNDYING, "CHALLENGE", 6, baseY + 1),
+            node("quickdraw", "first_blood", "Quickdraw", "Win a 1v1 by kill within 30 seconds of the fight starting.", Material.CROSSBOW, "CHALLENGE", 3, baseY + 2),
+            node("untouched", "quickdraw", "Untouched", "Win a 1v1 by kill without taking any damage.", Material.FEATHER, "CHALLENGE", 4, baseY + 2),
+            node("known_threat", "first_blood", "Known Threat", "Defeat 10 different opponents by kill.", Material.PLAYER_HEAD, "CHALLENGE", 3, baseY + 3),
+            node("nobody_left", "known_threat", "Nobody Left to Beat", "Defeat 50 different opponents by kill.", Material.WITHER_SKELETON_SKULL, "CHALLENGE", 4, baseY + 3),
+            node("world_tour", "known_threat", "World Tour", "Win by kill on 3 different arena maps.", Material.FILLED_MAP, "CHALLENGE", 5, baseY + 3),
+            node("better_together", "first_blood", "Better Together", "Win 10 2v2 duels by kill.", Material.SHIELD, "CHALLENGE", 3, baseY + 4),
+            node("war_band", "better_together", "War Band", "Win 10 3v3 duels by kill.", Material.GOAT_HORN, "CHALLENGE", 4, baseY + 4),
+            node("last_standing", "better_together", "Last One Standing", "Win a team duel by kill after standing alone against two or more.", Material.WHITE_BANNER, "CHALLENGE", 5, baseY + 4));
     }
     private static ProjectionService.Node node(String id, String parent, String title, String requirement,
                                                 Material icon, String frame, int x, int y) {

@@ -39,7 +39,8 @@ class ProviderRewardTrackerTest {
         when(plugin.getConfig()).thenReturn(config);
         when(plugin.getLogger()).thenReturn(Logger.getLogger("provider-tracker"));
         Plugin provider = mock(Plugin.class);
-        when(provider.isEnabled()).thenReturn(true);
+        // Each plugin lists the other as a soft dependency, so WarzoneDuels can start after this tracker.
+        when(provider.isEnabled()).thenReturn(false);
         when(provider.getDataFolder()).thenReturn(folder.toFile());
         PluginManager manager = mock(PluginManager.class);
         when(manager.getPlugin("WarzoneDuels")).thenReturn(provider);
@@ -59,6 +60,7 @@ class ProviderRewardTrackerTest {
             bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of(player));
             bukkit.when(() -> Bukkit.getPlayer(id)).thenReturn(player);
             ProviderRewardTracker tracker = new ProviderRewardTracker(plugin, rewards);
+            assertNotNull(tracker.duels(), "A provider that is installed but not started yet must still be linked");
             tracker.tick();
             verify(rewards).observeProviderProgress(player, Map.of());
             tracker.duels().refresh();

@@ -53,10 +53,11 @@ public final class ProviderRewardTracker implements Listener, AutoCloseable {
     private void initializeDuels() {
         if (plugin.getConfig().getBoolean("advancements.warzone-duels-enabled", false)) {
             var provider = Bukkit.getPluginManager().getPlugin("WarzoneDuels");
-            if (provider != null && provider.isEnabled()) {
+            // It may still be starting. Evidence is only accepted later, while available() sees it enabled.
+            if (provider != null) {
                 duels = new WarzoneAdvancementBridge(provider.getDataFolder().toPath().resolve("stats.yml"));
                 Bukkit.getOnlinePlayers().forEach(player -> duels.beginSession(player.getUniqueId()));
-            } else plugin.getLogger().warning("Warzone Duels advancements requested but WarzoneDuels is unavailable; bridge disabled.");
+            } else plugin.getLogger().warning("Warzone Duels advancements requested but WarzoneDuels is not installed; bridge disabled.");
         }
     }
 
@@ -101,7 +102,15 @@ public final class ProviderRewardTracker implements Listener, AutoCloseable {
         if (duels != null) duelTask = Bukkit.getScheduler().runTaskTimerAsynchronously(plugin, new Runnable() {
             private long warningAfter;
             @Override public void run() {
-                try { duels.refresh(); }
+                try {
+                    duels.refresh();
+                    int damaged = duels.unreadablePlayers();
+                    if (damaged > 0 && System.currentTimeMillis() >= warningAfter) {
+                        warningAfter = System.currentTimeMillis() + 600000;
+                        plugin.getLogger().warning("Duel advancements are paused for " + damaged
+                            + " player(s) with a damaged record in WarzoneDuels stats.yml.");
+                    }
+                }
                 catch (Exception ex) {
                     if (System.currentTimeMillis() >= warningAfter) {
                         warningAfter = System.currentTimeMillis() + 60000;

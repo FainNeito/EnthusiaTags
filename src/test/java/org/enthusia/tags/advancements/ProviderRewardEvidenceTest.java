@@ -18,7 +18,7 @@ class ProviderRewardEvidenceTest {
         assertTrue(ProviderRewardEvidence.completed(null).isEmpty());
     }
     @Test void keysMatchStableCounterNamespaceAndRejectInventedMilestones() {
-        assertEquals(38, ProviderRewardEvidence.keys().size());
+        assertEquals(51, ProviderRewardEvidence.keys().size());
         assertEquals("advancement_reward:express/first_class", ProviderRewardEvidence.counterKey(" Express/First_Class "));
         assertThrows(IllegalArgumentException.class, () -> ProviderRewardEvidence.counterKey("express/fake"));
     }

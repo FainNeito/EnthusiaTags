@@ -82,7 +82,7 @@ class WarzoneBridgeTest {
 
     @Test void nodesAreDistinctBranchedAndHaveRequirementsAndNoInventedRewards() {
         var nodes = WarzoneAdvancementBridge.nodes(29);
-        assertEquals(9, nodes.size());
+        assertEquals(22, nodes.size());
         var byKey = nodes.stream().collect(java.util.stream.Collectors.toMap(n -> n.key(), n -> n));
 
         assertEquals("Welcome to the Thunderdome",
@@ -105,7 +105,7 @@ class WarzoneBridgeTest {
         assertEquals("warzone_duels/first_blood",
             byKey.get("warzone_duels/my_house_my_rules").parentKey());
 
-        assertEquals(9, nodes.stream().map(n -> n.key()).distinct().count());
+        assertEquals(22, nodes.stream().map(n -> n.key()).distinct().count());
         for (var node : nodes) {
             assertTrue(node.key().startsWith("warzone_duels/"));
             assertTrue(node.description().stream().anyMatch(s -> s.contains("Requirements:")));
@@ -131,14 +131,51 @@ class WarzoneBridgeTest {
             + ":\n    wins: 50\n    best-win-streak: 5\n    advancements: []\n");
         var bridge = new WarzoneAdvancementBridge(file);
         bridge.beginSession(player);
-        assertThrows(IllegalArgumentException.class, bridge::refresh);
+        bridge.refresh();
         assertTrue(bridge.observe(player).progress().isEmpty());
+        assertFalse(bridge.evidenceAvailable(player));
+        assertEquals(1, bridge.unreadablePlayers());
         Files.writeString(file, "players:\n  " + player
             + ":\n    wins: 50\n    best-win-streak: 5\n    advancements:\n      challenges-sent: 1\n");
         bridge.refresh();
         var restored = bridge.observe(player);
         assertEquals(1000, restored.progress().get("warzone_duels/welcome_to_thunderdome"));
         assertTrue(restored.celebrate().isEmpty(), "The first valid snapshot remains historical");
+    }
+
+    @Test void oneDamagedRecordWithholdsOnlyThatPlayer() throws Exception {
+        Path file = directory.resolve("mixed.yml");
+        UUID healthy = UUID.randomUUID();
+        Files.writeString(file, "players:\n  " + player + ":\n    wins: 1\n    best-win-streak: 9\n  "
+            + healthy + ":\n    wins: 150\n    best-win-streak: 10\n    advancements:\n      rivals-beaten: 25\n      maps-won: 3\n"
+            + "      duo-wins: 10\n      trio-wins: 5\n      outnumbered-wins: 1\n      quick-wins: 1\n      flawless-wins: 1\n"
+            + "      low-health-wins: 9\n");
+        var bridge = new WarzoneAdvancementBridge(file);
+        bridge.beginSession(player);
+        bridge.beginSession(healthy);
+        bridge.refresh();
+        assertEquals(1, bridge.unreadablePlayers());
+        assertFalse(bridge.evidenceAvailable(player));
+        assertTrue(bridge.observe(player).progress().isEmpty());
+        assertTrue(bridge.evidenceAvailable(healthy));
+        var progress = bridge.observe(healthy).progress();
+        for (String done : java.util.List.of("pit_champion", "untamed", "nine_lives", "quickdraw", "untouched", "world_tour",
+            "better_together", "last_standing", "known_threat")) assertEquals(1000, progress.get("warzone_duels/" + done), done);
+        assertEquals(500, progress.get("warzone_duels/eternal_champion"));
+        assertEquals(500, progress.get("warzone_duels/unbroken"));
+        assertEquals(500, progress.get("warzone_duels/nobody_left"));
+        assertEquals(500, progress.get("warzone_duels/war_band"));
+    }
+
+    @Test void everyNodeHasAPlaceAParentAndRewardEvidence() {
+        var nodes = WarzoneAdvancementBridge.nodes(29);
+        var keys = nodes.stream().map(n -> n.key()).collect(java.util.stream.Collectors.toSet());
+        assertEquals(nodes.size(), nodes.stream().map(n -> n.x() + ":" + n.y()).distinct().count());
+        for (var node : nodes) {
+            assertTrue(node.parentKey() == null || keys.contains(node.parentKey()), node.key());
+            assertTrue(org.enthusia.tags.advancements.domain.ProviderRewardEvidence.keys().contains(node.key()), node.key());
+        }
+        assertEquals(keys, new DuelMilestoneProgress().observe(new DuelMilestoneProgress.Stats(0, 0)).progress().keySet());
     }
 
     @Test void nativeWiringIsOptInAsyncAndClosesWithController() throws Exception {

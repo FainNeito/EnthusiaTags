@@ -7,6 +7,19 @@ import java.util.HashSet;
 
 /** Session projection of provider-owned duel statistics; never pays rewards. */
 public final class DuelMilestoneProgress {
+    /** Counters added for the harder milestones. A provider without them reports zero. */
+    public record Feats(int duoWins, int trioWins, int outnumberedWins, int quickWins, int flawlessWins,
+                        int rivalsBeaten, int mapsWon) {
+        static final Feats NONE = new Feats(0, 0, 0, 0, 0, 0, 0);
+
+        public Feats {
+            if (duoWins < 0 || trioWins < 0 || outnumberedWins < 0 || quickWins < 0 || flawlessWins < 0
+                || rivalsBeaten < 0 || mapsWon < 0) {
+                throw new IllegalArgumentException("Invalid duel feats");
+            }
+        }
+    }
+
     public record Stats(
         int wins,
         int bestStreak,
@@ -15,8 +28,15 @@ public final class DuelMilestoneProgress {
         int mutualDraws,
         int customRulesWins,
         int restrictedMobilityWins,
-        int lowHealthWins
+        int lowHealthWins,
+        Feats feats
     ) {
+        public Stats(int wins, int bestStreak, int challengesSent, int spoilsClaims, int mutualDraws,
+                     int customRulesWins, int restrictedMobilityWins, int lowHealthWins) {
+            this(wins, bestStreak, challengesSent, spoilsClaims, mutualDraws, customRulesWins,
+                restrictedMobilityWins, lowHealthWins, Feats.NONE);
+        }
+
         public Stats(int wins, int bestStreak) {
             this(wins, bestStreak, 0, 0, 0, 0, 0, 0);
         }
@@ -24,7 +44,7 @@ public final class DuelMilestoneProgress {
         public Stats {
             if (wins < 0 || bestStreak < 0 || bestStreak > wins
                 || challengesSent < 0 || spoilsClaims < 0 || mutualDraws < 0
-                || customRulesWins < 0 || restrictedMobilityWins < 0 || lowHealthWins < 0) {
+                || customRulesWins < 0 || restrictedMobilityWins < 0 || lowHealthWins < 0 || feats == null) {
                 throw new IllegalArgumentException("Invalid duel stats");
             }
         }
@@ -47,6 +67,20 @@ public final class DuelMilestoneProgress {
             "warzone_duels/unstoppable", scaled(stats.bestStreak(), 5),
             "warzone_duels/gladiator", scaled(stats.wins(), 50)
         ));
+        Feats feats = stats.feats();
+        next.put("warzone_duels/pit_champion", scaled(stats.wins(), 150));
+        next.put("warzone_duels/eternal_champion", scaled(stats.wins(), 300));
+        next.put("warzone_duels/untamed", scaled(stats.bestStreak(), 10));
+        next.put("warzone_duels/unbroken", scaled(stats.bestStreak(), 20));
+        next.put("warzone_duels/nine_lives", scaled(stats.lowHealthWins(), 9));
+        next.put("warzone_duels/quickdraw", scaled(feats.quickWins(), 1));
+        next.put("warzone_duels/untouched", scaled(feats.flawlessWins(), 1));
+        next.put("warzone_duels/known_threat", scaled(feats.rivalsBeaten(), 10));
+        next.put("warzone_duels/nobody_left", scaled(feats.rivalsBeaten(), 50));
+        next.put("warzone_duels/world_tour", scaled(feats.mapsWon(), 3));
+        next.put("warzone_duels/better_together", scaled(feats.duoWins(), 10));
+        next.put("warzone_duels/war_band", scaled(feats.trioWins(), 10));
+        next.put("warzone_duels/last_standing", scaled(feats.outnumberedWins(), 1));
         Set<String> celebrate = new HashSet<>();
         next.replaceAll((key, value) -> Math.max(value, known.getOrDefault(key, 0)));
         if (!known.isEmpty()) next.forEach((key, value) -> {
