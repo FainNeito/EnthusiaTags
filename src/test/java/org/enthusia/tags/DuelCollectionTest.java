@@ -22,9 +22,14 @@ class DuelCollectionTest {
     private final Map<String, CosmeticDefinition> cosmetics = new HashMap<>();
     private final Map<String, KothCollection.Bundle> gates = new HashMap<>();
 
-    @Test void everyHarderMilestoneHasOneTitleAndAtLeastOneEffect() {
+    @Test void onlyTheHardestMilestonesHaveTitlesAndEffects() {
         assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
-        assertEquals(13, registry.getAll().size());
+        assertEquals(Set.of("duels_last_standing", "duels_apex", "duels_unbroken", "duels_pit_champion", "duels_eternal_champion"),
+            registry.getAll().stream().map(TagDefinition::getId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(Set.of("duels_join_apex", "duels_quit_apex", "duels_join_eternal", "duels_quit_eternal"),
+            cosmetics.values().stream().filter(e -> e.getType() == CosmeticType.JOIN_MESSAGE || e.getType() == CosmeticType.QUIT_MESSAGE)
+                .map(CosmeticDefinition::getId).collect(java.util.stream.Collectors.toSet()));
+        assertEquals(12, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         for (TagDefinition tag : registry.getAll()) {
             var bundle = gates.values().stream().filter(b -> b.tag() == tag).findFirst().orElseThrow();
@@ -46,13 +51,13 @@ class DuelCollectionTest {
             if (effect.getType() == CosmeticType.QUIT_MESSAGE)
                 assertTrue(effect.getMessage().startsWith("&c- "), "default departure colour: " + effect.getId());
         });
-        assertTrue(types.containsAll(Set.of(CosmeticType.KILL_PARTICLE, CosmeticType.DEATH_PARTICLE, CosmeticType.KILL_MESSAGE,
-            CosmeticType.JOIN_MESSAGE, CosmeticType.QUIT_MESSAGE, CosmeticType.PROJECTILE_TRAIL, CosmeticType.TRAIL_PARTICLE)));
+        assertEquals(Set.of(CosmeticType.KILL_PARTICLE, CosmeticType.DEATH_PARTICLE, CosmeticType.KILL_MESSAGE,
+            CosmeticType.JOIN_MESSAGE, CosmeticType.QUIT_MESSAGE), types);
     }
 
     @Test void rewardsPayOnlyTheirTitleForOneVerifiedMilestone() {
         var rewards = DuelCollection.rewards(registry);
-        assertEquals(13, rewards.size());
+        assertEquals(5, rewards.size());
         Set<String> milestones = new HashSet<>();
         for (var reward : rewards) {
             var rule = reward.getCriteria().getFirst();
@@ -67,10 +72,10 @@ class DuelCollectionTest {
     }
 
     @Test void administratorsKeepConflictingIds() {
-        var own = new TagDefinition("duels_quickdraw", "Mine", "Mine", org.bukkit.Material.PAPER, List.of());
+        var own = new TagDefinition("duels_apex", "Mine", "Mine", org.bukkit.Material.PAPER, List.of());
         registry.register(own);
         assertFalse(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
-        assertSame(own, registry.get("duels_quickdraw"));
+        assertSame(own, registry.get("duels_apex"));
         assertEquals(1, registry.getAll().size());
         assertTrue(cosmetics.isEmpty());
         assertTrue(DuelCollection.rewards(registry).isEmpty());
@@ -89,6 +94,10 @@ class DuelCollectionTest {
         assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, true));
         Path pack = Path.of("resource-pack/assets/duels");
         var language = com.google.gson.JsonParser.parseString(Files.readString(pack.resolve("lang/en_us.json"))).getAsJsonObject();
+        assertEquals(5, language.size());
+        for (String folder : List.of("font", "textures")) {
+            try (var files = Files.list(pack.resolve(folder))) { assertEquals(5, files.count(), folder); }
+        }
         for (TagDefinition tag : registry.getAll()) {
             String name = tag.getId().substring("duels_".length());
             assertEquals(16, new HashSet<>(tag.animation().frames()).size(), name);

@@ -8,8 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class DuelKillMotionsTest {
     @ParameterizedTest
-    @ValueSource(strings = {"duels_thunderclap", "duels_claw_marks", "duels_shatterpoint", "duels_champions_crown",
-        "duels_ascension", "duels_last_banner"})
+    @ValueSource(strings = {"duels_shatterpoint", "duels_champions_crown", "duels_ascension", "duels_last_banner"})
     void everyAnimationIsShortSmallAndStaysAroundTheFallenPlayer(String id) {
         var frames = DuelKillMotions.frames(id);
         var look = DuelKillMotions.look(id);

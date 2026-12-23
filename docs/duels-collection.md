@@ -1,21 +1,13 @@
 # Duels collection
 
-Thirteen titles with matching effects, one for each harder Warzone Duels milestone. A player finishes the milestone, claims the title in `/rewards` under Advancements, and equips the title in `/tags` and its effects in `/cosmetics`. Owning the title unlocks its effects. Nothing here pays money or items.
+Five titles with matching effects, for the hardest of the thirteen Warzone Duels milestones. The other eight are advancements only. A player finishes the milestone, claims the title in `/rewards` under Advancements, and equips the title in `/tags` and its effects in `/cosmetics`. Owning the title unlocks its effects. Nothing here pays money or items.
 
 | Title | Milestone | Effects |
 | --- | --- | --- |
-| Quickdraw | Win a 1v1 within 30 seconds | Thunderclap kill animation, kill message |
-| Untouched | Win a 1v1 without taking damage | Kill message, join message |
 | Last Standing | Win a team duel alone against two or more | Last Banner kill animation, kill message |
-| Known Threat | Defeat 10 different opponents | Kill message |
 | Apex | Defeat 50 different opponents | Death effect, join and quit messages |
-| Drifter | Win on 3 different maps | Trail, quit message |
-| Wingman | Win 10 2v2 duels | Projectile trail, join message |
-| War Band | Win 10 3v3 duels | Join and quit messages |
-| Nine Lives | Win 9 1v1s with under two hearts | Death effect, kill message |
-| Untamed | Win streak of 10 | Claw Marks kill animation, quit message |
 | Unbroken | Win streak of 20 | Shatterpoint kill animation, kill message |
-| Pit Champion | Win 150 duels | Champion's Crown kill animation, join message |
+| Pit Champion | Win 150 duels | Champion's Crown kill animation |
 | Eternal Champion | Win 300 duels | Ascension kill animation, kill, join and quit messages |
 
 ## Turning it on

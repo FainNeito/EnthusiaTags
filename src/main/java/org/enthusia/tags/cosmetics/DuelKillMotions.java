@@ -19,8 +19,6 @@ final class DuelKillMotions {
     private record Motion(List<List<Point>> frames, Look look) { }
 
     private static final Map<String, Motion> MOTIONS = Map.of(
-        "duels_thunderclap", new Motion(thunderclap(), look(0xFFF27A, 1.3f, Particle.ELECTRIC_SPARK, 5, .15, true)),
-        "duels_claw_marks", new Motion(clawMarks(), look(0xFF5A1F, 1.4f, Particle.CRIT, 11, 1.0, true)),
         "duels_shatterpoint", new Motion(shatterpoint(), look(0x9FE8FF, 1.1f, Particle.END_ROD, 10, 1.0, false)),
         "duels_champions_crown", new Motion(crown(), look(0xFFCF1F, 1.1f, Particle.FIREWORK, 27, 2.4, false)),
         "duels_ascension", new Motion(ascension(), look(0xFFF6E0, 1.2f, Particle.FIREWORK, 35, 2.6, false)),
@@ -62,26 +60,6 @@ final class DuelKillMotions {
 
     private static List<Point> ring(int points, double turn, double radius, double y) {
         return IntStream.range(0, points).mapToObj(j -> Point.polar(turn + j * 2 * Math.PI / points, radius, y)).toList();
-    }
-
-    /** A jagged bolt drops in six beats, then its shock ring runs out along the ground. */
-    private static List<List<Point>> thunderclap() {
-        double[] bend = {0, .34, -.22, .28, -.30, .12, 0};
-        return film(14, i -> i < 6
-            ? IntStream.range(0, 8).mapToObj(j -> {
-                double t = j / 8.0;
-                return new Point(bend[i] + (bend[i + 1] - bend[i]) * t, 3.4 - (i + t) * 3.3 / 6, 0);
-            }).toList()
-            : ring(12, i * .13, .2 + (i - 5) * .2, .1));
-    }
-
-    /** Four parallel curved cuts torn from shoulder to hip. */
-    private static List<List<Point>> clawMarks() {
-        return film(12, i -> IntStream.range(0, 12).mapToObj(j -> {
-            double t = (i + j / 4 / 3.0) / 12;
-            double offset = (j % 4 - 1.5) * .3;
-            return new Point(.85 - 1.7 * t + offset, 2.0 - 1.7 * t + offset * .45, -.35 * Math.sin(t * Math.PI));
-        }).toList());
     }
 
     /** Shards draw in to one point, hang, then burst. */

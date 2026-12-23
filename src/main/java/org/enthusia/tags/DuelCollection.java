@@ -35,42 +35,18 @@ public final class DuelCollection {
     private static final String NAME = "&r{prefix}{player}";
 
     private static final List<Entry> ENTRIES = List.of(
-        new Entry("quickdraw", "Quickdraw", "Win a 1v1 within 30 seconds", Material.CROSSBOW, "#fff27a:#ffffff:#ffb52e",
-            List.of(finisher("thunderclap", "&#FFF27AThunderclap", Material.LIGHTNING_ROD, Particle.ELECTRIC_SPARK),
-                killMessage("quickdraw", "&#FFF27AQuickdraw", "&#FFF27A{killer} &7outdrew &#FFF27A{victim}"))),
-        new Entry("untouched", "Untouched", "Win a 1v1 without taking damage", Material.FEATHER, "#d8f6ff:#ffffff:#8fd3f0",
-            List.of(killMessage("untouched", "&#D8F6FFNot a Scratch", "&#D8F6FF{killer} &7took no damage beating &#D8F6FF{victim}"),
-                join("untouched", "&#00DDD6Spotless Entrance", "&#00DDD6✦ " + NAME + "&#00DDD6 walked in " + fade("#00DDD6", "#00BDBA", "without a scratch.")))),
         new Entry("last_standing", "Last Standing", "Win a team duel alone against two or more", Material.WHITE_BANNER, "#ff8f82:#ffe1dc:#c0261d",
             List.of(finisher("last_banner", "&#CF4135Last Banner", Material.RED_BANNER, Particle.CRIT),
                 killMessage("last_standing", "&#FF8F82Against the Odds", "&#FF8F82{killer} &7stood their ground and dropped &#FF8F82{victim}"))),
-        new Entry("known_threat", "Known Threat", "Defeat 10 different opponents", Material.PLAYER_HEAD, "#ffb347:#ffe2b0:#e0761c",
-            List.of(killMessage("known_threat", "&#FFB347Crossed Off", "&#FFB347{killer} &7crossed &#FFB347{victim} &7off the list"))),
         new Entry("nobody_left", "Apex", "Defeat 50 different opponents", Material.WITHER_SKELETON_SKULL, "#c79bff:#f3e6ff:#7a3fd1",
             List.of(join("apex", "&#B57BFFThe Pit Goes Quiet", "&#B57BFF☠ " + NAME + "&#B57BFF is here. " + fade("#B57BFF", "#9A5CF0", "The pit goes quiet.")),
                 quit("apex", "&#B57BFFSafe for Now", "&#B57BFF☠ " + NAME + "&#B57BFF slips into the dark. " + fade("#B57BFF", "#9A5CF0", "Safe... for now.")),
                 death("apex", "&#C79BFFRoyal Smoke", Material.DRAGON_BREATH, Particle.WITCH))),
-        new Entry("world_tour", "Drifter", "Win on 3 different arena maps", Material.FILLED_MAP, "#b6d7a8:#f2ffe9:#6fa85a",
-            List.of(trail("drifter", "&#B6D7A8Road Dust", Material.BRUSH, Particle.WHITE_ASH),
-                quit("drifter", "&#A3A85ANext Arena", "&#A3A85A☁ " + NAME + "&#A3A85A drifts off to " + fade("#A3A85A", "#8E944A", "the next arena.")))),
-        new Entry("better_together", "Wingman", "Win 10 2v2 duels", Material.SHIELD, "#6fc3ff:#e2f4ff:#2c83d6",
-            List.of(projectile("wingman", "&#6FC3FFCover Fire", Material.SPECTRAL_ARROW, Particle.END_ROD),
-                join("wingman", "&#8C9EFFGot Your Back", "&#8C9EFF» " + NAME + "&#8C9EFF swoops in. " + fade("#8C9EFF", "#7384F5", "Got your back!")))),
-        new Entry("war_band", "War Band", "Win 10 3v3 duels", Material.GOAT_HORN, "#ff9a4d:#ffe8c9:#b3471a",
-            List.of(join("war_band", "&#B9784AWar Horn", "&#B9784A♪ " + NAME + "&#B9784A answers " + fade("#B9784A", "#A2633A", "the war horn!")),
-                quit("war_band", "&#B9784ABreaking Camp", "&#B9784A♪ " + NAME + "&#B9784A breaks camp. " + fade("#B9784A", "#A2633A", "March on!")))),
-        new Entry("nine_lives", "Nine Lives", "Win 9 1v1s with under two hearts", Material.TOTEM_OF_UNDYING, "#8dffb0:#f0fff4:#2fb866",
-            List.of(death("nine_lives", "&#8DFFB0Slipped Away", Material.SOUL_TORCH, Particle.SOUL),
-                killMessage("nine_lives", "&#8DFFB0Spent Life", "&#8DFFB0{killer} &7spent a life to finish &#8DFFB0{victim}"))),
-        new Entry("untamed", "Untamed", "Reach a win streak of 10", Material.BLAZE_POWDER, "#ff5a1f:#ffd37a:#c0261d",
-            List.of(finisher("claw_marks", "&#FF5A1FClaw Marks", Material.IRON_HOE, Particle.CRIT),
-                quit("untamed", "&#FF8A1FOff the Leash", "&#FF8A1F⚡ " + NAME + "&#FF8A1F slips the leash " + fade("#FF8A1F", "#F57414", "and runs wild!")))),
         new Entry("unbroken", "Unbroken", "Reach a win streak of 20", Material.NETHER_STAR, "#9fe8ff:#ffffff:#4b8dff",
             List.of(finisher("shatterpoint", "&#9FE8FFShatterpoint", Material.AMETHYST_SHARD, Particle.END_ROD),
                 killMessage("unbroken", "&#9FE8FFStill Unbroken", "&#9FE8FF{killer} &7stayed unbroken against &#9FE8FF{victim}"))),
         new Entry("pit_champion", "Pit Champion", "Win 150 duels", Material.GOLDEN_HELMET, "#ffcf1f:#fff6e0:#ff9d00",
-            List.of(finisher("champions_crown", "&#FFCF1FChampion's Crown", Material.GOLDEN_HELMET, Particle.FIREWORK),
-                join("pit_champion", "&#FF7AC6Champion's Walk", "&#FF7AC6★ " + NAME + "&#FF7AC6 takes " + fade("#FF7AC6", "#F05CB0", "the champion's walk.")))),
+            List.of(finisher("champions_crown", "&#FFCF1FChampion's Crown", Material.GOLDEN_HELMET, Particle.FIREWORK))),
         new Entry("eternal_champion", "Eternal Champion", "Win 300 duels", Material.BEACON, "#ffcf1f:#ff8f82:#c79bff:#6fc3ff:#ffcf1f",
             List.of(finisher("ascension", "&#FFF6E0Ascension", Material.BEACON, Particle.FIREWORK),
                 killMessage("eternal", "&#FFCF1FWritten in Stone", "&#FFCF1F{killer} &7added a new name to the stone: &#FFCF1F{victim}"),
@@ -189,14 +165,6 @@ public final class DuelCollection {
 
     private static CosmeticDefinition death(String id, String name, Material icon, Particle particle) {
         return effect("death_" + id, name, "death", CosmeticType.DEATH_PARTICLE, icon, particle, null, 15);
-    }
-
-    private static CosmeticDefinition trail(String id, String name, Material icon, Particle particle) {
-        return effect("trail_" + id, name, "trail", CosmeticType.TRAIL_PARTICLE, icon, particle, null, 3);
-    }
-
-    private static CosmeticDefinition projectile(String id, String name, Material icon, Particle particle) {
-        return effect("projectile_" + id, name, "projectile", CosmeticType.PROJECTILE_TRAIL, icon, particle, null, 1);
     }
 
     private static CosmeticDefinition killMessage(String id, String name, String text) {

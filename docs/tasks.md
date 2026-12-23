@@ -569,3 +569,9 @@ References: REQ-1180 through REQ-1186.
 Evidence: The nine shipped duel milestones end at 50 wins and unlock no cosmetics. WarzoneDuels and EnthusiaTags name each other as soft dependencies; on a Paper 26.2 test server EnthusiaTags started first, logged "WarzoneDuels is unavailable; bridge disabled" and never read duel evidence. `docs/evidence/duel-load-order-red.log` records that failure before the fix.
 Acceptance: Existing milestone keys, thresholds and claims are unchanged; the collection is off by default; titles are paid once through the normal reward ledger; no reward is reachable without verified evidence. The milestone and collection code was written together with its tests, so no red run is claimed for those parts.
 Status: Verified locally. Appearance in a real Minecraft client is not checked.
+
+## T-1181 - Trim the Duels collection
+
+References: REQ-1182.
+Evidence: The owner asked for fewer Duels titles and join/leave messages. The unreleased collection had 13 titles, 28 effects and 11 join/leave messages. The updated tests failed on it first.
+Acceptance: Five titles, 12 effects and 4 join/leave messages remain, for Last Standing, Apex, Unbroken, Pit Champion and Eternal Champion. All thirteen milestones stay as advancements. Remaining artwork is unchanged.
