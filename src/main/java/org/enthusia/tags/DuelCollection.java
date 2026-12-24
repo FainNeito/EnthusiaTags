@@ -51,7 +51,7 @@ public final class DuelCollection {
             List.of(finisher("ascension", "&#FFF6E0Ascension", Material.BEACON, Particle.FIREWORK),
                 killMessage("eternal", "&#FFCF1FWritten in Stone", "&#FFCF1F{killer} &7added a new name to the stone: &#FFCF1F{victim}"),
                 join("eternal", "&#DDE84AThe Legend Returns", "&#DDE84A♛ " + NAME + "&#DDE84A has returned. " + fade("#DDE84A", "#C6D62E", "All rise!")),
-                quit("eternal", "&#DDE84AThe Legend Rests", "&#DDE84A♛ " + NAME + "&#DDE84A leaves the throne. " + fade("#DDE84A", "#C6D62E", "The record stands.")))));
+                quit("eternal", "&#DDE84AThe Legend Rests", NAME + "&#DDE84A leaves the throne. " + fade("#DDE84A", "#C6D62E", "The record stands.")))));
 
     private static final List<KothCollection.Bundle> PLAIN = ENTRIES.stream().map(entry -> bundle(entry, false)).toList();
     private static final List<KothCollection.Bundle> ART = ENTRIES.stream().map(entry -> bundle(entry, true)).toList();
