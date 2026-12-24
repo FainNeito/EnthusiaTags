@@ -14,6 +14,20 @@ class DailyIpStorageTest {
     Path temporaryDirectory;
 
     @Test
+    void missingConnectionCannotReserveOrConsumeARealHouseholdSlot() throws Exception {
+        var date = LocalDate.of(2026, 12, 24);
+        var player = UUID.randomUUID();
+        try (var storage = new DailyIpStorage(temporaryDirectory.resolve("missing.db").toFile())) {
+            assertFalse(DailyService.canOffer(storage, player, date, ""));
+            assertFalse(storage.reserve(player, date, ""));
+            assertFalse(storage.reserve(player, date, "  "));
+            assertFalse(storage.reserve(player, date, null));
+            assertTrue(storage.owners(date, "").isEmpty());
+            assertTrue(storage.reserve(player, date, "192.0.2.1"));
+        }
+    }
+
+    @Test
     void blocksUnrelatedAccountsButAllowsConfiguredSiblings() throws Exception {
         UUID first = UUID.randomUUID();
         UUID second = UUID.randomUUID();

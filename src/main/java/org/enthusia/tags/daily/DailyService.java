@@ -666,10 +666,11 @@ public final class DailyService implements CommandExecutor, Listener {
         }
 
         double amount = DailyRules.payout(streak, payoutSnapshot);
-        boolean enforceIp = ipLimitEnabled() && !ipAddress.isBlank();
+        boolean enforceIp = ipLimitEnabled();
         if (enforceIp && !ipStorage.reserve(playerId, currentDate, ipAddress)) {
-            return DailyClaimOutcome.failure(
-                "A daily reward has already been claimed from your IP today.");
+            return DailyClaimOutcome.failure(ipAddress.isBlank()
+                ? "We couldn't verify your connection. Reconnect and try /daily again."
+                : "Today's daily reward limit has been reached for this connection.");
         }
         boolean dailyReserved;
         try {
@@ -1010,6 +1011,7 @@ public final class DailyService implements CommandExecutor, Listener {
     // Read-only preview of the existing owner/sibling rule. Only claimOffThread can award.
     static boolean canOffer(DailyIpStorage storage, UUID id, LocalDate date, String address)
             throws SQLException {
+        if (address == null || address.isBlank()) return false;
         synchronized (storage) {
             Set<UUID> owners = storage.owners(date, address);
             return owners.isEmpty() || owners.contains(id) || storage.siblingGroup(id).containsAll(owners);

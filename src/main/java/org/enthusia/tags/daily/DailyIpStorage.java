@@ -61,7 +61,7 @@ final class DailyIpStorage implements AutoCloseable {
     synchronized boolean reserve(UUID playerId, LocalDate date, String ipAddress) throws SQLException {
         String normalizedIp = normalizeIp(ipAddress);
         if (normalizedIp.isBlank()) {
-            return true;
+            return false;
         }
         connection.setAutoCommit(false);
         try {
