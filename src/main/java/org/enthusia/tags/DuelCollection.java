@@ -36,20 +36,17 @@ public final class DuelCollection {
 
     private static final List<Entry> ENTRIES = List.of(
         new Entry("last_standing", "Last Standing", "Win a team duel alone against two or more", Material.WHITE_BANNER, "#ff8f82:#ffe1dc:#c0261d",
-            List.of(finisher("last_banner", "&#CF4135Last Banner", Material.RED_BANNER, Particle.CRIT),
-                killMessage("last_standing", "&#FF8F82Against the Odds", "&#FF8F82{killer} &7stood their ground and dropped &#FF8F82{victim}"))),
+            List.of(killMessage("last_standing", "&#FF8F82Against the Odds", "&#FF8F82{killer} &7stood their ground and dropped &#FF8F82{victim}"))),
         new Entry("nobody_left", "Apex", "Defeat 50 different opponents", Material.WITHER_SKELETON_SKULL, "#c79bff:#f3e6ff:#7a3fd1",
             List.of(join("apex", "&#B57BFFOut of the Void", NAME + "&#B57BFF rises " + fade("#B57BFF", "#9A5CF0", "from the void.")),
                 quit("apex", "&#B57BFFBack to the Void", NAME + "&#B57BFF returns " + fade("#B57BFF", "#9A5CF0", "to the void.")),
                 death("apex", "&#C79BFFRoyal Smoke", Material.DRAGON_BREATH, Particle.WITCH))),
         new Entry("unbroken", "Unbroken", "Reach a win streak of 20", Material.NETHER_STAR, "#9fe8ff:#ffffff:#4b8dff",
-            List.of(finisher("shatterpoint", "&#9FE8FFShatterpoint", Material.AMETHYST_SHARD, Particle.END_ROD),
-                killMessage("unbroken", "&#9FE8FFStill Unbroken", "&#9FE8FF{killer} &7stayed unbroken against &#9FE8FF{victim}"))),
+            List.of(killMessage("unbroken", "&#9FE8FFStill Unbroken", "&#9FE8FF{killer} &7stayed unbroken against &#9FE8FF{victim}"))),
         new Entry("pit_champion", "Pit Champion", "Win 150 duels", Material.GOLDEN_HELMET, "#ffcf1f:#fff6e0:#ff9d00",
-            List.of(finisher("champions_crown", "&#FFCF1FChampion's Crown", Material.GOLDEN_HELMET, Particle.FIREWORK))),
+            List.of()),
         new Entry("eternal_champion", "Eternal Champion", "Win 300 duels", Material.BEACON, "#ffcf1f:#ff8f82:#c79bff:#6fc3ff:#ffcf1f",
-            List.of(finisher("ascension", "&#FFF6E0Ascension", Material.BEACON, Particle.FIREWORK),
-                killMessage("eternal", "&#FFCF1FWritten in Stone", "&#FFCF1F{killer} &7added a new name to the stone: &#FFCF1F{victim}"),
+            List.of(killMessage("eternal", "&#FFCF1FWritten in Stone", "&#FFCF1F{killer} &7added a new name to the stone: &#FFCF1F{victim}"),
                 join("eternal", "&#DDE84AThe Legend Returns", NAME + "&#DDE84A has returned. " + fade("#DDE84A", "#C6D62E", "All rise!")),
                 quit("eternal", "&#DDE84AThe Legend Rests", NAME + "&#DDE84A leaves the throne. " + fade("#DDE84A", "#C6D62E", "The record stands.")))));
 
@@ -66,7 +63,7 @@ public final class DuelCollection {
         List<String> lore = new ArrayList<>();
         lore.add("&7Source: &fWarzone Duels");
         lore.add("&b" + entry.goal());
-        lore.add("&7Also unlocks:");
+        if (!entry.effects().isEmpty()) lore.add("&7Also unlocks:");
         entry.effects().forEach(effect -> lore.add("&8- &r" + effect.getName()));
         lore.add("&7Claim: &f/rewards &7> Advancements");
         String moving = "<gradient:" + entry.gradient() + ":{phase}>" + entry.title() + "</gradient>";
@@ -132,7 +129,7 @@ public final class DuelCollection {
         if (ENTRIES.stream().anyMatch(entry -> taken(registry, entry.id()))) return List.of();
         return ENTRIES.stream().map(entry -> new RewardDefinition(
             "adv_warzone_" + entry.milestone(), "&#FFCF1F" + entry.title(),
-            List.of("&7" + entry.goal() + ".", "&7Unlocks the &f" + entry.title() + " &7title and its effects."), entry.icon(),
+            List.of("&7" + entry.goal() + ".", "&7Unlocks the &f" + entry.title() + (entry.effects().isEmpty() ? " &7title." : " &7title and its effects.")), entry.icon(),
             List.of(new RewardCriterion(RewardCriterionType.CUSTOM_COUNTER, RewardSourceType.CUSTOM_COUNTER, 1, null, null, null,
                 ProviderRewardEvidence.counterKey("warzone_duels/" + entry.milestone()), 0, entry.goal(), true)),
             List.of(new RewardAction("title", RewardActionType.TAG, entry.id(), 0, entry.title() + " title", null, 0, null, List.of(), true)),
@@ -157,10 +154,6 @@ public final class DuelCollection {
             out.append(text.charAt(i));
         }
         return out.toString();
-    }
-
-    private static CosmeticDefinition finisher(String id, String name, Material icon, Particle particle) {
-        return effect(id, name, "kill", CosmeticType.KILL_PARTICLE, icon, particle, null, 24);
     }
 
     private static CosmeticDefinition death(String id, String name, Material icon, Particle particle) {

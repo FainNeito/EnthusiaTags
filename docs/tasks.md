@@ -574,4 +574,4 @@ Status: Verified locally. Appearance in a real Minecraft client is not checked.
 
 References: REQ-1182.
 Evidence: The owner asked for fewer Duels titles and join/leave messages. The unreleased collection had 13 titles, 28 effects and 11 join/leave messages. The updated tests failed on it first.
-Acceptance: Five titles, 12 effects and 4 join/leave messages remain, for Last Standing, Apex, Unbroken, Pit Champion and Eternal Champion. All thirteen milestones stay as advancements. Remaining artwork is unchanged.
+Acceptance: Five titles and 8 effects or messages remain, 4 of them join/leave messages without symbols, for Last Standing, Apex, Unbroken, Pit Champion and Eternal Champion. All thirteen milestones stay as advancements. Remaining artwork is unchanged. The owner put the four kill animations on hold, so Pit Champion is a title only.

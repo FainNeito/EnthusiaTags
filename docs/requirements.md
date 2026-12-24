@@ -243,7 +243,7 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 
 - REQ-1180: WHEN WarzoneDuels provides verified counters THE SYSTEM SHALL offer thirteen harder duel milestones covering win totals, win streaks, distinct opponents, distinct maps, team wins, outnumbered wins, quick wins, flawless wins and repeated low-health wins.
 - REQ-1181: IF one player's duel record is malformed THEN THE SYSTEM SHALL withhold only that player's duel evidence, report the count in the console and keep reading every other player's record.
-- REQ-1182: WHERE the Duels collection is enabled THE SYSTEM SHALL offer one manually claimed title for each of Last Standing, Apex, Unbroken, Pit Champion and Eternal Champion, leave the other harder milestones without a title or effect, and unlock that title's effects only for players who own it.
+- REQ-1182: WHERE the Duels collection is enabled THE SYSTEM SHALL offer one manually claimed title for each of Last Standing, Apex, Unbroken, Pit Champion and Eternal Champion, leave the other harder milestones without a title or effect, and unlock any messages or effects that come with a title only for players who own it.
 - REQ-1183: IF an administrator already uses a collection tag, effect or reward ID THEN THE SYSTEM SHALL keep the administrator's definition and withhold the conflicting collection content.
 - REQ-1184: WHERE Duels pack fonts are enabled THE SYSTEM SHALL show each title as animated artwork to clients with the pack and as readable coloured text to every other client.
 - REQ-1185: WHILE the Duels collection is disabled THE SYSTEM SHALL add no duel tags, effects or rewards.

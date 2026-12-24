@@ -1,14 +1,14 @@
 # Duels collection
 
-Five titles with matching effects, for the hardest of the thirteen Warzone Duels milestones. The other eight are advancements only. A player finishes the milestone, claims the title in `/rewards` under Advancements, and equips the title in `/tags` and its effects in `/cosmetics`. Owning the title unlocks its effects. Nothing here pays money or items.
+Five titles, four with matching messages or effects, for the hardest of the thirteen Warzone Duels milestones. The other eight are advancements only. A player finishes the milestone, claims the title in `/rewards` under Advancements, and equips the title in `/tags` and its effects in `/cosmetics`. Owning the title unlocks its effects. Nothing here pays money or items.
 
 | Title | Milestone | Effects |
 | --- | --- | --- |
-| Last Standing | Win a team duel alone against two or more | Last Banner kill animation, kill message |
+| Last Standing | Win a team duel alone against two or more | Kill message |
 | Apex | Defeat 50 different opponents | Death effect, join and quit messages |
-| Unbroken | Win streak of 20 | Shatterpoint kill animation, kill message |
-| Pit Champion | Win 150 duels | Champion's Crown kill animation |
-| Eternal Champion | Win 300 duels | Ascension kill animation, kill, join and quit messages |
+| Unbroken | Win streak of 20 | Kill message |
+| Pit Champion | Win 150 duels | Title only |
+| Eternal Champion | Win 300 duels | Kill, join and quit messages |
 
 ## Turning it on
 

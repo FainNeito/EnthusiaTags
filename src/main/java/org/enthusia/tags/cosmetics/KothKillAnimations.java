@@ -92,7 +92,7 @@ final class KothKillAnimations {
             case "koth_rimefall" -> SHATTER;
             case "koth_ember_sigil" -> SIGIL;
             case "koth_black_banner" -> HELIX;
-            default -> DuelKillMotions.frames(effect.getId());
+            default -> List.of();
         };
     }
 
@@ -208,12 +208,6 @@ final class KothKillAnimations {
             for (UUID viewerId : viewers) {
                 Player viewer = server.getPlayer(viewerId);
                 if (!visible(viewer, attacker, defeated, site)) continue;
-                DuelKillMotions.Look look = DuelKillMotions.look(effect.getId());
-                if (look != null) {
-                    DuelKillMotions.draw(viewer, site, frames, frame, look);
-                    sent = true;
-                    continue;
-                }
                 for (Point p : frames.get(frame)) {
                     if (frames==SLASH || frames==VICTORY) {
                         var dust = frames==SLASH ? CRIMSON : GOLD;

@@ -29,14 +29,14 @@ class DuelCollectionTest {
         assertEquals(Set.of("duels_join_apex", "duels_quit_apex", "duels_join_eternal", "duels_quit_eternal"),
             cosmetics.values().stream().filter(e -> e.getType() == CosmeticType.JOIN_MESSAGE || e.getType() == CosmeticType.QUIT_MESSAGE)
                 .map(CosmeticDefinition::getId).collect(java.util.stream.Collectors.toSet()));
-        assertEquals(12, cosmetics.size());
+        assertEquals(8, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         for (TagDefinition tag : registry.getAll()) {
-            var bundle = gates.values().stream().filter(b -> b.tag() == tag).findFirst().orElseThrow();
+            String title = title(tag);
             assertTrue(tag.getId().startsWith("duels_"));
-            assertEquals(bundle.title(), TagTextFormat.plainText(tag.getTagText()));
+            assertEquals(title, TagTextFormat.plainText(tag.getTagText()));
             assertNotEquals(tag.animation().frame(0), tag.animation().frame(1000));
-            assertEquals(bundle.title(), TagTextFormat.plainText(tag.animation().frame(1000)));
+            assertEquals(title, TagTextFormat.plainText(tag.animation().frame(1000)));
         }
         Set<CosmeticType> types = new HashSet<>();
         cosmetics.values().forEach(effect -> {
@@ -55,7 +55,7 @@ class DuelCollectionTest {
                 assertTrue(effect.getMessage().chars().allMatch(c -> c < 128), "no symbols in departures: " + effect.getId());
             }
         });
-        assertEquals(Set.of(CosmeticType.KILL_PARTICLE, CosmeticType.DEATH_PARTICLE, CosmeticType.KILL_MESSAGE,
+        assertEquals(Set.of(CosmeticType.DEATH_PARTICLE, CosmeticType.KILL_MESSAGE,
             CosmeticType.JOIN_MESSAGE, CosmeticType.QUIT_MESSAGE), types);
     }
 
@@ -67,6 +67,24 @@ class DuelCollectionTest {
 
     private String plain(String id) {
         return cosmetics.get(id).getMessage().replaceAll("&(#[0-9A-Fa-f]{6}|[0-9a-fk-or])", "");
+    }
+
+    @Test void pitChampionPromisesOnlyItsTitle() {
+        assertTrue(DuelCollection.install(registry, CATEGORIES, cosmetics, gates, false));
+        for (TagDefinition tag : registry.getAll()) {
+            boolean extras = gates.values().stream().anyMatch(b -> b.tag() == tag);
+            assertEquals(!tag.getId().equals("duels_pit_champion"), extras, tag.getId());
+            assertEquals(extras, tag.getDescription().contains("&7Also unlocks:"), tag.getId());
+        }
+        for (var reward : DuelCollection.rewards(registry)) {
+            assertEquals(!reward.getName().endsWith("Pit Champion"),
+                String.join(" ", reward.getDescription()).contains("effects"), reward.getName());
+        }
+    }
+
+    private static String title(TagDefinition tag) {
+        return Map.of("duels_last_standing", "Last Standing", "duels_apex", "Apex", "duels_unbroken", "Unbroken",
+            "duels_pit_champion", "Pit Champion", "duels_eternal_champion", "Eternal Champion").get(tag.getId());
     }
 
     @Test void rewardsPayOnlyTheirTitleForOneVerifiedMilestone() {
@@ -115,7 +133,7 @@ class DuelCollectionTest {
         for (TagDefinition tag : registry.getAll()) {
             String name = tag.getId().substring("duels_".length());
             assertEquals(16, new HashSet<>(tag.animation().frames()).size(), name);
-            assertEquals(gates.values().stream().filter(b -> b.tag() == tag).findFirst().orElseThrow().title(),
+            assertEquals(title(tag),
                 TagTextFormat.plainText(tag.getTagText()));
             assertEquals("%s", language.get("duels.title." + name).getAsString());
             var provider = com.google.gson.JsonParser.parseString(Files.readString(pack.resolve("font/" + name + ".json")))
