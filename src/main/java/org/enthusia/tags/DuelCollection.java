@@ -50,7 +50,7 @@ public final class DuelCollection {
         new Entry("eternal_champion", "Eternal Champion", "Win 300 duels", Material.BEACON, "#ffcf1f:#ff8f82:#c79bff:#6fc3ff:#ffcf1f",
             List.of(finisher("ascension", "&#FFF6E0Ascension", Material.BEACON, Particle.FIREWORK),
                 killMessage("eternal", "&#FFCF1FWritten in Stone", "&#FFCF1F{killer} &7added a new name to the stone: &#FFCF1F{victim}"),
-                join("eternal", "&#DDE84AThe Legend Returns", "&#DDE84A♛ " + NAME + "&#DDE84A has returned. " + fade("#DDE84A", "#C6D62E", "All rise!")),
+                join("eternal", "&#DDE84AThe Legend Returns", NAME + "&#DDE84A has returned. " + fade("#DDE84A", "#C6D62E", "All rise!")),
                 quit("eternal", "&#DDE84AThe Legend Rests", NAME + "&#DDE84A leaves the throne. " + fade("#DDE84A", "#C6D62E", "The record stands.")))));
 
     private static final List<KothCollection.Bundle> PLAIN = ENTRIES.stream().map(entry -> bundle(entry, false)).toList();

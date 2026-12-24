@@ -46,8 +46,10 @@ class DuelCollectionTest {
                 assertTrue(effect.getMessage().contains("{killer}") && effect.getMessage().contains("{victim}"), effect.getId());
             if (effect.getType() == CosmeticType.JOIN_MESSAGE || effect.getType() == CosmeticType.QUIT_MESSAGE)
                 assertTrue(effect.getMessage().contains("{prefix}{player}"), effect.getId());
-            if (effect.getType() == CosmeticType.JOIN_MESSAGE)
+            if (effect.getType() == CosmeticType.JOIN_MESSAGE) {
                 assertTrue(effect.getMessage().startsWith("&a+ "), "default arrival colour: " + effect.getId());
+                assertTrue(effect.getMessage().chars().allMatch(c -> c < 128), "no symbols in arrivals: " + effect.getId());
+            }
             if (effect.getType() == CosmeticType.QUIT_MESSAGE) {
                 assertTrue(effect.getMessage().startsWith("&c- "), "default departure colour: " + effect.getId());
                 assertTrue(effect.getMessage().chars().allMatch(c -> c < 128), "no symbols in departures: " + effect.getId());
