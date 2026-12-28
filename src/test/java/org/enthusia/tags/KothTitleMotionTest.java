@@ -28,7 +28,7 @@ class KothTitleMotionTest {
         data.setSelectedTag(tag.getId());
         TagPlaceholderOutput still = render(registry, data, null, false);
         String flank = switch (tag.getId()) {
-            case "koth_first_ascent" -> "";
+            case "koth_first_ascent", "koth_crown_of_sorrow" -> "";
             case "koth_contender" -> "\u2620";
             case "koth_veteran" -> "\u2620\u2620";
             default -> throw new AssertionError(tag.getId());
@@ -45,7 +45,9 @@ class KothTitleMotionTest {
             TagPlaceholderOutput output = render(registry, data, 100L * frame, false);
             assertEquals(still.plain(), output.plain());
             assertEquals(still.id(), output.id());
-            assertEquals(fonts, output.miniMessage().contains("enthusia:koth/"));
+            // The Crown title has no pack font and reads the same with or without the pack.
+            assertEquals(fonts && !tag.getId().equals("koth_crown_of_sorrow"),
+                output.miniMessage().contains("enthusia:koth/"));
             assertFalse(output.miniMessage().contains("shadow"));
             assertFalse(output.miniMessage().contains("{phase}"));
             assertFalse(output.miniMessage().contains("obfuscated"));
