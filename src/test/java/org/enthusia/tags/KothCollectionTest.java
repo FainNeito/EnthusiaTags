@@ -17,12 +17,13 @@ class KothCollectionTest {
 
     @Test void exactlyThreeReadableAnimatedTagsAndNineCosmeticsWithoutReservedContent() {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
-        assertEquals(3, registry.getAll().size());
-        assertEquals(9, cosmetics.size());
+        assertEquals(4, registry.getAll().size());
+        assertEquals(12, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "\u2620 Contender \u2620",
             "koth_veteran", "\u2620\u2620 Warzone Veteran \u2620\u2620");
         for (TagDefinition tag : registry.getAll()) {
+            if (tag.getId().equals("koth_crown_of_sorrow")) continue;
             String name = expected.get(tag.getId());
             assertNotNull(name);
             assertEquals(name, TagTextFormat.plainText(tag.getTagText()));
@@ -39,6 +40,19 @@ class KothCollectionTest {
             assertNull(effect.getItem());
             assertTrue(effect.getCount() <= ("kill".equals(effect.getCategory()) ? 24 : 15));
         });
+    }
+
+    @Test void crownTitleUnlocksExactlyItsKillJoinAndLeaveMessages() {
+        assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
+        TagDefinition crown = registry.get("koth_crown_of_sorrow");
+        assertEquals("Crown of Sorrow", TagTextFormat.plainText(crown.getTagText()));
+        assertEquals("Crown of Sorrow", TagTextFormat.plainText(crown.animation().frame(250)));
+        var unlocked = gates.entrySet().stream().filter(e -> e.getValue().tag() == crown)
+            .map(e -> cosmetics.get(e.getKey()).getCategory()).sorted().toList();
+        assertEquals(java.util.List.of("join", "kill_message", "quit"), unlocked);
+        assertTrue(String.join("\n", crown.getDescription()).contains("/koth claims"));
+        KothCollection.unregister(registry);
+        assertNull(registry.get("koth_crown_of_sorrow"));
     }
 
     @Test void everyTitleNamesItsSourceAndRoutesWithoutFreezingTheOperatorsArenaScope() {

@@ -248,3 +248,4 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1184: WHERE Duels pack fonts are enabled THE SYSTEM SHALL show each title as animated artwork to clients with the pack and as readable coloured text to every other client.
 - REQ-1185: WHILE the Duels collection is disabled THE SYSTEM SHALL add no duel tags, effects or rewards.
 - REQ-1186: WHEN WarzoneDuels is installed but starts after EnthusiaTags THE SYSTEM SHALL still read duel evidence once WarzoneDuels is running.
+- REQ-1187: WHEN the KOTH collection is enabled THE SYSTEM SHALL offer the Crown of Sorrow title with its kill, join and leave messages and unlock the messages only for players who own the title.

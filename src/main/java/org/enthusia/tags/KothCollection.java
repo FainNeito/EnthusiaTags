@@ -61,6 +61,15 @@ public final class KothCollection {
             null, EquippedTagAnimation.kothTitle(animated)), bundle.title(), bundle.effects());
     }).toList();
 
+    /** For monthly Crown KOTH winners. KOTH issues the claim; holding the Crown itself is not what unlocks it. */
+    private static final Bundle CROWN = new Bundle(crownTitle(), "Crown of Sorrow", List.of(
+        effect("koth_given_to_the_crown", "&#C4382CGiven to the Crown", "kill_message", CosmeticType.KILL_MESSAGE,
+            Material.NETHERITE_HELMET, null, "&#C4382C{killer} &#D0C6A4gave &#C4382C{victim} &#D0C6A4to the Crown.", 0),
+        effect("koth_still_warm", "&#C4382CStill Warm", "join", CosmeticType.JOIN_MESSAGE,
+            Material.SOUL_LANTERN, null, "&a+ &r{prefix}{player} &#D0C6A4has come back. It was still warm.", 0),
+        effect("koth_not_far", "&#C4382CNot Far", "quit", CosmeticType.QUIT_MESSAGE,
+            Material.SOUL_TORCH, null, "&c- &r{prefix}{player} &#D0C6A4has gone. Not far.", 0)));
+
     private static final List<Bundle> EXTRA = buildExpansion(false);
     private static final List<Bundle> EXTRA_PACK = buildExpansion(true);
 
@@ -114,7 +123,7 @@ public final class KothCollection {
 
     public static CosmeticDefinition previewEffect(String tagId, int index) {
         if (index < 0 || index >= 3) return null;
-        return java.util.stream.Stream.concat(BUNDLES.stream(), EXTRA.stream())
+        return java.util.stream.Stream.of(BUNDLES, EXTRA, List.of(CROWN)).flatMap(List::stream)
             .filter(bundle -> bundle.tag().getId().equals(tagId) && index < bundle.effects().size())
             .findFirst().map(bundle -> bundle.effects().get(index)).orElse(null);
     }
@@ -143,6 +152,15 @@ public final class KothCollection {
         return new TagDefinition(id, still, still, icon, lore, null, EquippedTagAnimation.kothTitle(animated));
     }
 
+    private static TagDefinition crownTitle() {
+        String animated = "<gradient:#7a1f1a:#C4382C:#D0C6A4:#C4382C:#7a1f1a:{phase}>Crown of Sorrow</gradient>";
+        String still = animated.replace(":{phase}", "");
+        List<String> lore = List.of("&7Source: &fMonthly Crown KOTH", "&bWin it once", "&7Yours to keep after the Crown moves on",
+            "&7Also unlocks: &fGiven to the Crown", "&bStill Warm (join) + Not Far (leave)", "&7Claim this set: &f/koth claims");
+        return new TagDefinition("koth_crown_of_sorrow", still, still, Material.NETHERITE_HELMET, lore, null,
+            EquippedTagAnimation.kothTitle(animated));
+    }
+
     private static CosmeticDefinition effect(String id, String name, String category, CosmeticType type,
                                               Material icon, Particle particle, String text, int count) {
         return new CosmeticDefinition(id, name, category, type, icon, particle, null, null, text,
@@ -160,6 +178,7 @@ public final class KothCollection {
                                   Map<String,CosmeticDefinition> cosmetics, Map<String,Bundle> requirements,
                                   boolean packFonts,boolean extended) {
         List<Bundle> bundles = new java.util.ArrayList<>(packFonts ? PACK : BUNDLES);
+        bundles.add(CROWN);
         if (extended) bundles.addAll(expansion(packFonts));
         for (Bundle bundle : bundles) {
             if (!canInstall(bundle, registry, categories, cosmetics)) return false;
@@ -185,7 +204,7 @@ public final class KothCollection {
     }
 
     public static void unregister(TagRegistry registry) {
-        for (Bundle bundle : java.util.stream.Stream.of(BUNDLES,PACK,EXTRA,EXTRA_PACK).flatMap(List::stream).toList()) {
+        for (Bundle bundle : java.util.stream.Stream.of(BUNDLES,PACK,EXTRA,EXTRA_PACK,List.of(CROWN)).flatMap(List::stream).toList()) {
             String id = bundle.tag().getId();
             if (registry.get(id) == bundle.tag()) registry.unregister(id);
         }
