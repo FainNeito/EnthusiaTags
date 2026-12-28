@@ -20,7 +20,7 @@ class KothTitleMotionTest {
                 new HashMap<>(), new HashMap<>(), fonts));
             for (TagDefinition tag : registry.getAll()) {
                 // The Crown title trembles through its colours in the client's pack, not through frames.
-                if (tag.getId().equals("koth_crown_of_sorrow")) assertNull(tag.animation());
+                if (tag.getId().startsWith("koth_crown_")) assertNull(tag.animation());
                 else checkTitle(registry, tag, fonts);
             }
         }
