@@ -16,7 +16,7 @@ Verified monthly Crown KOTH wins queue claims in EnthusiaKOTH, redeemed with
 | Crown wins | Title | Also unlocks |
 | ---: | --- | --- |
 | 1 | Crown of Sorrow | nothing else |
-| 2 | Still Warm | Join: {player} has come back. It was still warm.<br>Leave: {player} has gone. Not far. |
+| 2 | Still Warm | Join: {player} has come back. It was still warm. Leave: {player} has gone. Not far. |
 | 3 | Given to the Crown | Kill: {killer} gave {victim} to the Crown. |
 
 The titles and messages use the colours of the Crown KOTH's trembling words.
