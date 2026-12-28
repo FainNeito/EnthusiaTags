@@ -153,7 +153,7 @@ public final class KothCollection {
     }
 
     private static TagDefinition crownTitle() {
-        String animated = "<gradient:#7a1f1a:#C4382C:#D0C6A4:#C4382C:#7a1f1a:{phase}>Crown of Sorrow</gradient>";
+        String animated = "<gradient:#9e2b23:#D0C6A4:#9e2b23:{phase}>Crown of Sorrow</gradient>";
         String still = animated.replace(":{phase}", "");
         List<String> lore = List.of("&7Source: &fMonthly Crown KOTH", "&bWin it once", "&7Yours to keep after the Crown moves on",
             "&7Also unlocks: &fGiven to the Crown", "&bStill Warm (join) + Not Far (leave)", "&7Claim this set: &f/koth claims");
