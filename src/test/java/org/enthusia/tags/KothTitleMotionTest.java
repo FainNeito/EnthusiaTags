@@ -18,7 +18,11 @@ class KothTitleMotionTest {
             TagRegistry registry = new TagRegistry();
             assertTrue(KothCollection.install(registry, Set.of("kill", "death", "join", "quit", "kill_message"),
                 new HashMap<>(), new HashMap<>(), fonts));
-            for (TagDefinition tag : registry.getAll()) checkTitle(registry, tag, fonts);
+            for (TagDefinition tag : registry.getAll()) {
+                // The Crown title trembles through its colours in the client's pack, not through frames.
+                if (tag.getId().startsWith("koth_crown_")) assertNull(tag.animation());
+                else checkTitle(registry, tag, fonts);
+            }
         }
     }
 

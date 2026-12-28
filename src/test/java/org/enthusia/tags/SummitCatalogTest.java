@@ -9,8 +9,8 @@ class SummitCatalogTest {
    var gates = new java.util.HashMap<String,KothCollection.Bundle>();
    assertTrue(KothCollection.install(registry,java.util.Set.of("kill","death","kill_message","join","quit"),
        cosmetics,gates,fonts,true));
-   assertEquals(12,registry.getAll().size());
-   assertEquals(12,cosmetics.size());
+   assertEquals(15,registry.getAll().size());
+   assertEquals(15,cosmetics.size());
    for (var bundle: KothCollection.expansion(fonts)) {
     assertSame(bundle.tag(),registry.get(bundle.tag().getId()));
     assertEquals(bundle.effects().isEmpty(),KothCollection.installedTitle(bundle.tag()));

@@ -8,6 +8,29 @@ The collection is an optional companion to the KOTH tag-only track. It does not 
 | koth_contender | Ember Sigil (flame kill animation), Emberwake (small flames on death), Standard Breaker (kill message) |
 | koth_veteran | Black Banner (ink kill animation), Last Light (gold flecks on death), Beneath the Ice (kill message) |
 
+## Crown of Sorrow
+
+Verified monthly Crown KOTH wins queue claims in EnthusiaKOTH, redeemed with
+`/koth claims`. Winners keep them after the Crown moves on.
+
+| Crown wins | Title | Also unlocks |
+| ---: | --- | --- |
+| 1 | Crown of Sorrow | nothing else |
+| 2 | Still Warm | Join: {player} has come back. It was still warm. Leave: {player} has gone. Not far. |
+| 3 | Given to the Crown | Kill: {killer} gave {victim} to the Crown. |
+
+The titles and messages use the colours of the Crown KOTH's trembling words.
+They move only for clients whose resource pack carries the Watcher's text shader
+(EnthusiaKOTH `resource-pack/crown-text`); everyone else sees still text.
+
+| Choice | Message |
+| --- | --- |
+| Given to the Crown (kill) | {killer} gave {victim} to the Crown. |
+| Still Warm (join) | {player} has come back. It was still warm. |
+| Not Far (leave) | {player} has gone. Not far. |
+
+## Challenge titles
+
 Each row is one qualifying public KOTH milestone. Its **single** earned claim
 delivers the title and unlocks all three choices, not three more challenges.
 

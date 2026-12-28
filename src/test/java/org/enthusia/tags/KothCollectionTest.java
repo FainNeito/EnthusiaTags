@@ -17,12 +17,13 @@ class KothCollectionTest {
 
     @Test void exactlyThreeReadableAnimatedTagsAndNineCosmeticsWithoutReservedContent() {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
-        assertEquals(3, registry.getAll().size());
-        assertEquals(9, cosmetics.size());
+        assertEquals(6, registry.getAll().size());
+        assertEquals(12, cosmetics.size());
         assertEquals(cosmetics.keySet(), gates.keySet());
         var expected = Map.of("koth_first_ascent", "First Ascent", "koth_contender", "\u2620 Contender \u2620",
             "koth_veteran", "\u2620\u2620 Warzone Veteran \u2620\u2620");
         for (TagDefinition tag : registry.getAll()) {
+            if (tag.getId().startsWith("koth_crown_")) continue;
             String name = expected.get(tag.getId());
             assertNotNull(name);
             assertEquals(name, TagTextFormat.plainText(tag.getTagText()));
@@ -39,6 +40,26 @@ class KothCollectionTest {
             assertNull(effect.getItem());
             assertTrue(effect.getCount() <= ("kill".equals(effect.getCategory()) ? 24 : 15));
         });
+    }
+
+    @Test void crownWinTiersEachUnlockOnlyTheirOwnMessages() {
+        assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
+        TagDefinition crown = registry.get("koth_crown_of_sorrow");
+        assertEquals("Crown of Sorrow", TagTextFormat.plainText(crown.getTagText()));
+        assertTrue(crown.getTagText().contains("<#DCD3B3>") && crown.getTagText().contains("<#C4382C>"));
+        var word = net.kyori.adventure.text.Component.text("Given", net.kyori.adventure.text.format.TextColor.color(0xC4382C));
+        assertNotNull(CrownTremble.shadowed(word).shadowColor());
+        assertNull(CrownTremble.shadowed(net.kyori.adventure.text.Component.text("plain")).shadowColor());
+        var expected = Map.of("koth_crown_of_sorrow", java.util.List.of(),
+            "koth_crown_still_warm", java.util.List.of("join", "quit"),
+            "koth_crown_given", java.util.List.of("kill_message"));
+        expected.forEach((id, categoriesUnlocked) -> assertEquals(categoriesUnlocked, gates.entrySet().stream()
+            .filter(e -> e.getValue().tag() == registry.get(id))
+            .map(e -> cosmetics.get(e.getKey()).getCategory()).sorted().toList()));
+        assertTrue(KothCollection.installedTitle(crown));
+        assertTrue(String.join("\n", crown.getDescription()).contains("/koth claims"));
+        KothCollection.unregister(registry);
+        assertNull(registry.get("koth_crown_of_sorrow"));
     }
 
     @Test void everyTitleNamesItsSourceAndRoutesWithoutFreezingTheOperatorsArenaScope() {
