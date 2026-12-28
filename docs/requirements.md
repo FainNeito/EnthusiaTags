@@ -249,3 +249,4 @@ LumaGuilds credits counters (REQ-152 to REQ-154 in LumaGuilds); Tags owns the de
 - REQ-1185: WHILE the Duels collection is disabled THE SYSTEM SHALL add no duel tags, effects or rewards.
 - REQ-1186: WHEN WarzoneDuels is installed but starts after EnthusiaTags THE SYSTEM SHALL still read duel evidence once WarzoneDuels is running.
 - REQ-1187: WHEN the KOTH collection is enabled THE SYSTEM SHALL offer the Crown of Sorrow title with its kill, join and leave messages and unlock the messages only for players who own the title.
+- REQ-1188: WHEN the Crown of Sorrow title or its messages are shown THE SYSTEM SHALL use the Crown KOTH's trembling colours and shadow, which a supporting resource pack moves, in place of the moving gradient and normal shadow other KOTH titles use.

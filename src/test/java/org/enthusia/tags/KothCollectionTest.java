@@ -46,7 +46,10 @@ class KothCollectionTest {
         assertTrue(KothCollection.install(registry, categories, cosmetics, gates, false));
         TagDefinition crown = registry.get("koth_crown_of_sorrow");
         assertEquals("Crown of Sorrow", TagTextFormat.plainText(crown.getTagText()));
-        assertEquals("Crown of Sorrow", TagTextFormat.plainText(crown.animation().frame(250)));
+        assertTrue(crown.getTagText().contains("<#DCD3B3>") && crown.getTagText().contains("<#C4382C>"));
+        var word = net.kyori.adventure.text.Component.text("Given", net.kyori.adventure.text.format.TextColor.color(0xC4382C));
+        assertNotNull(CrownTremble.shadowed(word).shadowColor());
+        assertNull(CrownTremble.shadowed(net.kyori.adventure.text.Component.text("plain")).shadowColor());
         var unlocked = gates.entrySet().stream().filter(e -> e.getValue().tag() == crown)
             .map(e -> cosmetics.get(e.getKey()).getCategory()).sorted().toList();
         assertEquals(java.util.List.of("join", "kill_message", "quit"), unlocked);

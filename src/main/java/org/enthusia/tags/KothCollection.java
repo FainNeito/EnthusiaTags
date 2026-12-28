@@ -64,11 +64,11 @@ public final class KothCollection {
     /** For monthly Crown KOTH winners. KOTH issues the claim; holding the Crown itself is not what unlocks it. */
     private static final Bundle CROWN = new Bundle(crownTitle(), "Crown of Sorrow", List.of(
         effect("koth_given_to_the_crown", "&#C4382CGiven to the Crown", "kill_message", CosmeticType.KILL_MESSAGE,
-            Material.NETHERITE_HELMET, null, "&#C4382C{killer} &#D0C6A4gave &#C4382C{victim} &#D0C6A4to the Crown.", 0),
+            Material.NETHERITE_HELMET, null, "&#C4382C{killer} &#DCD3B3gave &#C4382C{victim} &#DCD3B3to the Crown.", 0),
         effect("koth_still_warm", "&#C4382CStill Warm", "join", CosmeticType.JOIN_MESSAGE,
-            Material.SOUL_LANTERN, null, "&a+ &r{prefix}{player} &#D0C6A4has come back. It was still warm.", 0),
+            Material.SOUL_LANTERN, null, "&a+ &r{prefix}{player} &#DCD3B3has come back. It was still warm.", 0),
         effect("koth_not_far", "&#C4382CNot Far", "quit", CosmeticType.QUIT_MESSAGE,
-            Material.SOUL_TORCH, null, "&c- &r{prefix}{player} &#D0C6A4has gone. Not far.", 0)));
+            Material.SOUL_TORCH, null, "&c- &r{prefix}{player} &#DCD3B3has gone. Not far.", 0)));
 
     private static final List<Bundle> EXTRA = buildExpansion(false);
     private static final List<Bundle> EXTRA_PACK = buildExpansion(true);
@@ -153,12 +153,11 @@ public final class KothCollection {
     }
 
     private static TagDefinition crownTitle() {
-        String animated = "<gradient:#9e2b23:#D0C6A4:#9e2b23:{phase}>Crown of Sorrow</gradient>";
-        String still = animated.replace(":{phase}", "");
+        // Trembles like the Crown KOTH's words instead of carrying the other titles' moving gradient.
+        String text = "<shadow:#240A07FF><#DCD3B3>Crown of</#DCD3B3> <#C4382C>Sorrow</#C4382C></shadow>";
         List<String> lore = List.of("&7Source: &fMonthly Crown KOTH", "&bWin it once", "&7Yours to keep after the Crown moves on",
             "&7Also unlocks: &fGiven to the Crown", "&bStill Warm (join) + Not Far (leave)", "&7Claim this set: &f/koth claims");
-        return new TagDefinition("koth_crown_of_sorrow", still, still, Material.NETHERITE_HELMET, lore, null,
-            EquippedTagAnimation.kothTitle(animated));
+        return new TagDefinition("koth_crown_of_sorrow", text, text, Material.NETHERITE_HELMET, lore, null);
     }
 
     private static CosmeticDefinition effect(String id, String name, String category, CosmeticType type,

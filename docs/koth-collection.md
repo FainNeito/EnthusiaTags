@@ -15,6 +15,10 @@ EnthusiaKOTH. Redeeming it with `/koth claims` gives the title and unlocks its
 three messages. The winner keeps them after the Crown moves on. These are not
 tied to holding the Crown item.
 
+The title and messages use the colours of the Crown KOTH's trembling words.
+They move only for clients whose resource pack carries the Watcher's text shader
+(EnthusiaKOTH `resource-pack/crown-text`); everyone else sees still text.
+
 | Choice | Message |
 | --- | --- |
 | Given to the Crown (kill) | {killer} gave {victim} to the Crown. |

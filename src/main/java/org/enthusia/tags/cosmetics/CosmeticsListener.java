@@ -1,6 +1,7 @@
 package org.enthusia.tags.cosmetics;
 
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
+import org.enthusia.tags.CrownTremble;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
@@ -64,7 +65,7 @@ public final class CosmeticsListener implements Listener {
             return;
         String message = cosmeticsService.getJoinMessage(event.getPlayer());
         if (message != null && !message.isBlank()) {
-            event.joinMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+            event.joinMessage(CrownTremble.shadowed(LegacyComponentSerializer.legacyAmpersand().deserialize(message)));
         }
     }
 
@@ -76,7 +77,7 @@ public final class CosmeticsListener implements Listener {
             return;
         String message = cosmeticsService.getQuitMessage(event.getPlayer());
         if (message != null && !message.isBlank()) {
-            event.quitMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(message));
+            event.quitMessage(CrownTremble.shadowed(LegacyComponentSerializer.legacyAmpersand().deserialize(message)));
         }
     }
 
@@ -94,7 +95,7 @@ public final class CosmeticsListener implements Listener {
             cosmeticsService.applyKillEffect(killer, victim);
             String message = cosmeticsService.getKillMessage(killer, victim);
             if (event.deathMessage() != null && message != null && !message.isBlank()) {
-                event.deathMessage(KillItem.render(message, event.getDamageSource(), killer));
+                event.deathMessage(CrownTremble.shadowed(KillItem.render(message, event.getDamageSource(), killer)));
             }
         }
     }
