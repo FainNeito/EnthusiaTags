@@ -149,4 +149,26 @@ class CommendBridgeTest {
         assertThrows(Exception.class, bridge::refresh);
         assertTrue(bridge.observe(player).progress().isEmpty());
     }
+
+    @Test void pairsFileProjectsExistingScoresQuietlyAndTracksLiveChanges() throws Exception {
+        Path file = directory.resolve("data.yml");
+        String rows = "dataVersion: 9\nplayers:\n  " + player + ":\n    score: 13\ncommendations:\n";
+        for (int i = 0; i < 13; i++) {
+            rows += "  '" + i + "':\n    target: " + player
+                + "\n    positive: true\n    category: HELPED_ME\n    scoreValue: 1\n";
+        }
+        Files.writeString(file, rows);
+        var bridge = new CommendAdvancementBridge(file);
+        bridge.beginSession(player);
+        bridge.refresh();
+        var progress = bridge.observe(player);
+        assertEquals(1000, progress.progress().get("reputation/a_good_word"));
+        assertEquals(1000, progress.progress().get("reputation/well_regarded"));
+        assertEquals(650, progress.progress().get("reputation/pillar_of_the_community"));
+        assertTrue(progress.celebrate().isEmpty());
+        Files.writeString(file, rows.replace("score: 13", "score: 20"));
+        bridge.refresh();
+        assertTrue(bridge.observe(player).celebrate().contains("reputation/pillar_of_the_community"));
+        assertTrue(bridge.observe(player).celebrate().isEmpty());
+    }
 }
