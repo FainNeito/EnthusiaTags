@@ -20,7 +20,7 @@ final class CommendStatsReader {
         if (evidence == null) {
             Object version = config.get("dataVersion");
             if (version instanceof Integer value && value >= 9) {
-                return Map.of();
+                return value == 9 ? currentScores(config) : Map.of();
             }
             throw new IllegalArgumentException("Missing advancementEvidence section");
         }
@@ -41,6 +41,59 @@ final class CommendStatsReader {
         }
         return Map.copyOf(result);
     }
+    // The pairs build also writes schema 9, but has no advancementEvidence.
+    // Only current records prove progress. Never infer a past recovery or replay removed reps.
+    private static Map<UUID, ReputationMilestoneProgress.Stats> currentScores(YamlConfiguration config) {
+        Map<UUID, Integer> scores = new HashMap<>();
+        Map<UUID, Map<String, Integer>> positive = new HashMap<>();
+        ConfigurationSection players = section(config, "players");
+        if (players != null) {
+            for (String key : players.getKeys(false)) {
+                UUID id = playerId(key);
+                if (!(players.get(key + ".score") instanceof Integer score)
+                    || scores.putIfAbsent(id, score) != null) {
+                    throw new IllegalArgumentException("Invalid or duplicate player score");
+                }
+            }
+        }
+        ConfigurationSection entries = section(config, "commendations");
+        if (entries != null) {
+            for (String key : entries.getKeys(false)) {
+                ConfigurationSection entry = entries.getConfigurationSection(key);
+                if (entry == null) throw new IllegalArgumentException("Invalid commendation");
+                if (!bool(entry.get("positive"))) continue;
+                UUID id = playerId(entry.getString("target"));
+                int points = nonNegative(entry.get("scoreValue"));
+                if (points == 0) continue;
+                positive.computeIfAbsent(id, ignored -> new HashMap<>())
+                    .merge(entry.getString("category", ""), points, Math::addExact);
+                scores.putIfAbsent(id, 0);
+            }
+        }
+        Map<UUID, ReputationMilestoneProgress.Stats> result = new HashMap<>();
+        scores.forEach((id, score) -> {
+            var categories = positive.getOrDefault(id, Map.of());
+            result.put(id, new ReputationMilestoneProgress.Stats(!categories.isEmpty(),
+                Math.max(0, score), Math.min(0, score), false,
+                categories.getOrDefault("WAS_KIND", 0), categories.getOrDefault("GAVE_ITEMS", 0),
+                categories.getOrDefault("TRUSTWORTHY", 0), categories.getOrDefault("GOOD_STALL", 0)));
+        });
+        return Map.copyOf(result);
+    }
+
+    private static ConfigurationSection section(ConfigurationSection root, String name) {
+        var section = root.getConfigurationSection(name);
+        if (section == null && root.contains(name)) throw new IllegalArgumentException("Invalid " + name);
+        return section;
+    }
+
+    private static UUID playerId(String key) {
+        if (key == null) throw new IllegalArgumentException("Missing player UUID");
+        UUID id = UUID.fromString(key);
+        if (!id.toString().equalsIgnoreCase(key)) throw new IllegalArgumentException("Invalid player UUID");
+        return id;
+    }
+
     private static ReputationMilestoneProgress.Stats parsePlayer(ConfigurationSection player) {
         boolean positiveReceived = bool(player.get("positiveReceived"));
         int maxOverall = nonNegative(player.get("maxOverall"));

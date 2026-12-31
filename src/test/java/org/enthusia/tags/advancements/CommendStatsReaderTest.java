@@ -105,4 +105,16 @@ class CommendStatsReaderTest {
             assertThrows(Exception.class, () -> CommendStatsReader.parse(input), input);
         }
     }
+
+    @Test void legacyNineReadsCurrentRecordsWithoutInventingRecovery() throws Exception {
+        String yaml = "dataVersion: 9\nplayers:\n  " + PLAYER + ":\n    score: 13\n"
+            + "commendations:\n  '0':\n    target: " + PLAYER + "\n    positive: true\n    category: WAS_KIND\n    scoreValue: 1\n";
+        var stats = CommendStatsReader.parse(yaml).get(PLAYER);
+        assertNotNull(stats);
+        assertTrue(stats.positiveReceived());
+        assertEquals(13, stats.maxOverall());
+        assertEquals(1, stats.kindMax());
+        assertFalse(stats.recoveredFromSevere());
+        assertTrue(CommendStatsReader.parse(yaml + "advancementEvidence: {}\n").isEmpty());
+    }
 }
